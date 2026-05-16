@@ -1,6 +1,6 @@
 # ODEN Nexus
  
-![ODEN Nexus Version](https://img.shields.io/badge/version-0.8.80--proto-blue.svg)
+![ODEN Nexus Version](https://img.shields.io/badge/version-0.8.90--proto-blue.svg)
 ![Build Status](https://img.shields.io/badge/status-active-green.svg)
 
 ODEN Nexus is a high-fidelity structural intelligence platform designed for tracing complex histories, genealogical voids, and institutional silences. It moves beyond simple data visualization to map the *context* around events—identifying not just what exists in the record, but where the record remains structurally mandated yet silent.

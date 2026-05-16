@@ -299,7 +299,7 @@ export default function RecordUpdateDrawer({
                           <div key={nodeId} className="flex items-center justify-between p-3 bg-bg border border-border rounded-xl group">
                             <div className="flex items-center gap-3">
                               <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: node ? 'var(--color-accent)' : 'var(--color-muted)' }} />
-                              <span className="text-[12px] font-bold text-text truncate">{node?.label || `Unknown Entity [${nodeId.slice(0, 8)}]`}</span>
+                              <span className="text-[12px] font-bold text-text truncate">{node?.label || `Unknown Entity [${nodeId.slice(0, 24)}]`}</span>
                             </div>
                             <button 
                               onClick={() => setDoc({ ...doc, nodeIds: doc.nodeIds.filter(id => id !== nodeId) })}

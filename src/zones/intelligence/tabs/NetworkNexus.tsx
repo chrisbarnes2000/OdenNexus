@@ -109,11 +109,15 @@ export default function NetworkNexus({ project, onSelectNode, className }: Netwo
       </div>
 
       <div className="p-4 bg-accent/5 border-t border-border flex items-center justify-between">
-        <div className="text-[9px] text-muted font-serif italic max-w-[200px]">
+        <div className="text-[9px] text-muted font-serif italic max-w-[200px] leading-relaxed">
           High gravitational weight entities (Bridge Nodes) indicate potential single-point structural failures.
         </div>
-        <button className="text-[9px] bg-bg border border-border px-3 py-1.5 rounded-lg font-bold uppercase tracking-widest hover:border-accent transition-all">
-          Global Cluster Optimization
+        <button 
+          className="text-[9px] bg-bg/50 border border-border px-3 py-1.5 rounded-lg font-bold uppercase tracking-[2px] transition-all relative group overflow-hidden opacity-60 cursor-not-allowed"
+          title="Cluster optimization algorithms pending neural training"
+        >
+          <span className="relative z-10">Global Cluster Optimization</span>
+          <div className="absolute inset-0 bg-accent/5 translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-500" />
         </button>
       </div>
     </div>

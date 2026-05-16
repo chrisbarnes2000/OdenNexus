@@ -56,7 +56,7 @@ export default function DocumentPreviewOverlay({
   
   const resolvedNodes = connectedNodes.map(id => {
     const node = project?.nodes.find(n => n.id === id);
-    return node || { id, label: `Entity:${id.slice(0, 8)}`, type: 'gap' };
+    return node || { id, label: `Entity:${id.slice(0, 24)}`, type: 'gap' };
   });
 
   return (

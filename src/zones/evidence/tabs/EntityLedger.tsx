@@ -5,9 +5,6 @@ import {
   NodeType 
 } from '../../../shared/types';
 import RegistryTable from '../../../shared/components/integrity/RegistryTable';
-import RegistrySidebar from '../../../shared/components/integrity/RegistrySidebar';
-import EntityEditorDrawer from '../../../shared/components/integrity/EntityEditorDrawer';
-import EdgeManagerDrawer from '../../../shared/components/integrity/EdgeManagerDrawer';
 import { runMethodologyCheck, getFailingNodesMap } from '../../../shared/lib/integrityUtils';
 import { addSystemLog } from '../../../shared/services/geminiService';
 
@@ -17,6 +14,7 @@ interface EntityRegistryProps {
   onSelectNode: (id: string) => void;
   initialNodeId?: string | null;
   onClearInitialNodeId?: () => void;
+  ui: any;
 }
 
 export default function EntityLedger({
@@ -24,135 +22,27 @@ export default function EntityLedger({
   setProject,
   onSelectNode,
   initialNodeId,
-  onClearInitialNodeId
+  onClearInitialNodeId,
+  ui
 }: EntityRegistryProps) {
   const [registrySearch, setRegistrySearch] = useState('');
   const [selectedMergeId, setSelectedMergeId] = useState<string | null>(null);
-  const [editingNodeId, setEditingNodeId] = useState<string | null>(initialNodeId || null);
-  const [showEdgeEditor, setShowEdgeEditor] = useState(false);
-  const [registryMessage, setRegistryMessage] = useState<{ text: string, type: 'success' | 'error' } | null>(null);
-
-  const [newNode, setNewNode] = useState<Partial<NodeData>>({
-    label: '',
-    type: 'actor',
-    description: '',
-    tags: [],
-    sources: [],
-    placeholder: false,
-    sectionId: '',
-    phaseId: '',
-  });
-
-  const [sourceInput, setSourceInput] = useState('');
 
   React.useEffect(() => {
     if (initialNodeId) {
-      setEditingNodeId(initialNodeId);
-      const node = project.nodes.find(n => n.id === initialNodeId);
-      if (node) {
-        setNewNode({ ...node });
-        setSourceInput(node.sources.map(s => s.url ? `${s.label} | ${s.url}` : s.label).join('\n'));
-      }
+      ui.setEditingNodeIdFromPanel(initialNodeId);
+      if (onClearInitialNodeId) onClearInitialNodeId();
     }
-  }, [initialNodeId, project.nodes]);
+  }, [initialNodeId]);
 
   const handleEditNode = (id: string) => {
-    const node = project.nodes.find(n => n.id === id);
-    if (node) {
-      setEditingNodeId(id);
-      setShowEdgeEditor(false);
-      setNewNode({ ...node });
-      setSourceInput(node.sources.map(s => s.url ? `${s.label} | ${s.url}` : s.label).join('\n'));
-    }
+    ui.setEditingNodeIdFromPanel(id);
+    ui.setIsEdgeManagerOpen(false);
   };
 
   const handleCreateNewNode = () => {
-    setEditingNodeId(null);
-    setShowEdgeEditor(false);
-    setNewNode({ 
-      label: '', 
-      type: 'actor', 
-      description: '', 
-      tags: [], 
-      sources: [], 
-      placeholder: false, 
-      sectionId: '', 
-      phaseId: '',
-      confidence: 'medium',
-      date: '',
-      sentiment: '',
-      eventType: ''
-    });
-    setSourceInput('');
-    setEditingNodeId('NEW');
-  };
-
-  const handleSaveNode = () => {
-    if (!newNode.label?.trim()) {
-      setRegistryMessage({ text: "Label is required for registration.", type: 'error' });
-      return;
-    }
-    
-    const sources = sourceInput.trim() ? sourceInput.split('\n').map(line => {
-      const [label, url] = line.split('|').map(s => s.trim());
-      return { label: label || line, url: url || '' };
-    }) : [];
-
-    const isNew = !editingNodeId || editingNodeId === 'NEW';
-    const finalId = isNew ? crypto.randomUUID() : editingNodeId;
-    const existingNode = project.nodes.find(n => n.id === editingNodeId);
-
-    const node: NodeData = {
-      id: finalId,
-      label: newNode.label,
-      type: newNode.type as NodeType || 'actor',
-      description: newNode.description || '',
-      tags: newNode.tags || [],
-      sources: sources,
-      placeholder: newNode.placeholder || false,
-      sectionId: newNode.sectionId || undefined,
-      phaseId: newNode.phaseId || undefined,
-      confidence: newNode.confidence || 'medium',
-      date: newNode.date || '',
-      sentiment: newNode.sentiment || '',
-      eventType: newNode.eventType || '',
-      isLocked: newNode.isLocked || false,
-      x: existingNode?.x || 0,
-      y: existingNode?.y || 0,
-    };
-
-    setProject(prev => {
-      const alreadyExists = prev.nodes.some(n => n.id === finalId);
-      return {
-        ...prev,
-        nodes: (!isNew && alreadyExists)
-          ? prev.nodes.map(n => n.id === finalId ? node : n)
-          : [...prev.nodes, node],
-      };
-    });
-
-    setRegistryMessage({ 
-      text: isNew ? `Successfully registered ${node.label}` : `Updated ${node.label} in global registry`, 
-      type: 'success' 
-    });
-
-    setTimeout(() => {
-      setEditingNodeId(null);
-      setRegistryMessage(null);
-      if (onClearInitialNodeId) onClearInitialNodeId();
-    }, 1000);
-  };
-
-  const deleteNodeInRegistry = (id: string) => {
-    const node = project.nodes.find(n => n.id === id);
-    if (node?.isLocked) return;
-
-    setProject(prev => ({
-      ...prev,
-      nodes: prev.nodes.filter(n => n.id !== id),
-      edges: prev.edges.filter(e => e.from !== id && e.to !== id),
-    }));
-    setEditingNodeId(null);
+    ui.setIsEdgeManagerOpen(false);
+    ui.setEditingNodeIdFromPanel('NEW');
   };
 
   const toggleLockNode = (id: string) => {
@@ -205,20 +95,9 @@ export default function EntityLedger({
   const failingNodesMap = getFailingNodesMap(results);
 
   return (
-    <div className="flex-1 flex overflow-hidden">
-      <RegistrySidebar 
-        project={project}
-        setProject={setProject}
-        registrySearch={registrySearch}
-        setRegistrySearch={setRegistrySearch}
-        selectedMergeId={selectedMergeId}
-        setSelectedMergeId={setSelectedMergeId}
-        onCreateNewNode={handleCreateNewNode}
-        onManageConnections={() => setShowEdgeEditor(true)}
-      />
-
-      <div className="flex-1 flex flex-col overflow-hidden bg-bg/50 relative">
-        <div className="flex-1 flex flex-col p-6 lg:p-10">
+    <div className="flex-1 flex h-full overflow-hidden">
+      <div className="flex-1 flex flex-col h-full overflow-hidden bg-bg/50 relative">
+        <div className="flex-1 flex flex-col h-full min-h-0 p-6 lg:p-10">
           <div className="max-w-7xl mx-auto w-full flex-1 flex flex-col min-h-0">
             <div className="mb-6 flex items-center justify-between shrink-0">
               <div>
@@ -235,6 +114,7 @@ export default function EntityLedger({
 
             <RegistryTable 
               project={project}
+              setProject={setProject}
               registrySearch={registrySearch}
               setRegistrySearch={setRegistrySearch}
               failingNodesMap={failingNodesMap}
@@ -243,35 +123,13 @@ export default function EntityLedger({
               toggleLockNode={toggleLockNode}
               selectedMergeId={selectedMergeId}
               setSelectedMergeId={setSelectedMergeId}
-              editingNodeId={editingNodeId}
+              editingNodeId={ui.editingNodeIdFromPanel}
               onSelectNode={onSelectNode}
+              onCreateNewNode={handleCreateNewNode}
+              onManageConnections={() => ui.setIsEdgeManagerOpen(true)}
             />
           </div>
         </div>
-
-        <EntityEditorDrawer 
-          editingNodeId={editingNodeId}
-          onClose={() => { setEditingNodeId(null); if (onClearInitialNodeId) onClearInitialNodeId(); }}
-          newNode={newNode}
-          setNewNode={setNewNode}
-          sourceInput={sourceInput}
-          setSourceInput={setSourceInput}
-          project={project}
-          onSave={handleSaveNode}
-          onDelete={deleteNodeInRegistry}
-          onToggleLock={toggleLockNode}
-          registryMessage={registryMessage}
-          setProject={setProject}
-        />
-
-        <EdgeManagerDrawer 
-          isOpen={showEdgeEditor}
-          onClose={() => setShowEdgeEditor(false)}
-          project={project}
-          setProject={setProject}
-          registryMessage={registryMessage}
-          setRegistryMessage={setRegistryMessage}
-        />
       </div>
     </div>
   );

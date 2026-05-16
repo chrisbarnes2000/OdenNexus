@@ -186,6 +186,7 @@ export default function EvidenceWorkbench({
             project={project} 
             setProject={setProject} 
             onSelectNode={onSelectNode}
+            ui={ui}
           />
         )}
         {activeSubTab === 'capture' && (

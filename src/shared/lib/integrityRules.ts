@@ -203,7 +203,7 @@ export const METHODOLOGY_RULES: AuditRule[] = [
       missingIds.forEach(id => {
         newNodes.push({
           id,
-          label: `Recovered Entity: ${id.slice(0, 8)}`,
+          label: `Recovered Entity: ${id.slice(0, 24)}`,
           type: 'gap',
           description: 'Automatically recovered entity from orphaned relational edge. Needs source verification.',
           tags: ['recovered', 'orphaned'],

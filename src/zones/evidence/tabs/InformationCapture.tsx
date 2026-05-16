@@ -254,12 +254,326 @@ export default function SmartCapture({
           </div>
         )}
 
+        {/* Relocated Manual Forms - Full Width above options */}
+        {activeManualMode === 'document' && (
+          <div className="bg-panel border border-border p-6 rounded-2xl space-y-4 animate-in slide-in-from-top-4 duration-300">
+             <div className="flex items-center justify-between border-b border-border pb-4 mb-4">
+                <div className="flex items-center gap-2 text-accent">
+                   <FileText size={18} />
+                   <span className="font-serif text-[16px]">Methodology Evidence Record</span>
+                </div>
+                <button onClick={() => setActiveManualMode('none')} className="text-muted hover:text-text"><X size={18} /></button>
+             </div>
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Document Title</label>
+                   <input 
+                     className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
+                     placeholder="e.g. USDA Travel Voucher - Kincaid"
+                     value={newDoc.title}
+                     onChange={e => setNewDoc({...newDoc, title: e.target.value})}
+                   />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Category</label>
+                   <select 
+                     className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all appearance-none"
+                     value={newDoc.category}
+                     onChange={e => setNewDoc({...newDoc, category: e.target.value})}
+                   >
+                      <option>Correspondence</option>
+                      <option>Field Notes</option>
+                      <option>Legal</option>
+                      <option>Administrative</option>
+                      <option>Intelligence Report</option>
+                      <option>Financial Statement</option>
+                      <option>Other</option>
+                   </select>
+                </div>
+             </div>
+             <div className="flex flex-col gap-1.5">
+                <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Filing Description / Synopsis</label>
+                <textarea 
+                  className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all min-h-[80px]"
+                  placeholder="Brief description of the record content..."
+                  value={newDoc.description}
+                  onChange={e => setNewDoc({...newDoc, description: e.target.value})}
+                />
+             </div>
+             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="flex flex-col gap-1.5">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Institution</label>
+                   <input 
+                     className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
+                     placeholder="NARA"
+                     value={newDoc.institution}
+                     onChange={e => setNewDoc({...newDoc, institution: e.target.value})}
+                   />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Box / Folder</label>
+                   <input 
+                     className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
+                     placeholder="Box 42, Folder 12"
+                     value={newDoc.boxFolder}
+                     onChange={e => setNewDoc({...newDoc, boxFolder: e.target.value})}
+                   />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Date</label>
+                   <input 
+                     className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
+                     placeholder="YYYY-MM-DD or Text"
+                     value={newDoc.date}
+                     onChange={e => setNewDoc({...newDoc, date: e.target.value})}
+                   />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Page Count</label>
+                   <input 
+                     type="number"
+                     className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
+                     value={newDoc.pageCount}
+                     onChange={e => setNewDoc({...newDoc, pageCount: parseInt(e.target.value) || 1})}
+                   />
+                </div>
+             </div>
+
+             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div className="flex flex-col gap-1.5">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Language</label>
+                   <input 
+                     className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
+                     placeholder="English"
+                     value={newDoc.language}
+                     onChange={e => setNewDoc({...newDoc, language: e.target.value})}
+                   />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Sensitivity</label>
+                   <select 
+                     className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all appearance-none"
+                     value={newDoc.sensitivity}
+                     onChange={e => setNewDoc({...newDoc, sensitivity: e.target.value})}
+                   >
+                      <option>Unclassified</option>
+                      <option>Restricted</option>
+                      <option>Confidential</option>
+                      <option>Secret</option>
+                      <option>Top Secret</option>
+                   </select>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Status</label>
+                   <select 
+                     className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all appearance-none"
+                     value={newDoc.status}
+                     onChange={e => setNewDoc({...newDoc, status: e.target.value as any})}
+                   >
+                      <option value="received">Received</option>
+                      <option value="requested">Requested</option>
+                      <option value="pending">Pending</option>
+                      <option value="denied">Denied</option>
+                   </select>
+                </div>
+             </div>
+
+             <div className="pt-4">
+                <button 
+                  onClick={handleAddManualDoc}
+                  className="w-full py-4 bg-accent text-bg font-bold text-[12px] uppercase tracking-widest rounded-xl hover:opacity-90 transition-all flex items-center justify-center gap-2 shadow-lg shadow-accent/10"
+                >
+                   <Save size={16} /> Save Record to Evidence Ledger
+                </button>
+             </div>
+          </div>
+        )}
+
+        {activeManualMode === 'source' && (
+          <div className="bg-panel border border-border p-6 rounded-2xl space-y-4 animate-in slide-in-from-top-4 duration-300">
+             <div className="flex items-center justify-between border-b border-border pb-4 mb-4">
+                <div className="flex items-center gap-2 text-accent">
+                   <Archive size={18} />
+                   <span className="font-serif text-[16px]">Methodology Archival Source</span>
+                </div>
+                <button onClick={() => setActiveManualMode('none')} className="text-muted hover:text-text"><X size={18} /></button>
+             </div>
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Source Title / Reference</label>
+                   <input 
+                     className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
+                     placeholder="e.g. State Department Telegrams #42"
+                     value={newSource.title}
+                     onChange={e => setNewSource({...newSource, title: e.target.value})}
+                   />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Typology</label>
+                   <div className="flex gap-2">
+                     {['url', 'email', 'document', 'other'].map((type) => (
+                       <button 
+                         key={type}
+                         onClick={() => setNewSource({ ...newSource, type: type as any })}
+                         className={cn(
+                           "flex-1 py-3 rounded-xl border text-[9px] font-bold uppercase transition-all flex items-center justify-center gap-1",
+                           newSource.type === type ? "bg-accent/10 border-accent text-accent" : "bg-bg border-border text-muted"
+                         )}
+                       >
+                         {type === 'url' && <Globe size={10} />}
+                         {type === 'email' && <Mail size={10} />}
+                         {type === 'document' && <FileText size={10} />}
+                         {type}
+                       </button>
+                     ))}
+                   </div>
+                </div>
+             </div>
+             
+             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="flex flex-col gap-1.5">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Record Group (RG)</label>
+                   <input 
+                     className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
+                      placeholder="e.g. RG-59"
+                     value={newSource.rg}
+                     onChange={e => setNewSource({...newSource, rg: e.target.value})}
+                   />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Institution</label>
+                   <input 
+                     className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
+                      placeholder="e.g. USDA Archive"
+                     value={newSource.institution}
+                     onChange={e => setNewSource({...newSource, institution: e.target.value})}
+                   />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Date</label>
+                   <input 
+                      type="date"
+                     className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
+                     value={newSource.date}
+                     onChange={e => setNewSource({...newSource, date: e.target.value})}
+                   />
+                </div>
+             </div>
+
+             <div className="flex flex-col gap-1.5">
+                <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">URL / Digital Path</label>
+                <input 
+                  className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
+                   placeholder="https://..."
+                  value={newSource.url}
+                  onChange={e => setNewSource({...newSource, url: e.target.value})}
+                />
+             </div>
+
+             {newSource.type === 'email' && (
+               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-in fade-in duration-300">
+                 <div className="flex flex-col gap-1.5">
+                     <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">From</label>
+                     <input className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all" value={newSource.sender} onChange={e => setNewSource({...newSource, sender: e.target.value})} />
+                 </div>
+                 <div className="flex flex-col gap-1.5">
+                     <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">To</label>
+                     <input className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all" value={newSource.recipient} onChange={e => setNewSource({...newSource, recipient: e.target.value})} />
+                 </div>
+                 <div className="flex flex-col gap-1.5">
+                     <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Subject</label>
+                     <input className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all" value={newSource.subject} onChange={e => setNewSource({...newSource, subject: e.target.value})} />
+                 </div>
+               </div>
+             )}
+
+             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="flex flex-col gap-1.5">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Provenance</label>
+                   <input 
+                      className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
+                      placeholder="Trust chain context..."
+                      value={newSource.provenance}
+                      onChange={e => setNewSource({...newSource, provenance: e.target.value})}
+                   />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Reliability (1-5)</label>
+                   <input 
+                      type="number"
+                      min="1"
+                      max="5"
+                      className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
+                      value={newSource.reliability}
+                      onChange={e => setNewSource({...newSource, reliability: parseInt(e.target.value) as any})}
+                   />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Access Method</label>
+                   <select 
+                      className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all appearance-none"
+                      value={newSource.accessMethod}
+                      onChange={e => setNewSource({...newSource, accessMethod: e.target.value})}
+                   >
+                      <option>FOIA</option>
+                      <option>Public Domain</option>
+                      <option>Subscription</option>
+                      <option>Leak</option>
+                      <option>Other</option>
+                   </select>
+                </div>
+             </div>
+
+             <div className="flex flex-col gap-1.5">
+                <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Archival Discovery Notes</label>
+                <textarea 
+                  className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all min-h-[80px]"
+                   placeholder="Context of discovery..."
+                  value={newSource.notes}
+                  onChange={e => setNewSource({...newSource, notes: e.target.value})}
+                />
+             </div>
+             <div className="pt-4">
+                <button 
+                  onClick={handleAddManualSource}
+                  className="w-full py-4 bg-accent text-bg font-bold text-[12px] uppercase tracking-widest rounded-xl hover:opacity-90 transition-all flex items-center justify-center gap-2 shadow-lg shadow-accent/10"
+                >
+                   <Save size={16} /> Save Source to Archival Registry
+                </button>
+             </div>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="space-y-4">
-             <div className="flex items-center justify-between">
-                <label className="text-[10px] uppercase font-bold text-muted tracking-widest">
-                  {isAIEnabled ? "Option A: Textual Input" : "Record Transcription / Notes"}
-                </label>
+             <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center gap-3">
+                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest">
+                     {isAIEnabled ? "Option A: Textual Input" : "Record Transcription / Notes"}
+                   </label>
+                   <div className="flex gap-2">
+                      <button 
+                       onClick={() => setActiveManualMode(activeManualMode === 'document' ? 'none' : 'document')}
+                       className={cn(
+                         "text-[9px] font-bold uppercase px-2 py-0.5 rounded border transition-all flex items-center gap-1",
+                         activeManualMode === 'document' ? "bg-accent/20 text-accent border-accent/40" : "bg-panel border-border text-muted hover:text-text"
+                       )}
+                       title="Add Manual Record Entry"
+                      >
+                         <Plus size={10} /> Record
+                      </button>
+                      <button 
+                       onClick={() => setActiveManualMode(activeManualMode === 'source' ? 'none' : 'source')}
+                       className={cn(
+                         "text-[9px] font-bold uppercase px-2 py-0.5 rounded border transition-all flex items-center gap-1",
+                         activeManualMode === 'source' ? "bg-accent/20 text-accent border-accent/40" : "bg-panel border-border text-muted hover:text-text"
+                       )}
+                       title="Add Manual Archival Source Reference"
+                      >
+                         <Plus size={10} /> Source
+                      </button>
+                   </div>
+                </div>
                 {importText && (
                   <button 
                     onClick={() => setImportText('')}
@@ -317,7 +631,7 @@ export default function SmartCapture({
                  isDragging ? "bg-accent/10 border-accent scale-[1.02]" : "bg-surface border-border hover:border-accent/40",
                  importFile && "border-accent/30 bg-accent/5"
                )}
-               onClick={() => document.getElementById('smart-file-up')?.click()}
+               onClick={() => document.getElementById('smart-folder-up')?.click()}
              >
                <input 
                  id="smart-file-up"
@@ -365,7 +679,7 @@ export default function SmartCapture({
                     <button 
                       onClick={(e) => {
                         e.stopPropagation();
-                        document.getElementById('smart-file-up')?.click();
+                        document.getElementById('smart-folder-up')?.click();
                       }}
                       className="text-[11px] text-accent hover:underline uppercase font-bold"
                     >
@@ -379,21 +693,14 @@ export default function SmartCapture({
                      <FileUp size={32} />
                    </div>
                    <p className="text-[12px] font-bold uppercase tracking-widest text-muted group-hover:text-text">
-                     {isDragging ? 'Release to Load' : 'Load Evidence or Archive'}
+                     {isDragging ? 'Release to Load' : 'Ingest Investigative Folder'}
                    </p>
                    <p className="text-[10px] text-muted opacity-60 mt-2 max-w-[200px]">
-                     Supports PDF, Images, CSV, or Ingest Folders
+                     Supports recursive directory ingestion, PDF batches, or archival ZIPs
                    </p>
-                   <button 
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        document.getElementById('smart-folder-up')?.click();
-                      }}
-                      className="mt-4 text-[9px] font-bold uppercase tracking-widest px-3 py-1 bg-accent/5 border border-accent/20 rounded hover:bg-accent/10 transition-all text-accent"
-                    >
-                      Ingest Folder
-                    </button>
+                   <div className="mt-4 text-[9px] font-bold uppercase tracking-widest px-3 py-1 bg-accent/5 border border-accent/20 rounded text-accent">
+                      Primary Ingestion Mode Active
+                   </div>
                  </>
                )}
              </div>
@@ -467,338 +774,68 @@ export default function SmartCapture({
               </div>
            </div>
         </div>
-        {/* Manual Ledger Entry Section */}
-        <div className="pt-12 border-t border-border mt-8 space-y-6">
-           <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-muted">
-                 <Layout size={18} />
-                 <h3 className="text-[14px] font-bold uppercase tracking-[2px]">Analytical Acquisition Form</h3>
-              </div>
-              <div className="flex gap-2">
-                 <button 
-                  onClick={() => setActiveManualMode(activeManualMode === 'document' ? 'none' : 'document')}
-                  className={cn(
-                    "text-[10px] font-bold uppercase px-3 py-1.5 rounded-lg border transition-all flex items-center gap-2",
-                    activeManualMode === 'document' ? "bg-accent text-bg border-accent" : "bg-panel border-border text-muted hover:text-text"
-                  )}
-                 >
-                    <Plus size={12} /> Add record
-                 </button>
-                 <button 
-                  onClick={() => setActiveManualMode(activeManualMode === 'source' ? 'none' : 'source')}
-                  className={cn(
-                    "text-[10px] font-bold uppercase px-3 py-1.5 rounded-lg border transition-all flex items-center gap-2",
-                    activeManualMode === 'source' ? "bg-accent text-bg border-accent" : "bg-panel border-border text-muted hover:text-text"
-                  )}
-                 >
-                    <Plus size={12} /> Add archival source
-                 </button>
-              </div>
-           </div>
 
-           {activeManualMode === 'document' && (
-             <div className="bg-panel border border-border p-6 rounded-2xl space-y-4 animate-in slide-in-from-top-4 duration-300">
-                <div className="flex items-center justify-between border-b border-border pb-4 mb-4">
-                   <div className="flex items-center gap-2 text-accent">
-                      <FileText size={18} />
-                      <span className="font-serif text-[16px]">Methodology Evidence Record</span>
-                   </div>
-                   <button onClick={() => setActiveManualMode('none')} className="text-muted hover:text-text"><X size={18} /></button>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                   <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Document Title</label>
-                      <input 
-                        className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
-                        placeholder="e.g. USDA Travel Voucher - Kincaid"
-                        value={newDoc.title}
-                        onChange={e => setNewDoc({...newDoc, title: e.target.value})}
-                      />
-                   </div>
-                   <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Category</label>
-                      <select 
-                        className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all appearance-none"
-                        value={newDoc.category}
-                        onChange={e => setNewDoc({...newDoc, category: e.target.value})}
-                      >
-                         <option>Correspondence</option>
-                         <option>Field Notes</option>
-                         <option>Legal</option>
-                         <option>Administrative</option>
-                         <option>Intelligence Report</option>
-                         <option>Financial Statement</option>
-                         <option>Other</option>
-                      </select>
-                   </div>
-                </div>
-                <div className="flex flex-col gap-1.5">
-                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Filing Description / Synopsis</label>
-                   <textarea 
-                     className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all min-h-[80px]"
-                     placeholder="Brief description of the record content..."
-                     value={newDoc.description}
-                     onChange={e => setNewDoc({...newDoc, description: e.target.value})}
-                   />
-                </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                   <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Institution</label>
-                      <input 
-                        className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
-                        placeholder="NARA"
-                        value={newDoc.institution}
-                        onChange={e => setNewDoc({...newDoc, institution: e.target.value})}
-                      />
-                   </div>
-                   <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Box / Folder</label>
-                      <input 
-                        className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
-                        placeholder="Box 42, Folder 12"
-                        value={newDoc.boxFolder}
-                        onChange={e => setNewDoc({...newDoc, boxFolder: e.target.value})}
-                      />
-                   </div>
-                   <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Date</label>
-                      <input 
-                        className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
-                        placeholder="YYYY-MM-DD or Text"
-                        value={newDoc.date}
-                        onChange={e => setNewDoc({...newDoc, date: e.target.value})}
-                      />
-                   </div>
-                   <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Page Count</label>
-                      <input 
-                        type="number"
-                        className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
-                        value={newDoc.pageCount}
-                        onChange={e => setNewDoc({...newDoc, pageCount: parseInt(e.target.value) || 1})}
-                      />
-                   </div>
-                </div>
-
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                   <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Language</label>
-                      <input 
-                        className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
-                        placeholder="English"
-                        value={newDoc.language}
-                        onChange={e => setNewDoc({...newDoc, language: e.target.value})}
-                      />
-                   </div>
-                   <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Sensitivity</label>
-                      <select 
-                        className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all appearance-none"
-                        value={newDoc.sensitivity}
-                        onChange={e => setNewDoc({...newDoc, sensitivity: e.target.value})}
-                      >
-                         <option>Unclassified</option>
-                         <option>Restricted</option>
-                         <option>Confidential</option>
-                         <option>Secret</option>
-                         <option>Top Secret</option>
-                      </select>
-                   </div>
-                   <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Status</label>
-                      <select 
-                        className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all appearance-none"
-                        value={newDoc.status}
-                        onChange={e => setNewDoc({...newDoc, status: e.target.value as any})}
-                      >
-                         <option value="received">Received</option>
-                         <option value="requested">Requested</option>
-                         <option value="pending">Pending</option>
-                         <option value="denied">Denied</option>
-                      </select>
-                   </div>
-                </div>
-
-                <div className="pt-4">
-                   <button 
-                     onClick={handleAddManualDoc}
-                     className="w-full py-4 bg-accent text-bg font-bold text-[12px] uppercase tracking-widest rounded-xl hover:opacity-90 transition-all flex items-center justify-center gap-2 shadow-lg shadow-accent/10"
-                   >
-                      <Save size={16} /> Save Record to Evidence Ledger
-                   </button>
-                </div>
-             </div>
-           )}
-
-           {activeManualMode === 'source' && (
-             <div className="bg-panel border border-border p-6 rounded-2xl space-y-4 animate-in slide-in-from-top-4 duration-300">
-                <div className="flex items-center justify-between border-b border-border pb-4 mb-4">
-                   <div className="flex items-center gap-2 text-accent">
-                      <Archive size={18} />
-                      <span className="font-serif text-[16px]">Methodology Archival Source</span>
-                   </div>
-                   <button onClick={() => setActiveManualMode('none')} className="text-muted hover:text-text"><X size={18} /></button>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                   <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Source Title / Reference</label>
-                      <input 
-                        className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
-                        placeholder="e.g. State Department Telegrams #42"
-                        value={newSource.title}
-                        onChange={e => setNewSource({...newSource, title: e.target.value})}
-                      />
-                   </div>
-                   <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Typology</label>
-                      <div className="flex gap-2">
-                        {['url', 'email', 'document', 'other'].map((type) => (
-                          <button 
-                            key={type}
-                            onClick={() => setNewSource({ ...newSource, type: type as any })}
-                            className={cn(
-                              "flex-1 py-3 rounded-xl border text-[9px] font-bold uppercase transition-all flex items-center justify-center gap-1",
-                              newSource.type === type ? "bg-accent/10 border-accent text-accent" : "bg-bg border-border text-muted"
-                            )}
-                          >
-                            {type === 'url' && <Globe size={10} />}
-                            {type === 'email' && <Mail size={10} />}
-                            {type === 'document' && <FileText size={10} />}
-                            {type}
-                          </button>
-                        ))}
-                      </div>
-                   </div>
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                   <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Record Group (RG)</label>
-                      <input 
-                        className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
-                         placeholder="e.g. RG-59"
-                        value={newSource.rg}
-                        onChange={e => setNewSource({...newSource, rg: e.target.value})}
-                      />
-                   </div>
-                   <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Institution</label>
-                      <input 
-                        className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
-                         placeholder="e.g. USDA Archive"
-                        value={newSource.institution}
-                        onChange={e => setNewSource({...newSource, institution: e.target.value})}
-                      />
-                   </div>
-                   <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Date</label>
-                      <input 
-                         type="date"
-                        className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
-                        value={newSource.date}
-                        onChange={e => setNewSource({...newSource, date: e.target.value})}
-                      />
-                   </div>
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">URL / Digital Path</label>
-                   <input 
-                     className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
-                      placeholder="https://..."
-                     value={newSource.url}
-                     onChange={e => setNewSource({...newSource, url: e.target.value})}
-                   />
-                </div>
-
-                {newSource.type === 'email' && (
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-in fade-in duration-300">
-                    <div className="flex flex-col gap-1.5">
-                        <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">From</label>
-                        <input className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all" value={newSource.sender} onChange={e => setNewSource({...newSource, sender: e.target.value})} />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                        <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">To</label>
-                        <input className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all" value={newSource.recipient} onChange={e => setNewSource({...newSource, recipient: e.target.value})} />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                        <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Subject</label>
-                        <input className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all" value={newSource.subject} onChange={e => setNewSource({...newSource, subject: e.target.value})} />
-                    </div>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                   <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Provenance</label>
-                      <input 
-                         className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
-                         placeholder="Trust chain context..."
-                         value={newSource.provenance}
-                         onChange={e => setNewSource({...newSource, provenance: e.target.value})}
-                      />
-                   </div>
-                   <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Reliability (1-5)</label>
-                      <input 
-                         type="number"
-                         min="1"
-                         max="5"
-                         className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all"
-                         value={newSource.reliability}
-                         onChange={e => setNewSource({...newSource, reliability: parseInt(e.target.value) as any})}
-                      />
-                   </div>
-                   <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Access Method</label>
-                      <select 
-                         className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all appearance-none"
-                         value={newSource.accessMethod}
-                         onChange={e => setNewSource({...newSource, accessMethod: e.target.value})}
-                      >
-                         <option>FOIA</option>
-                         <option>Public Domain</option>
-                         <option>Subscription</option>
-                         <option>Leak</option>
-                         <option>Other</option>
-                      </select>
-                   </div>
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest pl-1">Archival Discovery Notes</label>
-                   <textarea 
-                     className="bg-surface border border-border p-3 rounded-xl text-[13px] outline-none focus:border-accent transition-all min-h-[80px]"
-                      placeholder="Context of discovery..."
-                     value={newSource.notes}
-                     onChange={e => setNewSource({...newSource, notes: e.target.value})}
-                   />
-                </div>
-                <div className="pt-4">
-                   <button 
-                     onClick={handleAddManualSource}
-                     className="w-full py-4 bg-accent text-bg font-bold text-[12px] uppercase tracking-widest rounded-xl hover:opacity-90 transition-all flex items-center justify-center gap-2 shadow-lg shadow-accent/10"
-                   >
-                      <Save size={16} /> Save Source to Archival Registry
-                   </button>
-                </div>
-             </div>
-           )}
-        </div>
 
         {/* Recent Tips */}
-        <div className="pt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-           <div className="p-5 bg-panel border-l-2 border-accent/30 rounded-r-xl">
-              <h4 className="text-[11px] font-bold text-muted uppercase tracking-widest mb-2">Pro-Tip: Dedup</h4>
-              <p className="text-[10px] text-muted leading-relaxed">Gemini will automatically compare extracted entities with existing nodes and propose merges if they match.</p>
+        <div className="pt-12 space-y-6">
+           <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[2px] text-accent/60">
+              <Sparkles size={14} />
+              <span>Investigative Methodology & AI Disclosure</span>
            </div>
-           <div className="p-5 bg-panel border-l-2 border-accent/30 rounded-r-xl">
-              <h4 className="text-[11px] font-bold text-muted uppercase tracking-widest mb-2">Pro-Tip: Narrative</h4>
-              <p className="text-[10px] text-muted leading-relaxed">Every capture creates a new Narrative Section automatically to preserve the story context.</p>
+           
+           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="p-5 bg-panel border-l-2 border-accent/30 rounded-r-xl group hover:border-accent transition-all">
+                 <h4 className="text-[10px] font-bold text-muted uppercase tracking-widest mb-2 flex items-center justify-between">
+                   Dedup
+                   {isAIEnabled && <AI size={10} className="text-accent" />}
+                 </h4>
+                 <p className="text-[10px] text-muted leading-relaxed">
+                   AI-powered entity matching automatically compares extractions with existing nodes to prevent record duplication.
+                 </p>
+              </div>
+              <div className="p-5 bg-panel border-l-2 border-accent/30 rounded-r-xl group hover:border-accent transition-all">
+                 <h4 className="text-[10px] font-bold text-muted uppercase tracking-widest mb-2 flex items-center justify-between">
+                   Narrative
+                   {isAIEnabled && <AI size={10} className="text-accent" />}
+                 </h4>
+                 <p className="text-[10px] text-muted leading-relaxed">
+                   Every capture generates a persistent Narrative Section to maintain structural context around the evidence.
+                 </p>
+              </div>
+              <div 
+                onClick={() => setActiveManualMode('document')}
+                className="p-5 bg-panel border-l-2 border-accent/30 rounded-r-xl group hover:border-accent transition-all cursor-pointer hover:bg-accent/5"
+              >
+                 <h4 className="text-[10px] font-bold text-muted uppercase tracking-widest mb-2 flex items-center justify-between group-hover:text-accent">
+                   Extraction
+                   {isAIEnabled && <AI size={10} className="text-accent" />}
+                 </h4>
+                 <p className="text-[10px] text-muted leading-relaxed">
+                   Upload archival photos (e.g., telegrams, memos) for OCR and relationship modeling. Verification is recommended.
+                 </p>
+              </div>
+              <div 
+                onClick={() => setActiveManualMode('source')}
+                className="p-5 bg-panel border-l-2 border-accent/30 rounded-r-xl group hover:border-accent transition-all cursor-pointer hover:bg-accent/5"
+              >
+                 <h4 className="text-[10px] font-bold text-muted uppercase tracking-widest mb-2 group-hover:text-accent">Source Mapping</h4>
+                 <p className="text-[10px] text-muted leading-relaxed">
+                   Linking archival references directly to entities creates a verifiable chain of custody for investigative facts.
+                 </p>
+              </div>
+              <div className="p-5 bg-panel border-l-2 border-accent/30 rounded-r-xl group hover:border-accent transition-all text-accent/80">
+                 <h4 className="text-[10px] font-bold uppercase tracking-widest mb-2">Schema Fit</h4>
+                 <p className="text-[10px] leading-relaxed opacity-80">
+                   Investigations with custom entity types in System Schema significantly improve AI extraction precision.
+                 </p>
+              </div>
            </div>
-           <div className="p-5 bg-panel border-l-2 border-accent/30 rounded-r-xl">
-              <h4 className="text-[11px] font-bold text-muted uppercase tracking-widest mb-2">Pro-Tip: Images</h4>
-              <p className="text-[10px] text-muted leading-relaxed">Upload photos of documents or archival records (FOIA responses) for instant text and relationship extraction.</p>
+
+           <div className="bg-accent/5 border border-accent/10 p-3 rounded-lg flex items-center gap-3 justify-center">
+              <Info size={12} className="text-accent" />
+              <p className="text-[9px] font-bold uppercase tracking-[1px] text-accent/60">
+                Notice: AI features are grounded in current record context but require human verification for legal or archival standard evidence.
+              </p>
            </div>
         </div>
       </div>

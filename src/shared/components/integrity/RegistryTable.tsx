@@ -12,12 +12,18 @@ import {
   Edit2,
   Target,
   Search as SearchIcon,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Plus,
+  Link as LinkIcon,
+  Activity,
+  ChevronRight,
+  X
 } from 'lucide-react';
 import { ProjectData, NodeData } from '../../types';
 import { getNodeColor } from '../../constants';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import SystemSchema from '../../../zones/integrity/tabs/SystemSchema';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -25,6 +31,7 @@ function cn(...inputs: ClassValue[]) {
 
 interface RegistryTableProps {
   project: ProjectData;
+  setProject?: React.Dispatch<React.SetStateAction<ProjectData>>;
   registrySearch: string;
   setRegistrySearch: (val: string) => void;
   failingNodesMap: Record<string, string[]>;
@@ -35,10 +42,13 @@ interface RegistryTableProps {
   setSelectedMergeId: (id: string | null) => void;
   editingNodeId: string | null;
   onSelectNode: (id: string) => void;
+  onCreateNewNode?: () => void;
+  onManageConnections?: () => void;
 }
 
 export default function RegistryTable({
   project,
+  setProject,
   registrySearch,
   setRegistrySearch,
   failingNodesMap,
@@ -48,11 +58,14 @@ export default function RegistryTable({
   selectedMergeId,
   setSelectedMergeId,
   editingNodeId,
-  onSelectNode
+  onSelectNode,
+  onCreateNewNode,
+  onManageConnections
 }: RegistryTableProps) {
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [healthFilter, setHealthFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [showDiagnostics, setShowDiagnostics] = useState(false);
   const [sortConfig, setSortConfig] = useState<{ 
     key: 'label' | 'type' | 'health' | 'convergence' | 'status', 
     direction: 'asc' | 'desc' 
@@ -138,25 +151,61 @@ export default function RegistryTable({
               <span className="text-[8px] font-bold text-muted uppercase tracking-tighter">Filtered</span>
               <span className="text-[14px] font-mono font-bold text-accent leading-none">{filteredAndSortedNodes.length}</span>
             </div>
+            <div className="h-6 w-[1px] bg-border/50" />
+            <div className="flex flex-col">
+              <span className="text-[8px] font-bold text-muted uppercase tracking-tighter">Master</span>
+              <span className="text-[14px] font-mono font-bold text-accent leading-none">{project.nodes.filter(n => n.isLocked).length}</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[8px] font-bold text-muted uppercase tracking-tighter">Hunches</span>
+              <span className="text-[14px] font-mono font-bold text-[#a04040] leading-none">{project.nodes.filter(n => n.placeholder).length}</span>
+            </div>
           </div>
         </div>
         
-        <div className="flex items-center gap-2">
-           <button 
-            onClick={() => {
-              setRegistrySearch('');
-              setTypeFilter('all');
-              setHealthFilter('all');
-              setStatusFilter('all');
-            }}
-            className="px-3 py-2 text-[9px] font-bold text-muted hover:text-accent uppercase tracking-widest transition-colors mr-2 hidden lg:block"
-           >
-            Reset Filters
-           </button>
+        <div className="flex gap-2">
+          <button 
+            onClick={() => setShowDiagnostics(!showDiagnostics)}
+            className={cn(
+              "px-3 py-2 border rounded-lg text-[10px] font-bold uppercase tracking-[1px] transition-all flex items-center gap-2",
+              showDiagnostics ? "bg-accent/10 border-accent text-accent" : "bg-bg/50 border-border text-muted hover:border-accent hover:text-accent"
+            )}
+          >
+            <Activity size={14} />
+            Diagnostics
+          </button>
+          <div className="w-[1px] h-6 bg-border mx-1" />
+          {onCreateNewNode && (
+            <button 
+              onClick={onCreateNewNode}
+              className="px-4 py-2 bg-accent text-bg text-[10px] font-bold uppercase tracking-[1.5px] rounded-lg shadow-lg shadow-accent/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-2"
+            >
+              <Plus size={14} />
+              Register
+            </button>
+          )}
+          {onManageConnections && (
+            <button 
+              onClick={onManageConnections}
+              className="px-4 py-2 border border-border bg-bg/50 text-[10px] font-bold uppercase tracking-[1px] rounded-lg hover:border-accent hover:text-accent transition-all flex items-center gap-2"
+            >
+              <LinkIcon size={14} />
+              Connections
+            </button>
+          )}
         </div>
       </div>
 
       {/* Layer 2: Advanced Filter Toolbar - Sticky */}
+      {showDiagnostics && (
+        <div className="bg-surface/50 border-b border-border px-6 py-4 animate-in slide-in-from-top duration-300">
+           <div className="flex items-center justify-between mb-4">
+              <div className="text-[10px] font-bold uppercase tracking-[2px] text-accent">System Schema & Diagnostic Hub</div>
+              <button onClick={() => setShowDiagnostics(false)} className="text-muted hover:text-text"><X size={14} /></button>
+           </div>
+           <SystemSchema project={project} setProject={setProject as any} compact />
+        </div>
+      )}
       <div className="bg-surface border-b border-border px-6 py-2.5 flex items-center gap-4 shrink-0 z-20 sticky top-[65px] overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-1.5 shrink-0">
           <span className="text-[9px] font-bold text-muted uppercase tracking-widest mr-2">Classification:</span>
@@ -212,16 +261,7 @@ export default function RegistryTable({
           <thead className="sticky top-0 z-10">
             <tr className="bg-surface/95 backdrop-blur-sm text-[10px] font-bold text-muted uppercase tracking-[2px]">
               <th 
-                className="px-6 py-4 w-24 cursor-pointer hover:text-accent transition-colors border-b border-border bg-surface/95"
-                onClick={() => handleSort('status')}
-              >
-                <div className="flex items-center gap-1">
-                  Status
-                  {sortConfig?.key === 'status' && (sortConfig.direction === 'asc' ? <ChevronUp size={10} className="text-accent" /> : <ChevronDown size={10} className="text-accent" />)}
-                </div>
-              </th>
-              <th 
-                className="px-4 py-4 w-1/3 cursor-pointer hover:text-accent transition-colors border-b border-border bg-surface/95"
+                className="px-6 py-4 w-[40%] cursor-pointer hover:text-accent transition-colors border-b border-border bg-surface/95"
                 onClick={() => handleSort('label')}
               >
                 <div className="flex items-center gap-1">
@@ -230,7 +270,7 @@ export default function RegistryTable({
                 </div>
               </th>
               <th 
-                className="px-4 py-4 w-32 text-center border-b border-border bg-surface/95 cursor-pointer hover:text-accent transition-colors"
+                className="px-4 py-4 w-40 text-center border-b border-border bg-surface/95 cursor-pointer hover:text-accent transition-colors"
                 onClick={() => handleSort('type')}
               >
                 <div className="flex items-center justify-center gap-1">
@@ -239,7 +279,7 @@ export default function RegistryTable({
                 </div>
               </th>
               <th 
-                className="px-4 py-4 w-32 cursor-pointer hover:text-accent transition-colors border-b border-border bg-surface/95"
+                className="px-4 py-4 w-40 cursor-pointer hover:text-accent transition-colors border-b border-border bg-surface/95"
                 onClick={() => handleSort('health')}
               >
                 <div className="flex items-center gap-1">
@@ -276,37 +316,27 @@ export default function RegistryTable({
                   (isMasterId || isCurrentlyEditing) && "bg-accent/10"
                 )}
               >
-                <td className="px-6 py-5">
-                  <div className="flex items-center gap-3">
-                    <button 
-                      onClick={(e) => { e.stopPropagation(); toggleLockNode(node.id); }}
-                      className={cn(
-                        "p-2 rounded-lg border transition-all",
-                        node.isLocked 
-                          ? "bg-accent/20 border-accent/40 text-accent" 
-                          : "bg-surface border-border text-muted hover:border-accent hover:text-accent"
-                      )}
-                    >
-                      {node.isLocked ? <Lock size={12} /> : <Unlock size={12} />}
-                    </button>
-                    {node.placeholder ? (
-                      <div className="flex items-center gap-2 text-[#a04040]">
-                        <AlertTriangle size={12} />
-                        <span className="text-[9px] font-bold uppercase tracking-tighter">HUNCH</span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2 text-accent">
-                        <ShieldCheck size={12} />
-                        <span className="text-[9px] font-bold uppercase tracking-tighter">{node.isLocked ? "PROTECTED" : "VERIFIED"}</span>
-                      </div>
-                    )}
-                  </div>
-                </td>
-                <td className="px-4 py-3.5 min-w-0 max-w-[240px]">
+                <td className="px-6 py-3.5 min-w-0">
                   <div className="flex flex-col min-w-0">
-                    <div className="text-[13px] font-bold text-text group-hover:text-accent transition-colors flex items-center gap-1.5 truncate cursor-pointer" onClick={() => onEditNode(node.id)}>
+                    <div className="flex items-center gap-2 mb-1">
+                      {node.placeholder ? (
+                        <div className="flex items-center gap-1 text-[#a04040]">
+                          <AlertTriangle size={10} />
+                          <span className="text-[8px] font-bold uppercase tracking-tighter">HUNCH</span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1 text-accent">
+                          <ShieldCheck size={10} />
+                          <span className="text-[8px] font-bold uppercase tracking-tighter">{node.isLocked ? "PROTECTED" : "VERIFIED"}</span>
+                        </div>
+                      )}
+                    </div>
+                    <div 
+                      className="text-[13px] font-bold text-text group-hover:text-accent transition-colors flex items-center gap-1.5 cursor-pointer mb-0.5" 
+                      onClick={() => onEditNode(node.id)}
+                    >
                       <span 
-                        className="truncate border-b-[1.5px] transition-all pb-0.5" 
+                        className="border-b-[1.5px] transition-all pb-0.5" 
                         style={{ borderBottomColor: `${getNodeColor(node.type as any)}80` }}
                       >
                         {node.label}
@@ -314,8 +344,8 @@ export default function RegistryTable({
                       {node.isMaster && <Database size={10} className="text-accent shrink-0" />}
                       {hasImages && <ImageIcon size={10} className="text-accent/60 shrink-0" />}
                     </div>
-                    <div className="text-[8px] font-mono text-muted opacity-25 uppercase tracking-tighter truncate mt-0.5">
-                      {(node.id || "").substring(0, 8)}...
+                    <div className="text-[8px] font-mono text-muted opacity-15 uppercase tracking-tighter truncate" title={node.id}>
+                      {node.id}
                     </div>
                   </div>
                 </td>

@@ -2,13 +2,15 @@ import express from "express";
 import { createServer as createViteServer } from "vite";
 import path from "path";
 import { fileURLToPath } from "url";
+import fs from "fs";
 import dotenv from "dotenv";
 import Database from "better-sqlite3";
+import { dirname, join, resolve } from "path";
 
 dotenv.config();
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// Use process.cwd() for root-level path resolution to avoid ESM/CJS import.meta issues
+const rootDir = process.cwd();
 
 const db = new Database("oden.db");
 
@@ -31,6 +33,16 @@ async function startServer() {
   // API Routes
   app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
+  });
+
+  app.get("/api/docs/changelog", (req, res) => {
+    const changelogPath = join(rootDir, "Docs", "CHANGELOG.md");
+    if (fs.existsSync(changelogPath)) {
+      const content = fs.readFileSync(changelogPath, "utf-8");
+      res.json({ content });
+    } else {
+      res.status(404).json({ error: "Changelog not found" });
+    }
   });
 
   app.get("/api/project/:id", (req, res) => {
@@ -58,9 +70,9 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express.static(path.join(__dirname, "dist")));
+    app.use(express.static(join(rootDir, "dist")));
     app.get("*", (req, res) => {
-      res.sendFile(path.join(__dirname, "dist", "index.html"));
+      res.sendFile(join(rootDir, "dist", "index.html"));
     });
   }
 

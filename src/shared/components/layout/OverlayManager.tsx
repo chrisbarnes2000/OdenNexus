@@ -17,6 +17,9 @@ import ProposalDrawer from '../workbench/ProposalDrawer';
 import ProposalEditModal from '../workbench/ProposalEditModal';
 import FOIADraftModal from '../workbench/FOIADraftModal';
 import DocumentPreviewOverlay from '../../../zones/evidence/tabs/components/DocumentPreviewOverlay';
+import EdgeManagerDrawer from '../integrity/EdgeManagerDrawer';
+import EntityEditorDrawer from '../integrity/EntityEditorDrawer';
+import RecordUpdateDrawer from '../../../zones/evidence/tabs/components/RecordUpdateDrawer';
 
 interface OverlayManagerProps {
   project: ProjectData;
@@ -39,6 +42,81 @@ export default function OverlayManager({
     import: importWorkflow, 
     actions: projectActions 
   } = workflows;
+
+  // Local state for Entity Editor when opened through UI state
+  const [editingNode, setEditingNode] = React.useState<Partial<NodeData>>({});
+  const [nodeSourceInput, setNodeSourceInput] = React.useState('');
+
+  React.useEffect(() => {
+    if (ui.editingNodeIdFromPanel) {
+      if (ui.editingNodeIdFromPanel === 'NEW') {
+        setEditingNode({ label: '', type: 'actor', description: '', sources: [], tags: [], confidence: 'medium', placeholder: false });
+        setNodeSourceInput('');
+      } else {
+        const node = project.nodes.find(n => n.id === ui.editingNodeIdFromPanel);
+        if (node) {
+          setEditingNode({ ...node });
+          setNodeSourceInput(node.sources.map(s => s.url ? `${s.label} | ${s.url}` : s.label).join('\n'));
+        }
+      }
+    }
+  }, [ui.editingNodeIdFromPanel, project.nodes]);
+
+  const handleSaveNode = () => {
+    if (!editingNode.label) {
+      ui.setToast({ message: "Label is required.", type: 'error' });
+      return;
+    }
+
+    const sourceList = nodeSourceInput.trim() ? nodeSourceInput.split('\n').map(line => {
+      const [label, url] = line.split('|').map(s => s.trim());
+      return { label: label || line, url: url || '' };
+    }) : [];
+
+    const finalNode = {
+      ...editingNode,
+      id: ui.editingNodeIdFromPanel === 'NEW' ? `node-${crypto.randomUUID()}` : ui.editingNodeIdFromPanel,
+      sources: sourceList,
+      updatedAt: new Date().toISOString()
+    } as NodeData;
+
+    setProject(prev => executeTransaction(
+      prev,
+      p => {
+        if (ui.editingNodeIdFromPanel === 'NEW') {
+          return { ...p, nodes: [...p.nodes, finalNode] };
+        } else {
+          return { ...p, nodes: p.nodes.map(n => n.id === finalNode.id ? finalNode : n) };
+        }
+      },
+      'manual',
+      `${ui.editingNodeIdFromPanel === 'NEW' ? 'Created' : 'Updated'} node: ${finalNode.label}`
+    ));
+
+    ui.setEditingNodeIdFromPanel(null);
+    ui.setToast({ message: `Entity ${ui.editingNodeIdFromPanel === 'NEW' ? 'registered' : 'updated'} in registry.`, type: 'success' });
+  };
+
+  const handleDeleteNode = (id: string) => {
+    setProject(prev => executeTransaction(
+      prev,
+      p => ({ ...p, nodes: p.nodes.filter(n => n.id !== id), edges: p.edges.filter(e => e.from !== id && e.to !== id) }),
+      'manual',
+      `Deleted node: ${id}`
+    ));
+    ui.setEditingNodeIdFromPanel(null);
+    ui.setToast({ message: 'Entity retired from global registry.', type: 'error' });
+  };
+
+  const handleToggleLockNode = (id: string) => {
+    setProject(prev => executeTransaction(
+      prev,
+      p => ({ ...p, nodes: p.nodes.map(n => n.id === id ? { ...n, isLocked: !n.isLocked } : n) }),
+      'manual',
+      `Toggled lock for node: ${id}`
+    ));
+    setEditingNode(prev => ({ ...prev, isLocked: !prev.isLocked }));
+  };
 
   return (
     <>
@@ -332,6 +410,73 @@ export default function OverlayManager({
               ui.setActiveTab('map');
             }
           }}
+        />
+      )}
+
+      {/* Global Entity Editor Drawer */}
+      {ui.editingNodeIdFromPanel && (
+        <EntityEditorDrawer 
+          key="global-entity-editor"
+          editingNodeId={ui.editingNodeIdFromPanel}
+          onClose={() => ui.setEditingNodeIdFromPanel(null)}
+          newNode={editingNode}
+          setNewNode={setEditingNode}
+          sourceInput={nodeSourceInput}
+          setSourceInput={setNodeSourceInput}
+          project={project}
+          setProject={setProject}
+          onSave={handleSaveNode}
+          onDelete={handleDeleteNode}
+          onToggleLock={handleToggleLockNode}
+          registryMessage={null}
+        />
+      )}
+
+      {/* Global Record Editor Drawer */}
+      {ui.editingDocIdFromPanel && (
+        <RecordUpdateDrawer 
+          key="global-record-editor"
+          isOpen={!!ui.editingDocIdFromPanel}
+          onClose={() => ui.setEditingDocIdFromPanel(null)}
+          document={ui.editingDocIdFromPanel === 'NEW' ? { id: `doc-${crypto.randomUUID()}`, title: '', category: 'Evidence', date: new Date().toISOString().split('T')[0], description: '', originalContent: '', nodeIds: [] } : project.documents.find(d => d.id === ui.editingDocIdFromPanel) || null}
+          onSave={(updated) => {
+            setProject(prev => executeTransaction(
+              prev,
+              p => {
+                const docIdx = p.documents.findIndex(d => d.id === updated.id);
+                if (docIdx === -1) return { ...p, documents: [...p.documents, updated] };
+                return { ...p, documents: p.documents.map(d => d.id === updated.id ? updated : d) };
+              },
+              'manual',
+              `Updated record: ${updated.id}`
+            ));
+            ui.setEditingDocIdFromPanel(null);
+            ui.setToast({ message: 'Record updated successfully.', type: 'success' });
+          }}
+          onDelete={(id) => {
+            setProject(prev => executeTransaction(
+              prev,
+              p => ({ ...p, documents: p.documents.filter(d => d.id !== id) }),
+              'manual',
+              `Deleted record: ${id}`
+            ));
+            ui.setEditingDocIdFromPanel(null);
+            ui.setToast({ message: 'Record removed from system.', type: 'error' });
+          }}
+          project={project}
+          setProject={setProject}
+        />
+      )}
+
+      {/* Global Edge Manager Drawer */}
+      {ui.isEdgeManagerOpen && (
+        <EdgeManagerDrawer 
+          key="global-edge-manager"
+          isOpen={ui.isEdgeManagerOpen}
+          onClose={() => ui.setIsEdgeManagerOpen(false)}
+          project={project}
+          setProject={setProject}
+          registryMessage={null}
         />
       )}
     </AnimatePresence>

@@ -14,6 +14,7 @@ export function useUIState() {
   const [isOmniSearchOpen, setIsOmniSearchOpen] = useState(false);
   const [isNavSearchOpen, setIsNavSearchOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [isEdgeManagerOpen, setIsEdgeManagerOpen] = useState(false);
   const [simulationTrigger, setSimulationTrigger] = useState(0);
   const [editingProposal, setEditingProposal] = useState<Proposal | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -69,6 +70,7 @@ export function useUIState() {
     isOmniSearchOpen, setIsOmniSearchOpen,
     isNavSearchOpen, setIsNavSearchOpen,
     isChatOpen, setIsChatOpen,
+    isEdgeManagerOpen, setIsEdgeManagerOpen,
     simulationTrigger, setSimulationTrigger,
     editingProposal, setEditingProposal,
     isMobileMenuOpen, setIsMobileMenuOpen,

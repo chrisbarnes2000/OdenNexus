@@ -1,4 +1,97 @@
 # Changelog
+ 
+## [0.9.0] - 2026-05-16
+### Changed
+- **Versioning Standard**: Transitioned from prototype (`-proto`) to stable semantic versioning.
+- **Production Baseline**: Established a stable deployment configuration using a hardened full-stack architecture.
+
+## [0.8.93-proto-recover-v2] - 2026-05-16
+### Fixed
+- **Deployment Stability**: Standardized path resolution in `server.ts` using `process.cwd()` to prevent runtime crashes caused by `import.meta` unavailability in CommonJS environment.
+- **Path Resolution**: Fixed broken `rootDir` references in the production static file serving logic.
+
+## [0.8.93-proto-recover] - 2026-05-16
+### Fixed
+- **Build Recovery**: Reverted `package.json` to a known stable configuration provided by the user while maintaining necessary full-stack production scripts.
+- **Dependency Stabilization**: Adjusted core dependency versions (Express, Tailwind, Vite) to resolve hosting and deployment bottlenecks.
+
+## [0.8.93-proto] - 2026-05-16
+### Added
+- **Dynamic Briefings**: Implemented a server-side API to fetch and stream the `CHANGELOG.md` file directly to the intro dashboard.
+- **Markdown Renders**: Integrated `react-markdown` for high-fidelity rendering of system updates.
+
+## [0.8.92-proto] - 2026-05-16
+### Fixed
+- **UI Readability**: Optimized typography and removed restrictive `max-width` constraints on document and entity titles in both Data Library and Registry tables.
+- **Data Integrity**: Standardized Ref ID display with tooltips and improved visual hierarchy.
+
+### Added
+- **Layout Precision**: Enabled direct numeric input for all sidebar and manager widths in Project Settings.
+- **Global Orchestration**: Migrated Entity, Record, and Edge managers to `OverlayManager` for unified global state access, reducing module-specific overhead.
+
+## [0.8.91-proto] - 2026-05-16
+### Fixed
+- **Data Integrity**: Extended Ref ID field lengths across all tables to prevent truncation, ensuring full UUID visibility.
+- **Dynamic Layout**: Implemented dynamic `max-width` for document and entity titles in registries, scaled based on layout width settings.
+
+### Added
+- **UX Interconnectivity**: Added "Test View" buttons for all sidebar width adjusters in Project Settings to allow immediate visual feedback and manual adjustment.
+- **Global UI State**: Promoted Edge Manager Drawer visibility to global state for cross-module access.
+- **Environment Settings**: Integrated direct shortcuts from settings adjusters to their respective operational drawers and modals.
+
+## [0.8.90-proto] - 2026-05-16
+### Changed
+- **UX Interconnectivity**: Linked Methodology Pro-Tips (Extraction & Source Mapping) directly to their respective manual entry forms for accelerated testing workflows.
+- **Direct Modeling**: Enabled direct Edit Modal access from Document identification labels, distinguishing "Testing Edits" from "Standard Preview" interactions.
+- **Interface Reactivity**: Added hover distinctness to high-occupancy text fields (Titles/Refs) to indicate interactive depth.
+
+## [0.8.89-proto] - 2026-05-16
+### Changed
+- **Data Library UX**: Significantly expanded the maximum display width for document and source titles in the identification tables to prevent premature truncation of complex record headings.
+- **UI Normalization**: Adjusted container constraints to allow textual metadata to utilize more dynamic screen horizontal space.
+
+## [0.8.88-proto] - 2026-05-16
+### Changed
+- **Data Integrity UX**: Significantly extended the visible length of Reference ID fields (to 24 characters) across all tables, drawers, and relational overlays to eliminate truncation ambiguity.
+- **Guardian & Integrity Rules**: Updated automated recovery labels to display extended Ref IDs for faster investigative correlation.
+
+## [0.8.87-proto] - 2026-05-16
+### Changed
+- **Data Integrity UX**: Extended the visible length of Reference ID fields across all entity and archival tables for improved record distinction.
+- **Source Registry**: Integrated persistent Ref IDs into the Archival Source table for systematic tracking parity with evidence records.
+
+## [0.8.86-proto] - 2026-05-16
+### Changed
+- **Data Acquisition UX**: Relocated manual Evidence Record and Archival Source forms to a full-width header position for non-obstructed data entry.
+- **Methodology Enrichment**: Expanded Pro-Tips with "Source Mapping" guidance and explicit AI grounding disclosures.
+- **Interface Normalization**: Synchronized vertical scroll behavior across all capture sub-modules.
+
+## [0.8.85-proto] - 2026-05-16
+### Changed
+- **Ingestion Discovery Layout**: Relocated Analytical Acquisition Forms to the primary capture section to improve visibility and workflow flow.
+- **Methodology Disclosure**: Integrated AI status indicators and disclosure disclaimers into the system Pro-Tips for investigative transparency.
+- **User Interface**: Staggered the capture options to prioritize direct text input and folder ingestion prominence.
+
+## [0.8.84-proto] - 2026-05-16
+### Fixed
+- **UI Consistency**: Added missing icon imports in the Quick Start briefing to resolve a rendering crash when accessing the system changelog.
+- **Architecture**: Verified vertical scroll normalization across all high-density ledger views.
+
+## [0.8.83-proto] - 2026-05-16
+### Changed
+- **Registry Optimization**: Refactored the Entity Ledger by merging the navigation sidebar into the main registry header for a unified interface.
+- **UI real estate**: Removed the Status column from the Registry Table to prioritize Identification and Classification data width.
+- **Diagnostic Hub**: Integrated System Health and Schema diagnostics into a collapsible header panel in the Registry.
+
+## [0.8.82-proto] - 2026-05-16
+### Fixed
+- **Regression Patch**: Fixed a missing `useMemo` import in the Synthesis Lab that caused a UI crash after the metrics update.
+- **Dynamic Metrics Enforcement**: Verified and enforced the Network Gravity calculation to scale dynamically with project data per `METHODOLOGY_METRICS.md`.
+
+## [0.8.81-proto] - 2026-05-16
+### Changed
+- **Settings Optimization**: Promoted the **Persistence** tab to the primary default view in the Control Panel to emphasize local-first data integrity.
+- **Ingestion UX Consolidation**: Unified the Ingestion Zone to lead with folder-based discovery. This resolves a UI glitch where multiple file pickers were triggered simultaneously and aligns with the structural intelligence requirement for batch record processing.
 
 ## [0.8.80-proto] - 2026-05-16
 ### Fixed

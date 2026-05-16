@@ -9,6 +9,7 @@ interface EnvironmentSettingsProps {
   changesCount: number;
   toggleTabVisibility: (tabId: string) => void;
   setToast: (toast: { message: string, type: 'success' | 'error' } | null) => void;
+  ui: any;
 }
 
 export default function EnvironmentSettings({
@@ -16,7 +17,8 @@ export default function EnvironmentSettings({
   setProject,
   changesCount,
   toggleTabVisibility,
-  setToast
+  setToast,
+  ui
 }: EnvironmentSettingsProps) {
 
   const toggleSync = () => {
@@ -52,6 +54,46 @@ export default function EnvironmentSettings({
         }
       }
     });
+  };
+
+  const handleTestView = (id: string) => {
+    switch (id) {
+      case 'registry':
+        // Test with a generic search trigger or just show the ledger
+        ui.setActiveTab('evidence');
+        ui.setEvidenceSubTab('ledger');
+        break;
+      case 'chat':
+        ui.setIsChatOpen(true);
+        break;
+      case 'nodePanel':
+        if (project.nodes.length > 0) {
+          ui.setSelectedNodeIds(new Set([project.nodes[0].id]));
+        } else {
+          // Open with sample ID if possible or just open empty? 
+          // Prefer opening with the first real node
+          setToast({ message: "No nodes available to preview.", type: 'error' });
+        }
+        break;
+      case 'entityEditor':
+        // Open with first node or NEW
+        const topNodeId = project.nodes[0]?.id || 'NEW';
+        ui.setEditingNodeIdFromPanel(topNodeId);
+        break;
+      case 'recordEditor':
+        // Open with first doc or NEW
+        const topDocId = project.documents[0]?.id || 'NEW';
+        ui.setEditingDocIdFromPanel(topDocId);
+        break;
+      case 'edgeManager':
+        ui.setIsEdgeManagerOpen(true);
+        break;
+      case 'overlay':
+        ui.setIsProposalTrayOpen(true);
+        break;
+      default:
+        break;
+    }
   };
 
   return (
@@ -106,8 +148,7 @@ export default function EnvironmentSettings({
         {/* Width Controls */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[
-            { id: 'navigation', label: 'Primary Navigation (Left)', icon: Sidebar },
-            { id: 'registry', label: 'Registry Sidebar (Left)', icon: Database },
+            { id: 'registry', label: 'Data Registry Table', icon: Database },
             { id: 'chat', label: 'Investigative chat (Left)', icon: MessageSquare },
             { id: 'nodePanel', label: 'Node Detail Panel (Right)', icon: Info },
             { id: 'entityEditor', label: 'Entity Editor Drawer (Right)', icon: Edit3 },
@@ -115,18 +156,34 @@ export default function EnvironmentSettings({
             { id: 'edgeManager', label: 'Edge Manager Drawer (Right)', icon: RefreshCw },
             { id: 'overlay', label: 'Strategic Proposals (Right)', icon: BrainCircuit },
           ].map(sb => (
-            <div key={sb.id} className="p-5 bg-panel border border-border rounded-2xl space-y-4">
-              <div className="flex items-center gap-2">
-                <sb.icon size={14} className="text-accent" />
-                <span className="text-[10px] font-bold uppercase tracking-widest text-text truncate">{sb.label}</span>
+            <div key={sb.id} className="p-5 bg-panel border border-border rounded-2xl space-y-4 group/adj hover:border-accent/30 transition-all">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <sb.icon size={14} className="text-accent" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-text truncate">{sb.label}</span>
+                </div>
+                <button 
+                  onClick={() => handleTestView(sb.id)}
+                  className="px-2 py-1 bg-accent/10 border border-accent/20 rounded text-[8px] font-bold text-accent uppercase tracking-tighter hover:bg-accent hover:text-bg transition-all opacity-0 group-hover/adj:opacity-100"
+                >
+                  Test View
+                </button>
               </div>
-              <div className="space-y-2">
-                <div className="flex justify-between text-[9px] font-mono text-muted uppercase">
-                  <span>Width</span>
-                  <span>{project.settings.layout?.widths?.[sb.id] || 400}px</span>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center text-[9px] font-mono text-muted uppercase">
+                  <span>Width Scale</span>
+                  <div className="flex items-center gap-1 bg-bg border border-border rounded px-2 py-1 focus-within:border-accent/50 transition-all">
+                    <input 
+                      type="number" 
+                      value={project.settings.layout?.widths?.[sb.id] || 400} 
+                      onChange={(e) => updateWidth(sb.id, parseInt(e.target.value) || 0)}
+                      className="bg-transparent w-14 text-right focus:outline-none focus:text-accent font-bold text-[10px]"
+                    />
+                    <span className="opacity-30 text-[8px]">PX</span>
+                  </div>
                 </div>
                 <input
-                  type="range" min="250" max="800" step="10"
+                  type="range" min="250" max="1000" step="10"
                   value={project.settings.layout?.widths?.[sb.id] || 400}
                   onChange={(e) => updateWidth(sb.id, parseInt(e.target.value))}
                   className="w-full h-1 bg-bg border border-border rounded-full appearance-none cursor-pointer accent-accent"

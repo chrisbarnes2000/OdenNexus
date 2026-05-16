@@ -13,9 +13,11 @@ import {
   Zap,
   Globe,
   Layers,
-  Fingerprint
+  Fingerprint,
+  X
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import ReactMarkdown from 'react-markdown';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -28,9 +30,90 @@ function cn(...inputs: ClassValue[]) {
 export default function QuickStart() {
   const version = pkg.version;
 
+  const [showChangelog, setShowChangelog] = React.useState(false);
+  const [changelog, setChangelog] = React.useState<string>('');
+  const [loading, setLoading] = React.useState(false);
+
+  React.useEffect(() => {
+    if (showChangelog && !changelog) {
+      setLoading(true);
+      fetch('/api/docs/changelog')
+        .then(res => res.json())
+        .then(data => {
+          setChangelog(data.content);
+          setLoading(false);
+        })
+        .catch(err => {
+          console.error('Failed to fetch changelog:', err);
+          setLoading(false);
+        });
+    }
+  }, [showChangelog, changelog]);
+
   return (
-    <div className="h-full w-full overflow-y-auto custom-scrollbar bg-bg selection:bg-accent/30 selection:text-text">
-       <div className="max-w-[1000px] mx-auto p-12 w-full space-y-16">
+    <div className="h-full w-full overflow-hidden flex flex-col bg-bg selection:bg-accent/30 selection:text-text">
+       {/* Changelog Overlay */}
+       {showChangelog && (
+         <div className="fixed inset-0 z-[100] bg-bg/95 backdrop-blur-xl p-8 lg:p-20 overflow-y-auto custom-scrollbar animate-in fade-in duration-300">
+            <div className="max-w-3xl mx-auto space-y-12 pb-20">
+               <div className="flex items-center justify-between sticky top-0 bg-bg/95 py-4 z-10 border-b border-border/50">
+                  <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 bg-accent/10 flex items-center justify-center rounded-xl text-accent">
+                      <Layers size={20} />
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-serif text-text">System Changelog</h2>
+                      <p className="text-[10px] font-bold uppercase tracking-[2px] text-muted opacity-60">Version History & Methodology Updates</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <a 
+                      href="https://github.com/ChrisBarnes2000/oden-nexus/blob/main/Docs/CHANGELOG.md" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-surface border border-border rounded-lg text-[10px] font-bold text-muted hover:text-accent transition-colors"
+                    >
+                      <Globe size={12} />
+                      SOURCE REPO
+                    </a>
+                    <button 
+                      onClick={() => setShowChangelog(false)}
+                      className="p-2 hover:bg-surface rounded-full transition-colors text-muted hover:text-accent"
+                    >
+                      <X size={24} />
+                    </button>
+                  </div>
+               </div>
+
+               <div className="space-y-12">
+                  <section className="space-y-6">
+                    <div className="flex items-center gap-4">
+                      <span className="px-2 py-0.5 bg-accent/20 border border-accent/40 rounded text-[10px] font-bold text-accent">v{version}</span>
+                      <span className="text-[12px] font-bold text-muted uppercase tracking-widest italic">Current Deployment</span>
+                    </div>
+                    <div className="prose prose-invert prose-sm max-w-none prose-p:text-[13px] prose-p:text-muted prose-p:leading-relaxed prose-li:text-[13px] prose-li:text-muted prose-h3:text-[15px] prose-h3:uppercase prose-h3:tracking-widest prose-h3:text-accent">
+                      {loading ? (
+                         <div className="flex items-center gap-2 py-10 opacity-50">
+                            <Zap size={14} className="animate-pulse" />
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-muted">Retrieving latest briefings...</span>
+                         </div>
+                      ) : changelog ? (
+                         <ReactMarkdown>{changelog}</ReactMarkdown>
+                      ) : (
+                         <div className="p-10 border border-dashed border-border rounded-2xl text-center">
+                            <p className="text-[11px] font-bold text-muted uppercase tracking-widest">No archival record available.</p>
+                         </div>
+                      )}
+                    </div>
+                    <p className="text-[10px] text-muted opacity-40 uppercase tracking-widest text-center pt-10">— End of Briefing —</p>
+                  </section>
+               </div>
+            </div>
+         </div>
+       )}
+
+       <div className="flex-1 overflow-y-auto custom-scrollbar">
+          <div className="max-w-[1000px] mx-auto p-12 w-full space-y-16">
           
           {/* Hero Branding */}
           <motion.header 
@@ -204,15 +287,21 @@ export default function QuickStart() {
           <footer className="pt-8 border-t border-border flex flex-col md:flex-row justify-between gap-4 text-[10px] font-bold uppercase tracking-widest text-muted">
              <div className="flex items-center gap-6">
                 <div className="flex items-center gap-2"><Globe size={12} /> Local-First Privacy</div>
-                <div id="system-version-tag" className="flex items-center gap-2">
-                   <Plus size={12} /> Version v{version}
-                </div>
+                <button 
+                  id="system-version-tag" 
+                  onClick={() => setShowChangelog(true)}
+                  className="flex items-center gap-2 hover:text-accent transition-colors group/ver"
+                >
+                   <Plus size={12} className="group-hover/ver:rotate-90 transition-transform duration-300" /> 
+                   <span className="border-b border-muted/30 group-hover:border-accent/30 transition-colors">Version v{version}</span>
+                </button>
              </div>
              <div className="flex items-center gap-2 group cursor-default">
                 <div className="w-1.5 h-1.5 rounded-full bg-accent/40 group-hover:bg-accent transition-colors" />
                 <span className="opacity-70 group-hover:opacity-100 transition-opacity whitespace-nowrap">Designed for High-Complexity Investigation</span>
              </div>
           </footer>
+        </div>
        </div>
     </div>
   );

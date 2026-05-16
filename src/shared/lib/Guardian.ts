@@ -103,7 +103,7 @@ export const Guardian = {
       if (!nodeIds.has(id)) {
         healedNodes.push({
           id,
-          label: `Recovered: ${id.slice(0, 8)}`,
+          label: `Recovered: ${id.slice(0, 24)}`,
           type: 'gap',
           description: 'Automatically recovered node from relational edge. INVESTIGATIVE BREADCRUMB.',
           tags: ['recovered', 'guardian-healed'],

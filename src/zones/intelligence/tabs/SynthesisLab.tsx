@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { 
   BrainCircuit, 
   Sparkles, 
@@ -31,6 +31,8 @@ import LeadStrat from './LeadStrat';
 import { useAIWorkflow } from '../../../shared/hooks/workflows/useAIWorkflow';
 import { useProjectActions } from '../../../shared/hooks/workflows/useProjectActions';
 
+import { getProjectMetrics } from '../../../shared/services/metrics';
+
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
@@ -50,6 +52,8 @@ export default function SynthesisLab({
   initialSubTab = 'capture',
   ui
 }: LabWorkbenchProps) {
+  
+  const metrics = useMemo(() => getProjectMetrics(project), [project]);
   
   const aiWorkflow = useAIWorkflow({ 
     project, 
@@ -257,8 +261,10 @@ export default function SynthesisLab({
                                   <span 
                                     className="text-3xl font-bold tracking-tighter text-accent transition-all duration-300 drop-shadow-[0_0_8px_rgba(var(--color-accent-rgb),0.3)] hover:drop-shadow-[0_0_12px_rgba(var(--color-accent-rgb),0.5)] cursor-default"
                                     title="Calculated Network Stability Metric"
-                                  >0.84</span>
-                                  <span className="text-[10px] font-bold text-accent/40 mb-1.5 uppercase">Stable</span>
+                                  >{metrics.networkGravity / 100}</span>
+                                  <span className="text-[10px] font-bold text-accent/40 mb-1.5 uppercase">
+                                    {metrics.networkGravity > 70 ? 'Centralized' : metrics.networkGravity > 30 ? 'Distributed' : 'Sparse'}
+                                  </span>
                                 </div>
                             </div>
                             <div className="flex flex-col gap-1 min-w-[120px]">

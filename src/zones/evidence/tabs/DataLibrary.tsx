@@ -23,7 +23,6 @@ import {
 import { ProjectData, DocumentData, SourceData } from '../../../shared/types';
 import { cn } from '../../../shared/lib/utils';
 import { executeTransaction } from '../../../shared/lib/transactionUtils';
-import RecordUpdateDrawer from './components/RecordUpdateDrawer';
 
 interface DataLibraryProps {
   project: ProjectData;
@@ -53,11 +52,10 @@ export default function DataLibrary({
   const [srcSortKey, setSrcSortKey] = useState<'title' | 'url' | 'id'>('title');
   const [srcSortOrder, setSrcSortOrder] = useState<'asc' | 'desc'>('asc');
 
-  const [editingDocId, setEditingDocId] = useState<string | null>(initialEditingDocId || null);
-
   useEffect(() => {
     if (initialEditingDocId) {
-      setEditingDocId(initialEditingDocId);
+      ui.setEditingDocIdFromPanel(initialEditingDocId);
+      if (onClearEditing) onClearEditing();
     }
   }, [initialEditingDocId]);
 
@@ -210,11 +208,17 @@ export default function DataLibrary({
               </thead>
               <tbody className="divide-y divide-border/30">
                  {filteredDocs.map(doc => (
-                   <tr key={doc.id} className="group hover:bg-accent/5 transition-colors cursor-pointer" onClick={() => ui.setViewingItemId(doc.id)}>
-                     <td className="px-6 py-4">
-                        <div className="text-[12px] font-bold text-text truncate max-w-[200px]">{doc.title}</div>
-                        <div className="text-[9px] font-mono text-muted/60 mt-1 uppercase tracking-tighter">REF: {doc.id.slice(0, 8)}</div>
-                     </td>
+                    <tr key={doc.id} className="group hover:bg-accent/5 transition-colors cursor-pointer" onClick={() => ui.setViewingItemId(doc.id)}>
+                      <td className="px-6 py-4">
+                         <div 
+                           onClick={(e) => { e.stopPropagation(); ui.setEditingDocIdFromPanel(doc.id); }}
+                           className="text-[13px] font-bold text-text hover:text-accent transition-colors block mb-0.5"
+                           title="Click to Edit Metadata"
+                         >
+                           {doc.title}
+                         </div>
+                         <div className="text-[8px] font-mono text-muted/40 uppercase tracking-tighter" title={doc.id}>REF: {doc.id}</div>
+                      </td>
                      <td className="px-6 py-4">
                         <span className="px-2 py-0.5 bg-bg border border-border rounded text-[9px] font-bold text-muted uppercase tracking-tighter">{doc.category}</span>
                      </td>
@@ -230,7 +234,7 @@ export default function DataLibrary({
                      </td>
                      <td className="px-6 py-4 text-right pr-6 space-x-1 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-end">
                         <button onClick={(e) => { e.stopPropagation(); ui.setViewingItemId(doc.id); }} className="p-2 text-muted hover:text-accent hover:bg-accent/10 rounded-lg transition-all" title="Secure Preview"><Eye size={14}/></button>
-                        <button onClick={(e) => { e.stopPropagation(); setEditingDocId(doc.id); }} className="p-2 text-muted hover:text-accent hover:bg-accent/10 rounded-lg transition-all" title="Edit Metadata"><Edit2 size={14}/></button>
+                        <button onClick={(e) => { e.stopPropagation(); ui.setEditingDocIdFromPanel(doc.id); }} className="p-2 text-muted hover:text-accent hover:bg-accent/10 rounded-lg transition-all" title="Edit Metadata"><Edit2 size={14}/></button>
                         <button onClick={(e) => toggleDocLock(doc.id, e)} className={cn("p-2 rounded-lg transition-all", doc.isLocked ? "text-accent" : "text-muted hover:text-accent hover:bg-accent/10")} title={doc.isLocked ? "Unlock Record" : "Lock Record"}>
                            {doc.isLocked ? <Lock size={14}/> : <Unlock size={14}/>}
                         </button>
@@ -275,8 +279,14 @@ export default function DataLibrary({
                   {filteredSources.map(src => (
                     <tr key={src.id} className="group hover:bg-accent/5 transition-colors cursor-pointer" onClick={() => ui.setViewingItemId(src.id)}>
                       <td className="px-6 py-4">
-                         <div className="text-[12px] font-bold text-text truncate max-w-[200px]">{src.title}</div>
-                         <div className="text-[9px] font-mono text-muted/60 mt-1 uppercase tracking-tighter">{src.institution} &bull; {src.rg}</div>
+                         <div 
+                           onClick={(e) => { e.stopPropagation(); ui.setViewingItemId(src.id); }}
+                           className="text-[13px] font-bold text-text hover:text-accent transition-colors block mb-0.5"
+                           title="Click to View Source Details"
+                         >
+                           {src.title}
+                         </div>
+                         <div className="text-[8px] font-mono text-muted/40 uppercase tracking-tighter" title={src.id}>REF: {src.id} &bull; {src.institution} &bull; {src.rg}</div>
                       </td>
                       <td className="px-6 py-4">
                          <div className="flex items-center gap-2">
@@ -306,30 +316,6 @@ export default function DataLibrary({
            </div>
         </section>
       </div>
-      
-      {/* OVERLAYS/DRAWERS */}
-      <RecordUpdateDrawer 
-        isOpen={!!editingDocId}
-        document={project.documents.find(d => d.id === editingDocId) || null}
-        onClose={() => {
-          setEditingDocId(null);
-          if (onClearEditing) onClearEditing();
-        }}
-        onSave={(updatedDoc) => {
-          setProject(prev => executeTransaction(
-            prev,
-            p => ({
-              ...p,
-              documents: p.documents.map(d => d.id === updatedDoc.id ? updatedDoc : d)
-            }),
-            'manual',
-            `Updated metadata for: ${updatedDoc.title}`
-          ));
-        }}
-        onDelete={deleteDoc}
-        project={project}
-        setProject={setProject}
-      />
     </div>
   );
 }

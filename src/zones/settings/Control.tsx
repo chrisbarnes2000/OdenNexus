@@ -43,7 +43,7 @@ export default function Control({
   const [logs, setLogs] = useState<AILog[]>([]);
   const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [activeSubTab, setActiveSubTab] = useState<'save' | 'diagnostics' | 'intelligence' | 'environment'>('intelligence');
+  const [activeSubTab, setActiveSubTab] = useState<'save' | 'diagnostics' | 'intelligence' | 'environment'>('save');
   const [tempApiKey, setTempApiKey] = useState('');
 
   useEffect(() => {
@@ -123,9 +123,9 @@ export default function Control({
 
         <div className="flex bg-bg/50 p-1 rounded-xl border border-border">
           {[
+            { id: 'save', label: 'Persistence', icon: Save },
             { id: 'intelligence', label: 'Intelligence & Economics', icon: BrainCircuit },
             { id: 'environment', label: 'Interface & Context', icon: Maximize2 },
-            { id: 'save', label: 'Persistence', icon: Save },
             { id: 'diagnostics', label: 'Diagnostics', icon: Terminal },
           ].map((sub) => (
             <button 
@@ -170,6 +170,7 @@ export default function Control({
             changesCount={changesCount}
             toggleTabVisibility={toggleTabVisibility}
             setToast={setToast}
+            ui={ui}
           />
         )}
 
