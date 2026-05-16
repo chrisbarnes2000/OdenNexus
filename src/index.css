@@ -1,0 +1,249 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Libre Baskerville", Georgia, serif;
+  
+  --color-bg: #0a0a0a;
+  --color-panel: #111111;
+  --color-surface: #1a1a1a;
+  --color-border: #2a2a2a;
+  --color-border2: #3a3a3a;
+  --color-text: #e5ded3;
+  --color-muted: #9a9183;
+  --color-accent: #c8923f;
+  --color-accent2: #a0722c;
+}
+
+.light {
+  --color-bg: #f5f5f5;
+  --color-panel: #ffffff;
+  --color-surface: #e8e8e8;
+  --color-border: #cccccc;
+  --color-border2: #aaaaaa;
+  --color-text: #000000;
+  --color-muted: #4a4a4a;
+  --color-accent: #8b5e1a;
+  --color-accent2: #6b4a15;
+}
+
+.dark {
+  --color-bg: #0a0a0a;
+  --color-panel: #111111;
+  --color-surface: #1a1a1a;
+  --color-border: #2a2a2a;
+  --color-border2: #3a3a3a;
+  --color-text: #e5ded3;
+  --color-muted: #9a9183;
+  --color-accent: #c8923f;
+  --color-accent2: #a0722c;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-text font-mono text-[14px] overflow-hidden;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-bg;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border2 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Compact Mode Structural Refinement */
+  .is-compact {
+    font-size: 11px !important;
+  }
+
+  /* Main Header & Nav */
+  .is-compact header { @apply py-1 sm:py-1 px-3 sm:px-4!; }
+  .is-compact header .h-8, .is-compact header .h-10 { @apply h-5 sm:h-7!; }
+  .is-compact header .text-\[16px\], .is-compact header .text-\[22px\] { @apply text-[13px] sm:text-[16px]!; }
+  .is-compact header .tracking-\[8px\] { @apply tracking-[2px]!; }
+  .is-compact header input { @apply py-0 px-2 sm:px-4 sm:text-[15px]!; }
+
+  .is-compact nav { @apply border-b-border2!; }
+  .is-compact .tab-btn { @apply py-0.5 gap-0.5 px-1.5 sm:px-3!; }
+  .is-compact .tab-btn svg { @apply size-3!; }
+  .is-compact .tab-btn span { @apply text-[8px]!; }
+  .is-compact #nav-project { @apply py-0.5 sm:py-0.5 px-2 sm:px-3!; }
+  .is-compact #nav-project svg { @apply size-2.5!; }
+
+  /* Zone Headers Global Adjustment */
+  .is-compact .flex-shrink-0.bg-panel { @apply px-2 pt-2!; }
+  .is-compact .flex-shrink-0.bg-panel .mb-6 { @apply mb-2!; }
+  .is-compact .flex-shrink-0.bg-panel .w-12 { @apply w-7 h-7!; }
+  .is-compact .flex-shrink-0.bg-panel .w-12 svg { @apply size-3.5!; }
+  .is-compact .flex-shrink-0.bg-panel h1 { @apply text-[14px]!; }
+  .is-compact .flex-shrink-0.bg-panel p.text-muted { @apply hidden!; }
+  
+  /* Sub-tabs inside zones */
+  .is-compact .flex-shrink-0.bg-panel .flex.px-6 { @apply px-2!; }
+  .is-compact .flex-shrink-0.bg-panel button.py-3 { @apply py-1 px-3 text-[9px]!; }
+  .is-compact .flex-shrink-0.bg-panel button.py-3 svg { @apply size-3!; }
+
+  /* Dialogue Sidebar */
+  .is-compact button.fixed.left-0 .py-4 { @apply py-2!; }
+  .is-compact button.fixed.left-0 .gap-4 { @apply gap-2!; }
+
+  /* Generic padding reductions */
+  .is-compact h1 { @apply text-base!; }
+  .is-compact h2 { @apply text-sm!; }
+  .is-compact h3 { @apply text-[11px]!; }
+  .is-compact .p-8 { @apply p-4!; }
+  .is-compact .p-6 { @apply p-2!; }
+  .is-compact .gap-6 { @apply gap-2!; }
+  .is-compact .space-y-8 { @apply space-y-4!; }
+  .is-compact .space-y-12 { @apply space-y-6!; }
+  .is-compact .rounded-3xl { @apply rounded-xl!; }
+  .is-compact .rounded-2xl { @apply rounded-lg!; }
+  .is-compact .text-\[14px\] { @apply text-[12px]!; }
+  .is-compact .text-\[13px\] { @apply text-[11px]!; }
+  .is-compact .text-\[12px\] { @apply text-[10px]!; }
+
+  /* High Contrast */
+  .high-contrast {
+    --color-bg: #000000 !important;
+    --color-panel: #000000 !important;
+    --color-surface: #000000 !important;
+    --color-border: #ffffff !important;
+    --color-border2: #cccccc !important;
+    --color-muted: #ffffff !important;
+    --color-text: #ffffff !important;
+    --color-accent: #ffc244 !important;
+  }
+
+  .high-contrast .border { @apply border-2 border-border!; }
+  .high-contrast .shadow-xl, .high-contrast .shadow-2xl { @apply shadow-none!; }
+
+  /* Reduced Motion */
+  .reduced-motion * {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  /* Font Scaling */
+  .font-extra-small { font-size: 10px !important; }
+  .font-extra-small * { font-size: 10px !important; }
+  .font-extra-small h1 { font-size: 1rem !important; }
+  .font-extra-small h2 { font-size: 0.875rem !important; }
+  .font-extra-small h3 { font-size: 0.75rem !important; }
+
+  .font-small { font-size: 12px !important; }
+  .font-small * { font-size: 12px !important; }
+  .font-small h1 { font-size: 1.15rem !important; }
+  .font-small h2 { font-size: 1rem !important; }
+  .font-small h3 { font-size: 0.875rem !important; }
+
+  .font-large { font-size: 16px !important; }
+  .font-large * { font-size: 16px !important; }
+  .font-large h1 { font-size: 1.75rem !important; }
+  .font-large h2 { font-size: 1.5rem !important; }
+  .font-large h3 { font-size: 1.25rem !important; }
+
+  .font-extra-large { font-size: 20px !important; }
+  .font-extra-large * { font-size: 20px !important; }
+  .font-extra-large h1 { font-size: 2.25rem !important; }
+  .font-extra-large h2 { font-size: 2rem !important; }
+  .font-extra-large h3 { font-size: 1.75rem !important; }
+}
+
+.tab-btn {
+  @apply px-4 py-2 bg-none border-none border-b-2 border-transparent text-muted font-mono text-[11px] tracking-[2px] cursor-pointer transition-all whitespace-nowrap;
+}
+
+.tab-btn:hover {
+  @apply text-text;
+}
+
+.tab-btn.active {
+  @apply text-accent border-b-accent;
+}
+
+.btn {
+  @apply bg-none border border-accent text-accent font-mono text-[11px] tracking-[2px] px-4 py-2 cursor-pointer transition-all;
+}
+
+.btn:hover {
+  @apply bg-accent text-bg;
+}
+
+.btn-sm {
+  @apply px-2.5 py-1 text-[10px] tracking-[1px];
+}
+
+.btn-m {
+  @apply border-border2 text-muted;
+}
+
+.btn-m:hover {
+  @apply bg-border2 text-text;
+}
+
+.btn-d {
+  @apply border-[#a04040] text-[#a04040];
+}
+
+.btn-d:hover {
+  @apply bg-[#a04040] text-bg;
+}
+
+.btn-i {
+  @apply border-[#7a9e7e] text-[#7a9e7e];
+}
+
+.btn-i:hover {
+  @apply bg-[#7a9e7e] text-bg;
+}
+
+.frow {
+  @apply mb-3.5;
+}
+
+.frow label {
+  @apply block text-[10px] tracking-[1.5px] uppercase text-muted mb-1;
+}
+
+.frow input, .frow select, .frow textarea {
+  @apply w-full bg-surface border border-border text-text font-mono text-[12px] p-2 outline-none focus:border-accent;
+}
+
+.frow textarea {
+  @apply min-h-[70px] resize-y leading-[1.5];
+}
+
+.mbox {
+  @apply bg-surface border border-border2 p-4.5 mb-5 text-[12px] leading-[1.8];
+}
+
+.mbox h3 {
+  @apply font-serif text-accent mb-2.5 text-[14px];
+}
+
+.mbox p {
+  @apply text-muted mb-2.5;
+}
+

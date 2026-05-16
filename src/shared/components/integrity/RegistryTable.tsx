@@ -1,0 +1,431 @@
+import React, { useState } from 'react';
+import { 
+  Lock, 
+  Unlock, 
+  Database, 
+  AlertTriangle, 
+  ShieldCheck, 
+  ChevronDown, 
+  ChevronUp, 
+  GitMerge, 
+  Merge, 
+  Edit2,
+  Target,
+  Search as SearchIcon,
+  Image as ImageIcon
+} from 'lucide-react';
+import { ProjectData, NodeData } from '../../types';
+import { getNodeColor } from '../../constants';
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+interface RegistryTableProps {
+  project: ProjectData;
+  registrySearch: string;
+  setRegistrySearch: (val: string) => void;
+  failingNodesMap: Record<string, string[]>;
+  onEditNode: (id: string) => void;
+  mergeNodes: (masterId: string, slaveId: string) => void;
+  toggleLockNode: (id: string) => void;
+  selectedMergeId: string | null;
+  setSelectedMergeId: (id: string | null) => void;
+  editingNodeId: string | null;
+  onSelectNode: (id: string) => void;
+}
+
+export default function RegistryTable({
+  project,
+  registrySearch,
+  setRegistrySearch,
+  failingNodesMap,
+  onEditNode,
+  mergeNodes,
+  toggleLockNode,
+  selectedMergeId,
+  setSelectedMergeId,
+  editingNodeId,
+  onSelectNode
+}: RegistryTableProps) {
+  const [typeFilter, setTypeFilter] = useState<string>('all');
+  const [healthFilter, setHealthFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [sortConfig, setSortConfig] = useState<{ 
+    key: 'label' | 'type' | 'health' | 'convergence' | 'status', 
+    direction: 'asc' | 'desc' 
+  } | null>({ key: 'label', direction: 'asc' });
+
+  const handleSort = (key: 'label' | 'type' | 'health' | 'convergence' | 'status') => {
+    setSortConfig(prev => ({
+      key,
+      direction: prev?.key === key && prev.direction === 'asc' ? 'desc' : 'asc'
+    }));
+  };
+
+  const nodeTypes = Array.from(new Set(project.nodes.map(n => n.type)));
+
+  const filteredAndSortedNodes = project.nodes
+    .filter(n => {
+      const search = (registrySearch || '').toLowerCase();
+      const label = (n.label || '').toLowerCase();
+      const type = (n.type || '').toLowerCase();
+      const matchesSearch = label.includes(search) || type.includes(search);
+      const matchesType = typeFilter === 'all' || n.type === typeFilter;
+      
+      const hasIssues = (failingNodesMap[n.id]?.length || 0) > 0;
+      const matchesHealth = healthFilter === 'all' || (healthFilter === 'issues' ? hasIssues : !hasIssues);
+      
+      const matchesStatus = statusFilter === 'all' || 
+        (statusFilter === 'locked' && n.isLocked) ||
+        (statusFilter === 'unlocked' && !n.isLocked) ||
+        (statusFilter === 'hunch' && n.placeholder) ||
+        (statusFilter === 'verified' && !n.placeholder);
+
+      return matchesSearch && matchesType && matchesHealth && matchesStatus;
+    })
+    .sort((a, b) => {
+      if (!sortConfig) return 0;
+      const { key, direction } = sortConfig;
+      let comparison = 0;
+      
+      switch (key) {
+        case 'label':
+          comparison = a.label.localeCompare(b.label);
+          break;
+        case 'type':
+          comparison = a.type.localeCompare(b.type);
+          break;
+        case 'status':
+          comparison = (a.placeholder ? 1 : 0) - (b.placeholder ? 1 : 0);
+          if (comparison === 0) comparison = (a.isLocked ? 0 : 1) - (b.isLocked ? 0 : 1);
+          break;
+        case 'health':
+          comparison = (failingNodesMap[a.id]?.length || 0) - (failingNodesMap[b.id]?.length || 0);
+          break;
+        case 'convergence':
+          comparison = (project.edges.filter(e => e.from === a.id || e.to === a.id).length) - (project.edges.filter(e => e.from === b.id || e.to === b.id).length);
+          break;
+      }
+      
+      return direction === 'asc' ? comparison : -comparison;
+    });
+
+  return (
+    <div className="bg-panel border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col flex-1 min-h-0 relative group/table">
+      {/* Layer 1: Search & Stats - Sticky */}
+      <div className="bg-surface/95 backdrop-blur-md px-6 py-4 border-b border-border flex items-center justify-between gap-6 shrink-0 z-30 sticky top-0">
+        <div className="flex items-center gap-4 flex-1">
+          <div className="relative w-full max-w-sm group">
+            <SearchIcon size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted group-focus-within:text-accent transition-colors" />
+            <input 
+              type="text"
+              placeholder="QUERY GLOBAL REGISTRY..."
+              value={registrySearch}
+              onChange={(e) => setRegistrySearch(e.target.value)}
+              className="w-full bg-bg/50 border border-border rounded-xl pl-9 pr-4 py-2.5 text-[10px] font-mono tracking-widest text-text outline-none focus:border-accent focus:ring-1 focus:ring-accent/20 transition-all placeholder:opacity-30"
+            />
+          </div>
+          <div className="h-6 w-[1px] bg-border/50 hidden md:block" />
+          <div className="hidden md:flex items-center gap-4">
+            <div className="flex flex-col">
+              <span className="text-[8px] font-bold text-muted uppercase tracking-tighter">Total Scope</span>
+              <span className="text-[14px] font-mono font-bold text-text leading-none">{project.nodes.length}</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[8px] font-bold text-muted uppercase tracking-tighter">Filtered</span>
+              <span className="text-[14px] font-mono font-bold text-accent leading-none">{filteredAndSortedNodes.length}</span>
+            </div>
+          </div>
+        </div>
+        
+        <div className="flex items-center gap-2">
+           <button 
+            onClick={() => {
+              setRegistrySearch('');
+              setTypeFilter('all');
+              setHealthFilter('all');
+              setStatusFilter('all');
+            }}
+            className="px-3 py-2 text-[9px] font-bold text-muted hover:text-accent uppercase tracking-widest transition-colors mr-2 hidden lg:block"
+           >
+            Reset Filters
+           </button>
+        </div>
+      </div>
+
+      {/* Layer 2: Advanced Filter Toolbar - Sticky */}
+      <div className="bg-surface border-b border-border px-6 py-2.5 flex items-center gap-4 shrink-0 z-20 sticky top-[65px] overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="text-[9px] font-bold text-muted uppercase tracking-widest mr-2">Classification:</span>
+          <select 
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
+            className="bg-bg/40 border border-border/50 rounded-lg px-3 py-1.5 text-[9px] font-bold tracking-widest uppercase focus:outline-none focus:border-accent transition-all cursor-pointer hover:bg-bg/80"
+          >
+            <option value="all">EVERY ENTITY</option>
+            {nodeTypes.sort().map(type => (
+              <option key={type} value={type}>{type}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="w-[1px] h-4 bg-border/50 shrink-0" />
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="text-[9px] font-bold text-muted uppercase tracking-widest mr-2">Integrity:</span>
+          <select 
+            value={healthFilter}
+            onChange={(e) => setHealthFilter(e.target.value)}
+            className="bg-bg/40 border border-border/50 rounded-lg px-3 py-1.5 text-[9px] font-bold tracking-widest uppercase focus:outline-none focus:border-accent transition-all cursor-pointer hover:bg-bg/80"
+          >
+            <option value="all">ALL HEALTH</option>
+            <option value="optimal">OPTIMAL ONLY</option>
+            <option value="issues">ISSUES ONLY</option>
+          </select>
+        </div>
+
+        <div className="w-[1px] h-4 bg-border/50 shrink-0" />
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="text-[9px] font-bold text-muted uppercase tracking-widest mr-2">State:</span>
+          <select 
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="bg-bg/40 border border-border/50 rounded-lg px-3 py-1.5 text-[9px] font-bold tracking-widest uppercase focus:outline-none focus:border-accent transition-all cursor-pointer hover:bg-bg/80"
+          >
+            <option value="all">ALL STATUS</option>
+            <option value="verified">VERIFIED ONLY</option>
+            <option value="hunch">HUNCHES ONLY</option>
+            <option value="locked">LOCKED ONLY</option>
+            <option value="unlocked">UNLOCKED ONLY</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Scrollable Table Area */}
+      <div className="overflow-auto flex-1 custom-scrollbar relative">
+        <table className="w-full text-left border-separate border-spacing-0">
+          {/* Layer 3: Table Header - Sticky */}
+          <thead className="sticky top-0 z-10">
+            <tr className="bg-surface/95 backdrop-blur-sm text-[10px] font-bold text-muted uppercase tracking-[2px]">
+              <th 
+                className="px-6 py-4 w-24 cursor-pointer hover:text-accent transition-colors border-b border-border bg-surface/95"
+                onClick={() => handleSort('status')}
+              >
+                <div className="flex items-center gap-1">
+                  Status
+                  {sortConfig?.key === 'status' && (sortConfig.direction === 'asc' ? <ChevronUp size={10} className="text-accent" /> : <ChevronDown size={10} className="text-accent" />)}
+                </div>
+              </th>
+              <th 
+                className="px-4 py-4 w-1/3 cursor-pointer hover:text-accent transition-colors border-b border-border bg-surface/95"
+                onClick={() => handleSort('label')}
+              >
+                <div className="flex items-center gap-1">
+                  Identification
+                  {sortConfig?.key === 'label' && (sortConfig.direction === 'asc' ? <ChevronUp size={10} className="text-accent" /> : <ChevronDown size={10} className="text-accent" />)}
+                </div>
+              </th>
+              <th 
+                className="px-4 py-4 w-32 text-center border-b border-border bg-surface/95 cursor-pointer hover:text-accent transition-colors"
+                onClick={() => handleSort('type')}
+              >
+                <div className="flex items-center justify-center gap-1">
+                  Classification
+                  {sortConfig?.key === 'type' && (sortConfig.direction === 'asc' ? <ChevronUp size={10} className="text-accent" /> : <ChevronDown size={10} className="text-accent" />)}
+                </div>
+              </th>
+              <th 
+                className="px-4 py-4 w-32 cursor-pointer hover:text-accent transition-colors border-b border-border bg-surface/95"
+                onClick={() => handleSort('health')}
+              >
+                <div className="flex items-center gap-1">
+                   Health State
+                  {sortConfig?.key === 'health' && (sortConfig.direction === 'asc' ? <ChevronUp size={10} className="text-accent" /> : <ChevronDown size={10} className="text-accent" />)}
+                </div>
+              </th>
+              <th 
+                className="px-4 py-4 w-32 cursor-pointer hover:text-accent transition-colors border-b border-border bg-surface/95"
+                onClick={() => handleSort('convergence')}
+              >
+                <div className="flex items-center gap-1">
+                  Convergence
+                  {sortConfig?.key === 'convergence' && (sortConfig.direction === 'asc' ? <ChevronUp size={10} className="text-accent" /> : <ChevronDown size={10} className="text-accent" />)}
+                </div>
+              </th>
+              <th className="px-4 py-4 w-40 text-right border-b border-border bg-surface/95">Actions</th>
+            </tr>
+          </thead>
+        <tbody className="divide-y divide-border/30">
+          {filteredAndSortedNodes.map((node, idx) => {
+            const isMasterId = selectedMergeId === node.id;
+            const isSlaveCandidate = selectedMergeId && !isMasterId && !node.isLocked && (node.label || '').toLowerCase().includes(project.nodes.find(m => m.id === selectedMergeId)?.label?.toLowerCase() || '___');
+            const isCurrentlyEditing = editingNodeId === node.id;
+            
+            const hasImages = project.documents.some(d => d.nodeIds.includes(node.id) && d.imageData && d.mimeType?.startsWith('image/'));
+
+            return (
+              <tr 
+                key={`${node.id}-${idx}`} 
+                className={cn(
+                  "transition-all group",
+                  node.isLocked ? "bg-accent/[0.03]" : "hover:bg-accent/[0.01]",
+                  (isMasterId || isCurrentlyEditing) && "bg-accent/10"
+                )}
+              >
+                <td className="px-6 py-5">
+                  <div className="flex items-center gap-3">
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); toggleLockNode(node.id); }}
+                      className={cn(
+                        "p-2 rounded-lg border transition-all",
+                        node.isLocked 
+                          ? "bg-accent/20 border-accent/40 text-accent" 
+                          : "bg-surface border-border text-muted hover:border-accent hover:text-accent"
+                      )}
+                    >
+                      {node.isLocked ? <Lock size={12} /> : <Unlock size={12} />}
+                    </button>
+                    {node.placeholder ? (
+                      <div className="flex items-center gap-2 text-[#a04040]">
+                        <AlertTriangle size={12} />
+                        <span className="text-[9px] font-bold uppercase tracking-tighter">HUNCH</span>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2 text-accent">
+                        <ShieldCheck size={12} />
+                        <span className="text-[9px] font-bold uppercase tracking-tighter">{node.isLocked ? "PROTECTED" : "VERIFIED"}</span>
+                      </div>
+                    )}
+                  </div>
+                </td>
+                <td className="px-4 py-3.5 min-w-0 max-w-[240px]">
+                  <div className="flex flex-col min-w-0">
+                    <div className="text-[13px] font-bold text-text group-hover:text-accent transition-colors flex items-center gap-1.5 truncate cursor-pointer" onClick={() => onEditNode(node.id)}>
+                      <span 
+                        className="truncate border-b-[1.5px] transition-all pb-0.5" 
+                        style={{ borderBottomColor: `${getNodeColor(node.type as any)}80` }}
+                      >
+                        {node.label}
+                      </span>
+                      {node.isMaster && <Database size={10} className="text-accent shrink-0" />}
+                      {hasImages && <ImageIcon size={10} className="text-accent/60 shrink-0" />}
+                    </div>
+                    <div className="text-[8px] font-mono text-muted opacity-25 uppercase tracking-tighter truncate mt-0.5">
+                      {(node.id || "").substring(0, 8)}...
+                    </div>
+                  </div>
+                </td>
+                <td className="px-4 py-3.5" onClick={() => onEditNode(node.id)}>
+                  <div 
+                    className="flex items-center justify-center gap-2 px-2.5 py-1 rounded-full border shadow-sm max-w-[95px] mx-auto transition-all group-hover:scale-105"
+                    style={{ 
+                      backgroundColor: `${getNodeColor(node.type as any)}10`, 
+                      borderColor: `${getNodeColor(node.type as any)}30`,
+                      color: getNodeColor(node.type as any)
+                    }}
+                  >
+                    <div className="w-1.5 h-1.5 rounded-full shadow-sm shrink-0" style={{ backgroundColor: getNodeColor(node.type as any) }} />
+                    <span className="text-[9px] font-bold uppercase tracking-widest truncate">{node.type}</span>
+                  </div>
+                </td>
+                <td className="px-4 py-3.5" onClick={() => onEditNode(node.id)}>
+                  <div className="flex flex-wrap gap-1 max-w-[120px]">
+                    {failingNodesMap[node.id] ? (
+                      failingNodesMap[node.id].slice(0, 1).map((issue, i) => (
+                        <div key={`${issue}-${i}`} className="px-1.5 py-0.5 bg-[#a04040]/10 border border-[#a04040]/30 rounded text-[8px] font-bold text-[#a04040] uppercase tracking-tighter whitespace-nowrap shadow-sm">
+                          {issue.split(' ').slice(0, 1).join(' ')}
+                        </div>
+                      ))
+                    ) : (
+                      <div className="px-1.5 py-0.5 bg-accent/10 border border-accent/20 rounded text-[8px] font-bold text-accent uppercase tracking-tighter flex items-center gap-1 shadow-sm">
+                        <ShieldCheck size={8} className="shrink-0" />
+                        <span className="truncate">OPTIMAL</span>
+                      </div>
+                    )}
+                  </div>
+                </td>
+                <td className="px-4 py-3.5">
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 min-w-[50px] h-1 bg-bg border border-border/30 rounded-full overflow-hidden">
+                      <div 
+                        className="h-full bg-accent transition-all duration-500 shadow-[0_0_5px_rgba(var(--accent-rgb),0.3)]" 
+                        style={{ width: `${Math.min(100, (project.edges.filter(e => e.from === node.id || e.to === node.id).length / 5) * 100)}%` }} 
+                      />
+                    </div>
+                    <span className="text-[9px] font-mono font-bold text-muted">
+                      {project.edges.filter(e => e.from === node.id || e.to === node.id).length}
+                    </span>
+                  </div>
+                </td>
+                <td className="px-4 py-5 text-right whitespace-nowrap">
+                  <div className="flex items-center justify-end gap-1.5">
+                    <button 
+                      onClick={() => toggleLockNode(node.id)}
+                      className={cn(
+                        "p-1.5 bg-panel border rounded-lg transition-all",
+                        node.isLocked ? "border-accent text-accent" : "border-border text-muted hover:border-accent hover:text-accent"
+                      )}
+                      title={node.isLocked ? "Unlock Record" : "Lock Down Record"}
+                    >
+                      {node.isLocked ? <Lock size={13} /> : <Unlock size={13} />}
+                    </button>
+                    {isMasterId ? (
+                      <div className="px-2 py-1 bg-accent/10 text-[8px] font-bold text-accent uppercase border border-accent/20 rounded-lg">
+                        Master
+                      </div>
+                    ) : isSlaveCandidate ? (
+                      <button 
+                        onClick={() => mergeNodes(selectedMergeId, node.id)}
+                        className="flex items-center gap-1.5 px-2 py-1 bg-accent text-bg text-[8px] font-bold uppercase rounded-lg shadow-lg shadow-accent/20 hover:scale-105 active:scale-95 transition-all"
+                      >
+                        <Merge size={10} />
+                        Resolve
+                      </button>
+                    ) : (
+                      <button 
+                        onClick={() => setSelectedMergeId(node.id)}
+                        className={cn(
+                          "p-1.5 bg-surface border border-border text-muted hover:border-accent hover:text-accent rounded-lg transition-all",
+                          selectedMergeId && "opacity-30 pointer-events-none"
+                        )}
+                        title="Set as Master for Merge"
+                      >
+                        <GitMerge size={13} />
+                      </button>
+                    )}
+                    <button 
+                      onClick={() => {
+                        onSelectNode(node.id);
+                        // Force switch to map since that's generally expected for "Targeting" an entity
+                        // We use a custom event or just assume onSelectNode handles it?
+                        // In this app, onSelectNode in EvidenceWorkbench (the parent) is passed from App
+                        // App line 340: onSelectNode={(id) => { ui.setSelectedNodeIds(new Set([id])); }}
+                        // Let's check App.tsx for where the EvidenceWorkbench is defined.
+                        // I'll update App.tsx to jump to map when onSelectNode is called in EvidenceWorkbench.
+                      }}
+                      className="p-1.5 bg-panel border border-border text-muted hover:border-accent hover:text-accent rounded-lg transition-all"
+                      title="Locate on Map"
+                    >
+                      <Target size={13} />
+                    </button>
+                    <button 
+                      onClick={() => onEditNode(node.id)}
+                      className="p-1.5 bg-panel border border-border text-muted hover:border-accent hover:text-accent rounded-lg transition-all"
+                    >
+                      <Edit2 size={13} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  );
+}

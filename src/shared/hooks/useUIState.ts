@@ -1,0 +1,85 @@
+import { useState } from 'react';
+import { Proposal, ProjectData } from '../types';
+
+export function useUIState() {
+  const [activeTab, setActiveTab] = useState('guide');
+  const [evidenceSubTab, setEvidenceSubTab] = useState<'context' | 'docs' | 'ledger' | 'capture' | null>(null);
+  const [toast, setToast] = useState<{ message: string, type: 'success' | 'error' | 'info' } | null>(null);
+  const [selectedNodeIds, setSelectedNodeIds] = useState<Set<string>>(new Set());
+  const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
+  const [editingNodeIdFromPanel, setEditingNodeIdFromPanel] = useState<string | null>(null);
+  const [editingDocIdFromPanel, setEditingDocIdFromPanel] = useState<string | null>(null);
+  const [hiddenNodeTypes, setHiddenNodeTypes] = useState<Set<string>>(new Set());
+  const [isProposalTrayOpen, setIsProposalTrayOpen] = useState(false);
+  const [isOmniSearchOpen, setIsOmniSearchOpen] = useState(false);
+  const [isNavSearchOpen, setIsNavSearchOpen] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [simulationTrigger, setSimulationTrigger] = useState(0);
+  const [editingProposal, setEditingProposal] = useState<Proposal | null>(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [showImportConfirm, setShowImportConfirm] = useState(false);
+  const [pendingImportData, setPendingImportData] = useState<ProjectData | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [foiaDraft, setFoiaDraft] = useState<string | null>(null);
+  const [viewingItemId, setViewingItemId] = useState<string | null>(null);
+
+  const applyTheme = (theme: 'light' | 'dark' | 'system') => {
+    const root = window.document.documentElement;
+    root.classList.remove('light', 'dark');
+    
+    if (theme === 'system') {
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      const applySystemTheme = (e: MediaQueryListEvent | MediaQueryList) => {
+        root.classList.remove('light', 'dark');
+        root.classList.add(e.matches ? 'dark' : 'light');
+      };
+      applySystemTheme(mediaQuery);
+      
+      // We should ideally clean this up, but useUIState is a singleton-ish hook in this app
+      mediaQuery.onchange = applySystemTheme;
+    } else {
+      root.classList.add(theme);
+    }
+  };
+
+  const handleReLayout = () => {
+    setSimulationTrigger(prev => prev + 1);
+  };
+
+  const closeModals = () => {
+    setIsOmniSearchOpen(false);
+    setIsNavSearchOpen(false);
+    setIsChatOpen(false);
+    setIsProposalTrayOpen(false);
+    setEditingProposal(null);
+    setFoiaDraft(null);
+  };
+
+  return {
+    activeTab, setActiveTab,
+    evidenceSubTab, setEvidenceSubTab,
+    toast, setToast,
+    selectedNodeIds, setSelectedNodeIds,
+    selectedSectionId, setSelectedSectionId,
+    editingNodeIdFromPanel, setEditingNodeIdFromPanel,
+    editingDocIdFromPanel, setEditingDocIdFromPanel,
+    hiddenNodeTypes, setHiddenNodeTypes,
+    isProposalTrayOpen, setIsProposalTrayOpen,
+    isOmniSearchOpen, setIsOmniSearchOpen,
+    isNavSearchOpen, setIsNavSearchOpen,
+    isChatOpen, setIsChatOpen,
+    simulationTrigger, setSimulationTrigger,
+    editingProposal, setEditingProposal,
+    isMobileMenuOpen, setIsMobileMenuOpen,
+    showResetConfirm, setShowResetConfirm,
+    showImportConfirm, setShowImportConfirm,
+    pendingImportData, setPendingImportData,
+    searchQuery, setSearchQuery,
+    foiaDraft, setFoiaDraft,
+    viewingItemId, setViewingItemId,
+    handleReLayout,
+    closeModals,
+    applyTheme
+  };
+}
