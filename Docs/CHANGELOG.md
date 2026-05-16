@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.8.80-proto] - 2026-05-16
+### Fixed
+- **Critical Security Hardening**: Addressed several high-priority vulnerabilities identified by Dependabot:
+  - Patched `protobufjs` to `7.5.8` (Addresses Arbitrary Code Execution and DoS).
+  - Patched `@protobufjs/utf8` to `1.1.1` (Addresses UTF-8 decoding vulnerabilities).
+  - Patched `@xmldom/xmldom` to `0.9.6` (Addresses Uncontrolled Recursion DoS).
+  - Patched `fast-xml-builder` to `1.2.0` (Addresses dependency security gaps).
+- **Dependency Integrity**: Implemented a global `overrides` strategy in `package.json` to ensure transitive dependencies remain secured across the investigative infrastructure.
+
 ## [0.8.79-proto] - 2026-05-16
 ### Added
 - **Project Data Sanitization Engine**: Introduced `projectSanitizer.ts` to upgrade legacy project saves to the current schema dynamically at load-time.

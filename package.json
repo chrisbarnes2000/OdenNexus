@@ -1,7 +1,7 @@
 {
   "name": "oden-nexus",
   "private": true,
-  "version": "0.8.79-proto",
+  "version": "0.8.80-proto",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
@@ -46,5 +46,11 @@
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",
     "vite": "^8.0.13"
+  },
+  "overrides": {
+    "protobufjs": "7.5.8",
+    "@protobufjs/utf8": "1.1.1",
+    "fast-xml-builder": "1.2.0",
+    "@xmldom/xmldom": "0.9.6"
   }
 }
