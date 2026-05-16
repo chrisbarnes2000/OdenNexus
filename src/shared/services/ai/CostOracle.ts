@@ -1,5 +1,6 @@
 import { ICostOracle, TokenUsage } from './types';
 import { ProjectData } from '../../types';
+import { INITIAL_PROJECT } from '../../constants';
 import { PRICING, AI_MODELS } from './aiConfig';
 
 export class CostOracle implements ICostOracle {
@@ -35,16 +36,17 @@ export class CostOracle implements ICostOracle {
                  (tokens.responseTokens / 1000000) * pricing.outputPer1M;
 
     this.onUpdate(prev => {
-      const newUSD = prev.settings.budget.currentUSD + cost;
-      const hardCapReached = newUSD >= prev.settings.budget.monthlyLimitUSD;
+      const budget = prev.settings?.budget || INITIAL_PROJECT.settings.budget;
+      const newUSD = (budget.currentUSD || 0) + cost;
+      const hardCapReached = newUSD >= (budget.monthlyLimitUSD || INITIAL_PROJECT.settings.budget.monthlyLimitUSD);
       
       return {
         ...prev,
         settings: {
           ...prev.settings,
           budget: {
-            ...prev.settings.budget,
-            currentTokens: prev.settings.budget.currentTokens + tokens.promptTokens + tokens.responseTokens,
+            ...budget,
+            currentTokens: (budget.currentTokens || 0) + tokens.promptTokens + tokens.responseTokens,
             currentUSD: newUSD,
             hardCapReached: hardCapReached
           }

@@ -66,11 +66,11 @@ export default function IntelligenceSettings({
               </p>
               <div className="flex items-center gap-6 text-right">
                 <div className="flex flex-col items-end">
-                  <span className="text-[18px] font-mono font-bold text-accent">${project.settings.budget.currentUSD.toFixed(2)}</span>
+                  <span className="text-[18px] font-mono font-bold text-accent">${(project.settings?.budget?.currentUSD || 0).toFixed(2)}</span>
                   <span className="text-[8px] text-muted uppercase font-bold tracking-widest">Monthly spend</span>
                 </div>
                 <div className="flex flex-col items-end border-l border-border pl-6">
-                  <span className="text-[18px] font-mono font-bold text-text">${project.settings.budget.monthlyLimitUSD.toFixed(1)}</span>
+                  <span className="text-[18px] font-mono font-bold text-text">${(project.settings?.budget?.monthlyLimitUSD || 0).toFixed(1)}</span>
                   <span className="text-[8px] text-muted uppercase font-bold tracking-widest">Hard limit</span>
                 </div>
               </div>
@@ -81,14 +81,14 @@ export default function IntelligenceSettings({
                 <div 
                   className={cn(
                     "h-full transition-all duration-500",
-                    project.settings.budget.hardCapReached ? "bg-[#a04040]" : "bg-accent"
+                    project.settings?.budget?.hardCapReached ? "bg-[#a04040]" : "bg-accent"
                   )}
-                  style={{ width: `${Math.min(100, (project.settings.budget.currentUSD / project.settings.budget.monthlyLimitUSD) * 100)}%` }}
+                  style={{ width: `${Math.min(100, ((project.settings?.budget?.currentUSD || 0) / (project.settings?.budget?.monthlyLimitUSD || 1)) * 100)}%` }}
                 />
               </div>
               <div className="flex justify-between text-[9px] font-bold uppercase tracking-tighter text-muted">
-                <span>Usage: {Math.round((project.settings.budget.currentUSD / project.settings.budget.monthlyLimitUSD) * 100)}%</span>
-                <span>Next Reset: {new Date(new Date(project.settings.budget.lastResetDate).setMonth(new Date(project.settings.budget.lastResetDate).getMonth() + 1)).toLocaleDateString()}</span>
+                <span>Usage: {Math.round(((project.settings?.budget?.currentUSD || 0) / (project.settings?.budget?.monthlyLimitUSD || 1)) * 100)}%</span>
+                <span>Next Reset: {project.settings?.budget?.lastResetDate ? new Date(new Date(project.settings.budget.lastResetDate).setMonth(new Date(project.settings.budget.lastResetDate).getMonth() + 1)).toLocaleDateString() : 'N/A'}</span>
               </div>
             </div>
           </div>
