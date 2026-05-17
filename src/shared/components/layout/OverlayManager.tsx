@@ -7,6 +7,7 @@ import { ProjectData, NodeData, Proposal, SourceData } from '../../types';
 import { useWorkflows } from '../../context/WorkflowContext';
 import { executeTransaction } from '../../lib/transactionUtils';
 import { INITIAL_PROJECT } from '../../constants';
+import { LogService } from '../../services/geminiService';
 import BulkProcessingOverlay from '../intelligence/BulkProcessingOverlay';
 import TutorialManager from '../../../zones/intro/TutorialManager';
 import NodePanel from '../../../zones/map/NodePanel';
@@ -118,9 +119,28 @@ export default function OverlayManager({
     setEditingNode(prev => ({ ...prev, isLocked: !prev.isLocked }));
   };
 
+  const editingDocument = React.useMemo(() => {
+    if (!ui.editingDocIdFromPanel) return null;
+    if (ui.editingDocIdFromPanel === 'NEW') {
+      return { 
+        id: `doc-${crypto.randomUUID()}`, 
+        title: '', 
+        category: 'Evidence', 
+        date: new Date().toISOString().split('T')[0], 
+        description: '', 
+        originalContent: '', 
+        nodeIds: [], 
+        status: 'received' 
+      };
+    }
+    return project.documents.find(d => d.id === ui.editingDocIdFromPanel) || 
+           project.sources.find(s => s.id === ui.editingDocIdFromPanel) || 
+           null;
+  }, [ui.editingDocIdFromPanel, project.documents, project.sources]);
+
   return (
     <>
-      <AnimatePresence mode="popLayout">
+      <AnimatePresence>
       {/* Bulk Processing */}
       {importWorkflow.isBulkProcessing && importWorkflow.bulkStatus && (
         <BulkProcessingOverlay 
@@ -166,9 +186,9 @@ export default function OverlayManager({
             });
           }}
           onGoToSection={(id) => { 
-            ui.setSelectedSectionId(id); 
-            ui.setActiveTab('evidence');
-            ui.setEvidenceSubTab('context');
+            ui.setActiveTab('analysis');
+            ui.setIntelligenceSubTab('strategy');
+            ui.setStrategyPhaseId(id);
           }}
           onEditNode={(id) => {
             ui.setEditingNodeIdFromPanel(id);
@@ -395,11 +415,11 @@ export default function OverlayManager({
           onClose={() => ui.setViewingItemId(null)}
           onEdit={() => {
             const isDoc = project.documents.some(d => d.id === ui.viewingItemId);
-            if (isDoc) {
+            const isSource = project.sources.some(s => s.id === ui.viewingItemId);
+            if (isDoc || isSource) {
               ui.setEditingDocIdFromPanel(ui.viewingItemId);
               ui.setViewingItemId(null);
               ui.setActiveTab('evidence');
-              ui.setEvidenceSubTab('docs');
             }
           }}
           onDownload={() => {}}
@@ -436,32 +456,42 @@ export default function OverlayManager({
       {ui.editingDocIdFromPanel && (
         <RecordUpdateDrawer 
           key="global-record-editor"
-          isOpen={!!ui.editingDocIdFromPanel}
+          isOpen={true}
           onClose={() => ui.setEditingDocIdFromPanel(null)}
-          document={ui.editingDocIdFromPanel === 'NEW' ? { id: `doc-${crypto.randomUUID()}`, title: '', category: 'Evidence', date: new Date().toISOString().split('T')[0], description: '', originalContent: '', nodeIds: [] } : project.documents.find(d => d.id === ui.editingDocIdFromPanel) || null}
+          document={editingDocument}
           onSave={(updated) => {
+            const isSource = !('nodeIds' in updated) && 'rg' in updated;
             setProject(prev => executeTransaction(
               prev,
               p => {
+                if (isSource) {
+                  return { ...p, sources: p.sources.map(s => s.id === updated.id ? updated : s) };
+                }
                 const docIdx = p.documents.findIndex(d => d.id === updated.id);
                 if (docIdx === -1) return { ...p, documents: [...p.documents, updated] };
                 return { ...p, documents: p.documents.map(d => d.id === updated.id ? updated : d) };
               },
               'manual',
-              `Updated record: ${updated.id}`
+              `Updated ${isSource ? 'source' : 'record'}: ${updated.id}`
             ));
             ui.setEditingDocIdFromPanel(null);
-            ui.setToast({ message: 'Record updated successfully.', type: 'success' });
+            ui.setToast({ message: `${isSource ? 'Source' : 'Record'} updated successfully.`, type: 'success' });
           }}
           onDelete={(id) => {
+            const isSource = project.sources.some(s => s.id === id);
             setProject(prev => executeTransaction(
               prev,
-              p => ({ ...p, documents: p.documents.filter(d => d.id !== id) }),
+              p => {
+                if (isSource) {
+                  return { ...p, sources: p.sources.filter(s => s.id !== id) };
+                }
+                return { ...p, documents: p.documents.filter(d => d.id !== id) };
+              },
               'manual',
-              `Deleted record: ${id}`
+              `Deleted ${isSource ? 'source' : 'record'}: ${id}`
             ));
             ui.setEditingDocIdFromPanel(null);
-            ui.setToast({ message: 'Record removed from system.', type: 'error' });
+            ui.setToast({ message: `${isSource ? 'Source' : 'Record'} permanently deleted from system.`, type: 'error' });
           }}
           project={project}
           setProject={setProject}
@@ -477,6 +507,7 @@ export default function OverlayManager({
           project={project}
           setProject={setProject}
           registryMessage={null}
+          setRegistryMessage={() => {}}
         />
       )}
     </AnimatePresence>
@@ -594,6 +625,7 @@ export default function OverlayManager({
                 <button 
                   onClick={() => {
                     setProject(INITIAL_PROJECT);
+                    LogService.clearLogs();
                     ui.setShowResetConfirm(false);
                     ui.setActiveTab('guide');
                     ui.setToast({ message: 'Nexus structural state has been purged.', type: 'error' });

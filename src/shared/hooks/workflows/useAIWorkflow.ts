@@ -19,6 +19,7 @@ export function useAIWorkflow({
 }: AIWorkflowProps) {
   const [isGeneratingProposals, setIsGeneratingProposals] = useState(false);
   const [isDraftingFOIA, setIsDraftingFOIA] = useState(false);
+  const [recoveryProposals, setRecoveryProposals] = useState<any[]>([]);
   const [generationTitle, setGenerationTitle] = useState('Structural Analysis');
   const generationRef = useRef<string | null>(null);
 
@@ -27,8 +28,8 @@ export function useAIWorkflow({
   const handleGenerateProposals = async (contextText?: string, customProject?: ProjectData, methodologyFocus?: string) => {
     setIsGeneratingProposals(true);
     let title = 'Structural Analysis';
-    if (methodologyFocus?.toUpperCase().includes('DUPLICATION')) title = 'Duplication Profiler';
-    if (methodologyFocus?.toUpperCase().includes('VALIDATION')) title = 'Node Validation';
+    if ((methodologyFocus || '').toUpperCase().includes('DUPLICATION')) title = 'Duplication Profiler';
+    if ((methodologyFocus || '').toUpperCase().includes('VALIDATION')) title = 'Node Validation';
     setGenerationTitle(title);
     
     const generationId = Date.now().toString();
@@ -137,6 +138,23 @@ export function useAIWorkflow({
     }
   };
 
+  const handleRunRecoveryAudit = async (): Promise<any[]> => {
+    setIsGeneratingProposals(true);
+    setGenerationTitle('Recovered Entity Recovery (Nexus Scan)');
+    setToast({ message: 'Tracing Structural Nexus for recovered entities...', type: 'success' });
+    try {
+      const results = await aiServices.audit.runRecoveryAudit();
+      setRecoveryProposals(results);
+      setToast({ message: `Nexus Trace complete. Found ${results.length} mapping signals.`, type: 'success' });
+      return results;
+    } catch (error) {
+      setToast({ message: 'Recovery Nexus Scan failed.', type: 'error' });
+      return [];
+    } finally {
+      setIsGeneratingProposals(false);
+    }
+  };
+
   const handleDraftFOIA = async (nodeLabel: string, nodeType: string) => {
     setIsDraftingFOIA(true);
     addSystemLog('System: Action', `User requested FOIA draft for target: ${nodeLabel}`);
@@ -177,10 +195,13 @@ export function useAIWorkflow({
     isGeneratingProposals,
     isDraftingFOIA,
     generationTitle,
+    recoveryProposals,
+    setRecoveryProposals,
     handleGenerateProposals,
     handleCancelAI,
     handleDetectContradictions,
     handleSynthesizeStructure,
+    handleRunRecoveryAudit,
     handleDraftFOIA,
     handleResynthesizeNode
   };

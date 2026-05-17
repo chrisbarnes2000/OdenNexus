@@ -18,7 +18,7 @@ interface VerificationHubProps {
 export default function VerificationHub({ project, onVerify, onSelectNode }: VerificationHubProps) {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isVerifying, setIsVerifying] = useState(false);
-  const unverifiedNodes = project.nodes.filter(n => n.placeholder);
+  const unverifiedNodes = project.nodes.filter(n => n.type === 'gap' || n.placeholder);
 
   const toggleSelect = (id: string) => {
     const next = new Set(selectedIds);
@@ -75,6 +75,17 @@ export default function VerificationHub({ project, onVerify, onSelectNode }: Ver
               <br/><br/>
               Batch verification uses a focused Gemini pass to cross-reference these entities against the source transcript for high-fidelity confirmation.
             </p>
+            
+            <div className="mt-6 pt-6 border-t border-border space-y-3">
+               <div className="flex items-center justify-between">
+                  <span className="text-[10px] text-muted uppercase font-bold tracking-widest">Documented Gaps</span>
+                  <span className="text-[11px] font-mono text-accent">× {project.nodes.filter(n => n.type === 'gap').length}</span>
+               </div>
+               <div className="flex items-center justify-between">
+                  <span className="text-[10px] text-muted uppercase font-bold tracking-widest">Placeholder Entities</span>
+                  <span className="text-[11px] font-mono text-accent">× {project.nodes.filter(n => n.placeholder && n.type !== 'gap').length}</span>
+               </div>
+            </div>
           </div>
           
           <div className="p-6 bg-accent/5 border border-accent/20 rounded-3xl">

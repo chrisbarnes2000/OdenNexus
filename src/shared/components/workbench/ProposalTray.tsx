@@ -3,6 +3,7 @@ import { Sparkles, Check, X, Edit2, Info, BrainCircuit, Trash2, ChevronDown, Che
 import { ProjectData, Proposal, NodeData, NodeType } from '../../types';
 import { motion, AnimatePresence } from 'motion/react';
 import { COLORS, getNodeColor } from '../../constants';
+import { IdentityManager } from '../../lib/IdentityManager';
 
 interface ProposalTrayProps {
   project: ProjectData;
@@ -37,7 +38,7 @@ function NodeProposalCard({ p, getNodeColor }: { p: Proposal, getNodeColor: (t: 
         <Plus size={24} className="text-white" />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="text-[14px] font-bold text-text mb-1 truncate">{p.data.label}</div>
+        <div className="text-[14px] font-bold text-text mb-1 max-md:truncate md:whitespace-normal">{p.data.label}</div>
         <div className="text-[10px] uppercase font-bold text-accent mb-2 tracking-widest">{p.data.type}</div>
         <div className="text-[12px] text-muted leading-relaxed italic border-l border-accent/20 pl-3 line-clamp-4">
           {sanitizeAIDescription(p.data.description)}
@@ -60,7 +61,7 @@ function EdgeProposalCard({ p, project, onSelectNode }: { p: Proposal, project: 
           fromNode ? "hover:border-accent/40 cursor-pointer" : ""
         )}
       >
-        <div className="text-[12px] font-bold truncate">{p.data.fromLabel || fromNode?.label || 'Unknown'}</div>
+        <div className="text-[12px] font-bold max-md:truncate md:whitespace-normal">{p.data.fromLabel || fromNode?.label || 'Unknown'}</div>
         {fromNode && <div className="text-[8px] uppercase text-muted mt-0.5">{fromNode.type}</div>}
       </div>
       <div className="flex flex-col items-center gap-1 min-w-[100px]">
@@ -76,7 +77,7 @@ function EdgeProposalCard({ p, project, onSelectNode }: { p: Proposal, project: 
           toNode ? "hover:border-accent/40 cursor-pointer" : ""
         )}
       >
-        <div className="text-[12px] font-bold truncate">{p.data.toLabel || toNode?.label || 'Unknown'}</div>
+        <div className="text-[12px] font-bold max-md:truncate md:whitespace-normal">{p.data.toLabel || toNode?.label || 'Unknown'}</div>
         {toNode && <div className="text-[8px] uppercase text-muted mt-0.5">{toNode.type}</div>}
       </div>
     </div>
@@ -146,7 +147,7 @@ function MergeNodesCard({ p, project, getNodeColor, onEdit, onSelectNode }: {
               >
                 <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: getNodeColor(n.type) }} />
                 <div className="min-w-0">
-                  <div className="text-[11px] font-bold truncate flex items-center gap-1.5">
+                  <div className="text-[11px] font-bold max-md:truncate md:whitespace-normal flex items-center gap-1.5">
                     {n.label} {n.id && <ExternalLink size={8} className="opacity-30" />}
                   </div>
                   <div className="text-[9px] text-muted uppercase tracking-tighter">{n.type}</div>
@@ -232,7 +233,7 @@ function AttachEvidenceCard({ p, project, getNodeColor, onSelectNode }: { p: Pro
           onClick={() => targetNode && onSelectNode?.(targetNode.id)}
         >
           <div className="w-2 h-2 rounded-full" style={{ backgroundColor: getNodeColor(targetNode?.type || '') }} />
-          <div className="text-[14px] font-bold text-text truncate">
+          <div className="text-[14px] font-bold text-text max-md:truncate md:whitespace-normal">
             {p.data?.nodeLabel || targetNode?.label || 'Untitled Node'} 
             {targetNode && <ExternalLink size={10} className="inline ml-1 opacity-0 group-hover:opacity-40" />}
           </div>
@@ -413,7 +414,7 @@ export default function ProposalTray({ project, onApprove, onDismiss, onEdit, on
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-accent font-mono leading-tight tracking-tight truncate w-full">
+                  <div className="text-[11px] text-accent font-mono leading-tight tracking-tight max-md:truncate md:whitespace-normal w-full">
                     <ProposalSummary 
                       p={p} 
                       project={project} 
@@ -875,35 +876,38 @@ function ProposalSummary({ p, project, onSelectNode }: { p: Proposal, project: P
     switch (p.type) {
       case 'create_node':
         const linkedNode = p.data?.linkedId ? project.nodes.find(n => n.id === p.data.linkedId) : null;
-        const exists = linkedNode || project.nodes.find(n => {
-          const nodeLabel = (n.label || '').toLowerCase();
-          const targetLabel = (p.data?.label || '').toLowerCase();
-          return nodeLabel === targetLabel || 
-            Object.entries(project.nameVariants || {}).some(([v, c]) => {
-              const variant = (v || '').toLowerCase();
-              const canonical = (c || '').toLowerCase();
-              return (variant === targetLabel || canonical === targetLabel) && nodeLabel === canonical;
-            });
-        });
+        const exists = linkedNode || IdentityManager.resolveCanonical(project, p.data?.label || '');
 
         return (
-          <span className="flex items-center text-accent/90 whitespace-nowrap overflow-hidden">
+          <span className="flex items-center text-accent/90 max-md:whitespace-nowrap overflow-hidden md:flex-wrap">
             <div className="w-2 h-2 rounded-full mr-1.5 shadow-[0_0_5px_rgba(var(--color-accent),0.5)] shrink-0" style={{ backgroundColor: getNodeColor(p.data?.type || '') }} />
             {exists ? (
               <>
-                <span className={`font-bold opacity-80 mr-1 ${p.data?.linkedId ? 'text-orange-400' : 'text-blue-400'}`}>
-                  {p.data?.linkedId ? 'MANUAL REF:' : 'REF:'}
+                <span className={cn(
+                  "font-black tracking-tighter mr-1.5 px-1 py-0.5 rounded text-[8px] shrink-0",
+                  p.data?.linkedId ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' : 
+                  ((exists.label || "").toLowerCase() === (p.data?.label || '').toLowerCase() ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : 'bg-red-500/20 text-red-500 border border-red-500/30 animate-pulse')
+                )}>
+                  {p.data?.linkedId ? 'MANUAL LINK' : ((exists.label || "").toLowerCase() === (p.data?.label || '').toLowerCase() ? 'EXACT MATCH' : 'FUZZY MATCH')}
                 </span> 
                 <span 
                   onClick={(e) => { e.stopPropagation(); onSelectNode?.(exists.id); }}
-                  className={`${p.data?.linkedId ? 'text-orange-400 decoration-orange-500/30' : 'text-blue-400 decoration-blue-500/30'} font-bold underline decoration-1 underline-offset-2 truncate hover:text-white transition-colors`}
+                  className={cn(
+                    "font-bold underline decoration-1 underline-offset-2 max-md:truncate md:whitespace-normal hover:text-white transition-colors decoration-current/30",
+                    p.data?.linkedId ? 'text-orange-400' : ((exists.label || "").toLowerCase() === (p.data?.label || '').toLowerCase() ? 'text-blue-400' : 'text-red-400')
+                  )}
                 >
                   "{exists.label}"
                 </span>
+                {(exists.label || "").toLowerCase() !== (p.data?.label || '').toLowerCase() && (
+                  <span className="text-[9px] text-muted ml-2 italic opacity-60">
+                    matches "{p.data?.label}"
+                  </span>
+                )}
               </>
             ) : (
               <>
-                Add <span className="font-bold opacity-80 mx-1">{p.data?.type?.toUpperCase() || 'NODE'}:</span> <span className="text-text font-bold underline decoration-accent/30 decoration-1 underline-offset-2 truncate">"{p.data?.label || 'Untitled'}"</span>
+                <span className="shrink-0">Add</span> <span className="font-bold opacity-80 mx-1 shrink-0">{p.data?.type?.toUpperCase() || 'NODE'}:</span> <span className="text-text font-bold underline decoration-accent/30 decoration-1 underline-offset-2 max-md:truncate md:whitespace-normal">"{p.data?.label || 'Untitled'}"</span>
               </>
             )}
           </span>
@@ -913,23 +917,23 @@ function ProposalSummary({ p, project, onSelectNode }: { p: Proposal, project: P
         const to = getNodeInfo(p.data?.toId, p.data?.toLabel);
 
         return (
-          <span className="flex items-center gap-1.5 whitespace-nowrap overflow-hidden">
+          <span className="flex items-center gap-1.5 max-md:whitespace-nowrap overflow-hidden md:flex-wrap">
             <span 
               onClick={(e) => { if (!from.isProposal && from.id) { e.stopPropagation(); onSelectNode?.(from.id); } }}
               className={cn("flex items-center gap-1 min-w-0 transition-colors", (!from.isProposal && from.id) ? "hover:text-white cursor-pointer" : "")}
             >
               <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: getNodeColor(from.type) }} />
-              <span className="text-text font-bold truncate">"{from.label}"</span>
+              <span className="text-text font-bold max-md:truncate md:whitespace-normal">"{from.label}"</span>
             </span>
             <span className="text-muted shrink-0">→</span>
-            <span className="text-accent font-bold truncate">[{p.data?.label || 'connection'}]</span>
+            <span className="text-accent font-bold max-md:truncate md:whitespace-normal">[{p.data?.label || 'connection'}]</span>
             <span className="text-muted shrink-0">→</span>
             <span 
               onClick={(e) => { if (!to.isProposal && to.id) { e.stopPropagation(); onSelectNode?.(to.id); } }}
               className={cn("flex items-center gap-1 min-w-0 transition-colors", (!to.isProposal && to.id) ? "hover:text-white cursor-pointer" : "")}
             >
               <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: getNodeColor(to.type) }} />
-              <span className="text-text font-bold truncate">"{to.label}"</span>
+              <span className="text-text font-bold max-md:truncate md:whitespace-normal">"{to.label}"</span>
             </span>
           </span>
         );
@@ -940,7 +944,7 @@ function ProposalSummary({ p, project, onSelectNode }: { p: Proposal, project: P
         const sourceDocM = project.documents.find(d => d.id === p.sourceDocId);
 
         return (
-          <span className="flex items-center gap-1.5 whitespace-nowrap overflow-hidden">
+          <span className="flex items-center gap-1.5 max-md:whitespace-nowrap overflow-hidden md:flex-wrap">
             {sourceDocM && sourceDocM.title && (
               <span className="text-[9px] bg-accent/20 px-1 border border-accent/30 rounded text-accent font-bold shrink-0">SOURCE: {(sourceDocM.title || "").substring(0, 10)}...</span>
             )}
@@ -950,7 +954,7 @@ function ProposalSummary({ p, project, onSelectNode }: { p: Proposal, project: P
               className={cn("flex items-center gap-1 min-w-0 transition-colors", nodeA ? "hover:text-white cursor-pointer" : "")}
             >
               <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: getNodeColor(nodeA?.type || '') }} />
-              <span className="text-text font-bold truncate">"{nodeA?.label || p.data?.nodeALabel || 'Node A'}"</span>
+              <span className="text-text font-bold max-md:truncate md:whitespace-normal">"{nodeA?.label || p.data?.nodeALabel || 'Node A'}"</span>
             </span>
             <span className="text-muted shrink-0">+</span>
             <span 
@@ -958,12 +962,12 @@ function ProposalSummary({ p, project, onSelectNode }: { p: Proposal, project: P
               className={cn("flex items-center gap-1 min-w-0 transition-colors", nodeB ? "hover:text-white cursor-pointer" : "")}
             >
               <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: getNodeColor(nodeB?.type || '') }} />
-              <span className="text-text font-bold truncate">"{nodeB?.label || p.data?.nodeBLabel || 'Node B'}"</span>
+              <span className="text-text font-bold max-md:truncate md:whitespace-normal">"{nodeB?.label || p.data?.nodeBLabel || 'Node B'}"</span>
             </span>
             <span className="text-muted shrink-0">→</span>
             <span className="flex items-center gap-1 min-w-0">
               <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: getNodeColor(mergedType) }} />
-              <span className="text-accent font-bold truncate">"{p.data?.mergedLabel || 'Merged Entity'}"</span>
+              <span className="text-accent font-bold max-md:truncate md:whitespace-normal">"{p.data?.mergedLabel || 'Merged Entity'}"</span>
             </span>
           </span>
         );
@@ -972,16 +976,16 @@ function ProposalSummary({ p, project, onSelectNode }: { p: Proposal, project: P
         const sourceDoc = project.documents.find(d => d.id === p.sourceDocId);
         const targetColor = getNodeColor(targetNode?.type || '');
         return (
-          <span className="flex items-center gap-1.5 whitespace-nowrap overflow-hidden">
+          <span className="flex items-center gap-1.5 max-md:whitespace-nowrap overflow-hidden md:flex-wrap">
             <span className="text-muted italic shrink-0">Evidence from</span>
-            <span className="text-accent font-bold truncate max-w-[100px]">"{sourceDoc?.title || 'Unknown Source'}"</span>
+            <span className="text-accent font-bold max-md:truncate md:whitespace-normal max-w-[150px]">"{sourceDoc?.title || 'Unknown Source'}"</span>
             <span className="text-muted shrink-0">→</span>
             <span 
               onClick={(e) => { if (targetNode) { e.stopPropagation(); onSelectNode?.(targetNode.id); } }}
               className={cn("flex items-center gap-1 min-w-0 transition-colors", targetNode ? "hover:text-white cursor-pointer" : "")}
             >
               <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: targetColor }} />
-              <span className="text-text font-bold truncate">"{targetNode?.label || p.data?.nodeLabel || 'Node'}"</span>
+              <span className="text-text font-bold max-md:truncate md:whitespace-normal">"{targetNode?.label || p.data?.nodeLabel || 'Node'}"</span>
             </span>
           </span>
         );
@@ -991,12 +995,12 @@ function ProposalSummary({ p, project, onSelectNode }: { p: Proposal, project: P
         const existingNode = project.nodes.find(n => n.id === p.data?.nodeId);
         const updateColor = getNodeColor(p.data?.type || existingNode?.type || '');
         return (
-          <span className="flex items-center text-accent/90 whitespace-nowrap overflow-hidden">
+          <span className="flex items-center text-accent/90 max-md:whitespace-nowrap overflow-hidden md:flex-wrap">
             <div className="w-2 h-2 rounded-full mr-1.5 shadow-[0_0_5px_rgba(var(--color-accent),0.5)] shrink-0" style={{ backgroundColor: updateColor }} />
-            Update <span className="font-bold opacity-80 mx-1">{p.data?.type?.toUpperCase() || existingNode?.type?.toUpperCase() || 'NODE'}:</span> 
+            <span className="shrink-0">Update</span> <span className="font-bold opacity-80 mx-1 shrink-0">{p.data?.type?.toUpperCase() || existingNode?.type?.toUpperCase() || 'NODE'}:</span> 
             <span 
               onClick={(e) => { if (existingNode) { e.stopPropagation(); onSelectNode?.(existingNode.id); } }}
-              className={cn("text-text font-bold underline decoration-accent/30 decoration-1 underline-offset-2 truncate hover:text-white transition-colors", existingNode ? "cursor-pointer" : "")}
+              className={cn("text-text font-bold underline decoration-accent/30 decoration-1 underline-offset-2 max-md:truncate md:whitespace-normal hover:text-white transition-colors", existingNode ? "cursor-pointer" : "")}
             >
               "{p.data?.label || existingNode?.label || 'Node'}"
             </span>

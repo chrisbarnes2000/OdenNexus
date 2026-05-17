@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import ReactMarkdown from 'react-markdown';
 import { 
   X, 
   Download, 
@@ -16,10 +17,13 @@ import {
   Trash2,
   Edit2,
   Globe,
-  MessageSquare
+  MessageSquare,
+  AlertTriangle
 } from 'lucide-react';
 import { DocumentData, SourceData, ProjectData } from '../../../../shared/types';
 import { cn } from '../../../../shared/lib/utils';
+
+import pkg from '../../../../../package.json';
 
 interface DocumentPreviewOverlayProps {
   document: DocumentData | SourceData | null;
@@ -40,6 +44,7 @@ export default function DocumentPreviewOverlay({
   project,
   onSelectNode
 }: DocumentPreviewOverlayProps) {
+  const version = pkg.version;
   if (!item) return null;
 
   const isDoc = 'nodeIds' in item;
@@ -50,7 +55,60 @@ export default function DocumentPreviewOverlay({
   const isPDF = doc?.mimeType === 'application/pdf' || (source?.url && source.url.toLowerCase().endsWith('.pdf'));
   const isText = doc?.mimeType?.startsWith('text/') || (!doc?.mimeType && !!doc?.originalContent);
 
-  const previewUrl = doc?.url || doc?.imageData || source?.url;
+  const formatFileSize = (bytes?: number) => {
+    if (!bytes) return 'NDS-0/Unknown';
+    if (bytes === 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
+  const handleDownload = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (onDownload) {
+      onDownload();
+      // If parent handles it, we might still want to do the fallback if it's empty
+    }
+
+    const downloadUrl = blobUrl || doc?.imageData || source?.url;
+    if (!downloadUrl) return;
+
+    const link = window.document.createElement('a');
+    link.href = downloadUrl;
+    
+    // Construct clean filename
+    let fileName = item.title.replace(/[/\\?%*:|"<>]/g, '-');
+    if (isPDF && !fileName.toLowerCase().endsWith('.pdf')) fileName += '.pdf';
+    else if (doc?.mimeType?.includes('png') && !fileName.toLowerCase().endsWith('.png')) fileName += '.png';
+    else if (doc?.mimeType?.includes('jpeg') && !fileName.toLowerCase().endsWith('.jpg')) fileName += '.jpg';
+    
+    link.download = fileName;
+    window.document.body.appendChild(link);
+    link.click();
+    window.document.body.removeChild(link);
+  };
+
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    let url: string | null = null;
+    if (doc?.blob && doc.blob instanceof Blob) {
+      try {
+        url = URL.createObjectURL(doc.blob);
+        setBlobUrl(url);
+      } catch (err) {
+        console.error("Failed to create object URL for document blob:", err);
+      }
+    } else {
+      setBlobUrl(null);
+    }
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [doc?.blob]);
+
+  const previewUrl = blobUrl || doc?.url || doc?.imageData || source?.url;
 
   const connectedNodes = (isDoc ? doc?.nodeIds : (source?.linkedNodeId ? [source.linkedNodeId] : [])) || [];
   
@@ -74,7 +132,7 @@ export default function DocumentPreviewOverlay({
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full h-full max-w-7xl bg-panel border border-border rounded-3xl shadow-2xl flex flex-col overflow-hidden pointer-events-auto"
+          className="relative w-full max-h-full max-w-7xl bg-panel border border-border rounded-3xl shadow-2xl flex flex-col overflow-hidden pointer-events-auto"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface/50 backdrop-blur-sm shrink-0">
@@ -87,13 +145,15 @@ export default function DocumentPreviewOverlay({
                 <div className="flex items-center gap-2 mt-0.5">
                   <span className="text-[9px] font-mono text-muted/60 uppercase tracking-tighter">ID: {item.id}</span>
                   <span className="w-1 h-1 rounded-full bg-border/40" />
+                  <span className="text-[9px] font-mono text-muted/60 uppercase tracking-tighter">{formatFileSize((item as any).size)}</span>
+                  <span className="w-1 h-1 rounded-full bg-border/40" />
                   <span className="text-[9px] font-mono text-accent uppercase tracking-tighter font-bold">{isDoc ? doc?.category : source?.type}</span>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              {onEdit && isDoc && (
+              {onEdit && (
                 <button 
                   onClick={(e) => { e.stopPropagation(); onEdit(); }}
                   className="p-2.5 bg-bg border border-border rounded-xl text-muted hover:text-accent hover:border-accent transition-all group"
@@ -114,9 +174,9 @@ export default function DocumentPreviewOverlay({
                 </a>
               )}
               <button 
-                onClick={onDownload}
+                onClick={handleDownload}
                 className="p-2.5 bg-bg border border-border rounded-xl text-muted hover:text-accent hover:border-accent transition-all"
-                title="Download"
+                title="Download Record"
               >
                 <Download size={18} />
               </button>
@@ -134,8 +194,8 @@ export default function DocumentPreviewOverlay({
           {/* Content Area */}
           <div className="flex-1 overflow-hidden flex bg-bg/20">
             {/* Sidebar / Info */}
-            <div className="w-80 border-r border-border bg-surface/30 p-8 overflow-y-auto custom-scrollbar hidden xl:block">
-              <div className="space-y-8">
+            <div className="w-80 border-r border-border bg-surface/30 p-8 pt-12 overflow-y-auto custom-scrollbar hidden xl:block" id="preview-sidebar">
+              <div className="space-y-8 mt-4">
                 <div>
                   <h4 className="text-[10px] font-bold text-muted uppercase tracking-[3px] mb-4">Provenance Registry</h4>
                   <div className="space-y-4">
@@ -146,6 +206,10 @@ export default function DocumentPreviewOverlay({
                     <div className="space-y-1">
                       <span className="text-[8px] font-bold text-muted/40 uppercase tracking-widest block">Acquisition Date</span>
                       <span className="text-[11px] font-mono text-text font-bold">{item.date || 'Unknown'}</span>
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-[8px] font-bold text-muted/40 uppercase tracking-widest block">Payload Density</span>
+                      <span className="text-[11px] font-mono text-text font-bold">{formatFileSize((item as any).size)}</span>
                     </div>
                     <div className="space-y-1">
                       <span className="text-[8px] font-bold text-muted/40 uppercase tracking-widest block">{isDoc ? 'Technical MIME' : 'Record Group'}</span>
@@ -199,8 +263,8 @@ export default function DocumentPreviewOverlay({
                     <div className="h-[1px] bg-border/50" />
                     <div>
                       <h4 className="text-[10px] font-bold text-muted uppercase tracking-[3px] mb-3">Synthesized Summary</h4>
-                      <div className="text-[12px] text-text/80 leading-relaxed font-sans">
-                        {doc.summary}
+                      <div className="markdown-body text-[12px]">
+                        <ReactMarkdown>{doc.summary}</ReactMarkdown>
                       </div>
                     </div>
                   </>
@@ -211,8 +275,8 @@ export default function DocumentPreviewOverlay({
                     <div className="h-[1px] bg-border/50" />
                     <div>
                       <h4 className="text-[10px] font-bold text-muted uppercase tracking-[3px] mb-3">Full Transcript</h4>
-                      <div className="text-[11px] text-muted leading-relaxed font-mono bg-bg/40 p-4 rounded-xl border border-border/50 max-h-[300px] overflow-y-auto custom-scrollbar">
-                        {doc.transcript}
+                      <div className="text-[11px] leading-relaxed bg-bg/40 p-4 rounded-xl border border-border/50 max-h-[400px] overflow-y-auto custom-scrollbar markdown-body">
+                        <ReactMarkdown>{doc.transcript}</ReactMarkdown>
                       </div>
                     </div>
                   </>
@@ -221,8 +285,8 @@ export default function DocumentPreviewOverlay({
             </div>
 
             {/* Viewer Container */}
-            <div className="flex-1 flex flex-col overflow-hidden relative">
-              <div className="flex-1 flex items-center justify-center p-8 overflow-auto custom-scrollbar">
+            <div className="flex-1 flex flex-col overflow-hidden relative" id="preview-viewer">
+              <div className="flex-1 flex items-start justify-center p-8 pt-16 overflow-auto custom-scrollbar">
                 {isImage && previewUrl ? (
                   <div className="relative group max-w-full">
                     <img 
@@ -241,11 +305,30 @@ export default function DocumentPreviewOverlay({
                         Integrated PDF Hub
                       </div>
                     </div>
-                    <iframe 
-                      src={previewUrl} 
-                      className="w-full h-full bg-white"
-                      title={item.title || 'PDF Preview'}
-                    />
+                    <div className="w-full h-full relative group">
+                      <iframe 
+                        src={previewUrl} 
+                        className="w-full h-full bg-white"
+                        title={item.title || 'PDF Preview'}
+                      />
+                      {(!blobUrl && doc?.imageData) && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-bg/80 backdrop-blur-sm pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity">
+                           <div className="bg-panel border border-border p-6 rounded-2xl shadow-2xl flex flex-col items-center gap-4 text-center pointer-events-auto">
+                              <AlertTriangle className="text-accent" size={32} />
+                              <div>
+                                <h4 className="text-[12px] font-bold text-text uppercase tracking-widest">Large Payload Detected</h4>
+                                <p className="text-[10px] text-muted max-w-[200px] mt-1">This record is being served via high-density base64. If preview fails, use direct retrieval.</p>
+                              </div>
+                              <button 
+                                onClick={handleDownload}
+                                className="px-4 py-2 bg-accent text-bg text-[10px] font-bold uppercase rounded-lg shadow-lg flex items-center gap-2 hover:scale-105 transition-transform"
+                              >
+                                <Download size={14} /> Retrieve Record
+                              </button>
+                           </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 ) : isPDF && isDoc ? (
                   <div className="flex flex-col items-center justify-center text-center max-w-sm">
@@ -257,30 +340,30 @@ export default function DocumentPreviewOverlay({
                       No direct preview URL is associated with this forensic record. Please download the document for manual inspection.
                     </p>
                     <button 
-                      onClick={onDownload}
+                      onClick={handleDownload}
                       className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-surface border border-accent/40 rounded-xl text-accent text-[11px] font-bold uppercase tracking-widest hover:bg-accent/10 transition-all font-mono"
                     >
                       <Download size={14} /> Download PDF Record
                     </button>
                   </div>
                 ) : isText && doc?.originalContent ? (
-                  <div className="w-full max-w-3xl bg-panel p-10 rounded-2xl border border-border shadow-inner min-h-[500px]">
+                  <div className="w-full max-w-3xl bg-panel p-10 rounded-2xl border border-border shadow-inner min-h-[500px] overflow-y-auto custom-scrollbar">
                     <div className="flex items-center gap-3 mb-8 border-b border-border pb-4">
                       <FileCode size={16} className="text-accent" />
                       <span className="text-[10px] font-bold text-muted uppercase tracking-[4px]">Transcribed Evidence Record</span>
                     </div>
-                    <div className="text-[14px] leading-relaxed font-serif text-text/80 whitespace-pre-wrap select-text selection:bg-accent/30 selection:text-white">
-                      {doc.originalContent}
+                    <div className="markdown-body">
+                      <ReactMarkdown>{doc.originalContent}</ReactMarkdown>
                     </div>
                   </div>
                 ) : !isDoc && source?.snippet ? (
-                  <div className="w-full max-w-3xl bg-panel p-10 rounded-2xl border border-border shadow-inner min-h-[400px]">
+                  <div className="w-full max-w-3xl bg-panel p-10 rounded-2xl border border-border shadow-inner min-h-[400px] overflow-y-auto custom-scrollbar">
                     <div className="flex items-center gap-3 mb-8 border-b border-border pb-4">
                       <MessageSquare size={16} className="text-accent" />
                       <span className="text-[10px] font-bold text-muted uppercase tracking-[4px]">Source Snippet / Evidence</span>
                     </div>
-                    <div className="text-[14px] leading-relaxed font-serif text-text/80 whitespace-pre-wrap select-text italic">
-                      "{source.snippet}"
+                    <div className="markdown-body italic">
+                      <ReactMarkdown>{source.snippet}</ReactMarkdown>
                     </div>
                   </div>
                 ) : (
@@ -305,7 +388,7 @@ export default function DocumentPreviewOverlay({
                       </a>
                     )}
                     <button 
-                      onClick={onDownload}
+                      onClick={handleDownload}
                       className="w-full px-6 py-3 bg-bg border border-border rounded-xl text-muted text-[11px] font-bold uppercase tracking-widest hover:border-accent transition-all"
                     >
                       Retrieve Data
@@ -316,7 +399,7 @@ export default function DocumentPreviewOverlay({
               
               {/* Footer / Controls */}
               <div className="h-14 bg-surface/50 border-t border-border flex items-center justify-center gap-2 shrink-0">
-                <div className="text-[9px] font-mono text-muted/40 uppercase tracking-[2px] font-bold select-none"> Secure Forensic Preview Mode &bull; ODEN NEXUS v0.8.46 </div>
+                <div className="text-[9px] font-mono text-muted/40 uppercase tracking-[2px] font-bold select-none"> Secure Forensic Preview Mode &bull; ODEN NEXUS v{version} </div>
               </div>
             </div>
           </div>

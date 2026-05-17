@@ -188,10 +188,10 @@ export default function CaseDialogue({ isOpen, onClose, project, setProject }: C
                     {msg.role === 'user' ? <User size={14} /> : <Bot size={14} />}
                   </div>
                   <div className={cn(
-                    "max-w-[85%] p-4 rounded-xl text-[13px] leading-relaxed",
+                    "max-w-[85%] p-4 rounded-xl",
                     msg.role === 'user' 
-                      ? 'bg-accent/10 text-text border border-accent/20' 
-                      : 'bg-surface border border-border text-text font-serif italic markdown-body prose prose-invert'
+                      ? 'bg-accent/10 text-text border border-accent/20 text-[13px] leading-relaxed' 
+                      : 'bg-surface border border-border markdown-body'
                   )}>
                     {msg.role === 'user' ? msg.content : <Markdown>{msg.content}</Markdown>}
                   </div>

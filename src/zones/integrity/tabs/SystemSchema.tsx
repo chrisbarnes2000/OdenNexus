@@ -35,6 +35,7 @@ interface SystemSchemaProps {
   onGenerateInsight?: () => void;
   compact?: boolean;
   setProject: React.Dispatch<React.SetStateAction<ProjectData>>;
+  onGoToPhase?: (phaseId: string) => void;
 }
 
 export default function SystemSchema({ 
@@ -48,7 +49,8 @@ export default function SystemSchema({
   localInsight = null,
   onGenerateInsight = () => {},
   compact = false,
-  setProject
+  setProject,
+  onGoToPhase
 }: SystemSchemaProps) {
   const nodes = project?.nodes || [];
   const metrics = project ? getProjectMetrics(project) : null;
@@ -194,6 +196,150 @@ export default function SystemSchema({
           </div>
         </div>
       </div>
+
+      {/* Audit Parameters Section - The Dynamic Tray - Moved Higher for Visibility */}
+      <AnimatePresence>
+        {hasRunIntegrity && (
+          <motion.div 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="pt-4"
+          >
+            <div className="flex items-center justify-between mb-8 px-4">
+              <div className="flex items-center gap-3">
+                <Target size={20} className="text-accent" />
+                <h3 className="text-[14px] font-bold uppercase tracking-[4px] text-text">Audit Parameters</h3>
+              </div>
+              {selectedAuditId && (
+                <button 
+                  onClick={() => setSelectedAuditId(null)}
+                  className="text-[10px] font-bold uppercase tracking-widest text-accent underline underline-offset-4 hover:text-accent/80 transition-colors"
+                >
+                  Clear Selection
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-10">
+              {results.filter(r => !selectedAuditId || r.id === selectedAuditId).map((r) => (
+                <motion.div 
+                  key={r.id} 
+                  layoutId={r.id}
+                  onClick={() => !r.pass && r.failingNodeIds?.length ? setSelectedAuditId(r.id) : null}
+                  className={cn(
+                    "p-6 border rounded-2xl transition-all flex gap-5 relative overflow-hidden group/param",
+                    !r.pass && r.failingNodeIds?.length ? "cursor-pointer hover:border-[#a04040] hover:bg-[#a04040]/[0.02]" : "bg-panel/40 border-border",
+                    r.pass ? "border-border" : "border-[#a04040]/30"
+                  )}
+                >
+                  <div className={cn(
+                    "w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border transition-transform group-hover/param:scale-110",
+                    r.pass ? "bg-accent/10 border-accent/20 text-accent" : "bg-[#a04040]/10 border-[#a04040]/20 text-[#a04040]"
+                  )}>
+                    {r.pass ? <CheckCircle size={22} /> : <AlertTriangle size={22} />}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between mb-1">
+                      <h4 className="text-[15px] font-bold tracking-tight text-text truncate pr-2">{r.title}</h4>
+                      <span className={cn(
+                        "text-[8px] font-bold px-1.5 py-0.5 rounded leading-none uppercase tracking-widest shrink-0", 
+                        r.pass ? "bg-accent/20 text-accent" : "bg-[#a04040]/20 text-[#a04040]"
+                      )}>
+                        {r.pass ? 'PASS' : 'FAIL'}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-muted font-serif italic mb-4 leading-relaxed opacity-80 line-clamp-2">{r.detail}</p>
+                    <div className="flex items-center justify-between pt-3 border-t border-border/10">
+                      <div className="text-[8px] font-bold text-muted opacity-40 uppercase tracking-[2px]">{r.impact}</div>
+                      <div className="flex items-center gap-3">
+                        {!r.pass && r.targetPhaseId && (
+                          <button 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onGoToPhase?.(r.targetPhaseId!);
+                            }}
+                            className="flex items-center gap-1.5 px-2 py-0.5 bg-accent/10 hover:bg-accent/20 text-accent rounded text-[8px] font-bold uppercase tracking-widest transition-colors group/nav"
+                          >
+                            Go to Phase
+                            <ChevronRight size={10} className="group-hover/nav:translate-x-0.5 transition-transform" />
+                          </button>
+                        )}
+                        {!r.pass && r.failingNodeIds && r.failingNodeIds.length > 0 && (
+                          <div className="flex items-center gap-2">
+                            <div className="text-[9px] text-[#a04040] font-bold uppercase tracking-widest flex items-center gap-1 group/btn">
+                              {r.failingNodeIds.length} ERRORS
+                              <ChevronRight size={12} className="group-hover/btn:translate-x-0.5 transition-transform" />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Diagnostic Ledger */}
+            <AnimatePresence>
+              {selectedAuditId && (
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="pb-10 space-y-4"
+                >
+                  <div className="mbox p-0 overflow-hidden border-[#a04040]/40 bg-panel/30 shadow-2xl">
+                    <div className="bg-[#a04040]/10 border-b border-[#a04040]/20 px-6 py-4 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <AlertTriangle size={18} className="text-[#a04040]" />
+                        <span className="text-[11px] font-bold uppercase tracking-[4px] text-[#a04040]">Case Remediation Ledger</span>
+                      </div>
+                      <button 
+                         onClick={() => setSelectedAuditId(null)}
+                         className="p-1 hover:bg-[#a04040]/10 rounded transition-colors text-[#a04040]"
+                       >
+                         <ChevronDown size={18} />
+                      </button>
+                    </div>
+                    <div className="divide-y divide-border/10 max-h-[400px] overflow-y-auto custom-scrollbar">
+                      {results.find(r => r.id === selectedAuditId)?.failingNodeIds?.map((nodeId, idx) => {
+                        const node = project?.nodes?.find(n => n.id === nodeId);
+                        if (!node) return null;
+                        return (
+                          <div key={`${nodeId}-${idx}`} className="flex items-center justify-between px-6 py-4 hover:bg-accent/[0.02] transition-all group/ledger">
+                            <div className="flex items-center gap-6">
+                              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-bg border border-border group-hover/ledger:border-accent/40 transition-all shadow-sm">
+                                <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: getNodeColor(node.type as any) }} />
+                              </div>
+                              <div>
+                                <div className="text-[13px] font-bold text-text mb-0.5 group-hover/ledger:text-accent transition-colors">{node.label}</div>
+                                <div className="flex items-center gap-3">
+                                  <span className="px-1.5 py-0.5 bg-surface border border-border rounded-[4px] text-[8px] font-bold uppercase tracking-widest text-muted">{node.type}</span>
+                                  <span className="text-[8px] font-mono text-muted/30">{node.id}</span>
+                                </div>
+                              </div>
+                            </div>
+                            <button 
+                                onClick={() => {
+                                  onSelectNode?.(node.id);
+                                  setSelectedAuditId(null);
+                                }}
+                                className="p-3 bg-bg border border-border rounded-xl hover:border-accent hover:text-accent transition-all text-muted shadow-sm group/btn"
+                              >
+                                <Target size={16} className="group-hover/btn:rotate-45 transition-transform" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {metrics && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -406,7 +552,7 @@ export default function SystemSchema({
             </div>
             <div className="mbox p-8 bg-panel/30 border-border/40 flex flex-col items-center text-center group hover:border-accent/40 transition-colors">
               <span className="text-[32px] font-mono font-bold text-accent mb-1 group-hover:scale-110 transition-transform">
-                {nodes.filter(n => n.type === 'gap').length}
+                {nodes.filter(n => n.type === 'gap' || n.placeholder).length}
               </span>
               <span className="text-[10px] uppercase tracking-[3px] text-muted font-bold opacity-60">Gaps</span>
             </div>
@@ -420,157 +566,7 @@ export default function SystemSchema({
         </div>
       </div>
 
-      {/* Audit Parameters Section */}
-      <AnimatePresence>
-        {hasRunIntegrity && (
-          <motion.div 
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="pt-10 border-t border-border/30"
-          >
-            <div className="flex items-center justify-between mb-10">
-              <div className="flex items-center gap-3">
-                <Target size={24} className="text-accent" />
-                <h3 className="text-[18px] font-bold uppercase tracking-[4px] text-text">Verification Parameters</h3>
-              </div>
-              {selectedAuditId && (
-                <button 
-                  onClick={() => setSelectedAuditId(null)}
-                  className="text-[11px] font-bold uppercase tracking-widest text-accent underline underline-offset-4 hover:text-accent/80 transition-colors"
-                >
-                  Show All Parameters
-                </button>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {results.filter(r => !selectedAuditId || r.id === selectedAuditId).map((r) => (
-                <motion.div 
-                  key={r.id} 
-                  layoutId={r.id}
-                  onClick={() => !r.pass && r.failingNodeIds?.length ? setSelectedAuditId(r.id) : null}
-                  className={cn(
-                    "p-8 border rounded-3xl transition-all flex gap-8 relative overflow-hidden group/param",
-                    !r.pass && r.failingNodeIds?.length ? "cursor-pointer hover:border-[#a04040] hover:bg-[#a04040]/[0.02]" : "bg-panel/40 border-border",
-                    r.pass ? "border-border" : "border-[#a04040]/30"
-                  )}
-                >
-                  <div className={cn(
-                    "w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 border transition-transform group-hover/param:scale-110",
-                    r.pass ? "bg-accent/10 border-accent/20 text-accent shadow-lg shadow-accent/5" : "bg-[#a04040]/10 border-[#a04040]/20 text-[#a04040] shadow-lg shadow-[#a04040]/5"
-                  )}>
-                    {r.pass ? <CheckCircle size={28} /> : <AlertTriangle size={28} />}
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between mb-2">
-                      <h4 className="text-[18px] font-bold tracking-tight text-text">{r.title}</h4>
-                      <span className={cn(
-                        "text-[9px] font-bold px-2 py-1 rounded-lg leading-none uppercase tracking-widest transition-all", 
-                        r.pass ? "bg-accent/20 text-accent" : "bg-[#a04040]/20 text-[#a04040]"
-                      )}>
-                        {r.pass ? 'AUTHENTICATED' : 'LOGIC ERROR'}
-                      </span>
-                    </div>
-                    <p className="text-[14px] text-muted font-serif italic mb-6 leading-relaxed opacity-80">{r.detail}</p>
-                    <div className="flex items-center justify-between pt-4 border-t border-border/20">
-                      <div className="text-[10px] font-bold text-muted opacity-40 uppercase tracking-[2px]">{r.impact} CRITICALITY</div>
-                      {!r.pass && r.failingNodeIds && r.failingNodeIds.length > 0 && (
-                        <div className="flex items-center gap-3">
-                          {r.hasFix && (
-                            <button 
-                              onClick={(e) => handleQuickFix(e, r.id)}
-                              className="px-3 py-1 bg-accent/20 text-accent rounded-lg text-[9px] font-bold uppercase tracking-widest hover:bg-accent hover:text-bg transition-all"
-                            >
-                              Auto-Fix
-                            </button>
-                          )}
-                          <div className="text-[10px] text-[#a04040] font-bold uppercase tracking-widest flex items-center gap-2 group/btn">
-                            {r.failingNodeIds.length} REMEDIATIONS REQUIRED
-                            <ChevronRight size={14} className="group-hover/btn:translate-x-1 transition-transform" />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Diagnostic Ledger */}
-            <AnimatePresence>
-              {selectedAuditId && (
-                <motion.div 
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="mt-12 space-y-4 overflow-hidden"
-                >
-                  <div className="mbox p-0 overflow-hidden border-[#a04040]/40 bg-panel/20 shadow-2xl">
-                    <div className="bg-[#a04040]/10 border-b border-[#a04040]/20 px-8 py-5 flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <AlertTriangle size={20} className="text-[#a04040]" />
-                        <span className="text-[13px] font-bold uppercase tracking-[4px] text-[#a04040]">Case Remediation Ledger</span>
-                      </div>
-                      <div className="flex items-center gap-4">
-                         <span className="text-[10px] font-mono text-[#a04040]/60 uppercase hidden sm:block">Targeted Diagnostic: {results.find(r => r.id === selectedAuditId)?.title}</span>
-                         <button 
-                           onClick={() => setSelectedAuditId(null)}
-                           className="p-1.5 hover:bg-[#a04040]/10 rounded-lg transition-colors text-[#a04040]"
-                         >
-                           <ChevronDown size={18} />
-                         </button>
-                      </div>
-                    </div>
-                    <div className="divide-y divide-border/20 max-h-[600px] overflow-y-auto custom-scrollbar">
-                      {results.find(r => r.id === selectedAuditId)?.failingNodeIds?.map((nodeId, idx) => {
-                        const node = project?.nodes?.find(n => n.id === nodeId);
-                        if (!node) return null;
-                        return (
-                          <div key={`${nodeId}-${idx}`} className="flex items-center justify-between px-8 py-6 hover:bg-accent/[0.02] transition-all group/ledger">
-                            <div className="flex items-center gap-8">
-                              <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-bg border border-border group-hover/ledger:border-accent/40 transition-all shadow-sm">
-                                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: getNodeColor(node.type as any) }} />
-                              </div>
-                              <div>
-                                <div className="text-[15px] font-bold text-text mb-1 group-hover/ledger:text-accent transition-colors">{node.label}</div>
-                                <div className="flex items-center gap-4">
-                                  <span className="px-2 py-0.5 bg-surface border border-border rounded text-[9px] font-bold uppercase tracking-widest text-muted">{node.type}</span>
-                                  <span className="text-[10px] font-mono text-muted/40">{node.id}</span>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-10">
-                              <div className="text-right hidden md:block">
-                                <div className="text-[11px] font-bold text-[#a04040] uppercase tracking-widest mb-1 shadow-sm px-2 py-0.5 border border-[#a04040]/20 rounded-md inline-block">Suggested Correction</div>
-                                <div className="text-[12px] text-muted font-serif italic mt-1.5 max-w-[250px] leading-snug">
-                                  {selectedAuditId === 'missing-sources' && "Anchor to document or testimony record."}
-                                  {selectedAuditId === 'isolated-nodes' && "Establish relational dependency to parent nodes."}
-                                  {selectedAuditId === 'low-convergence' && "Verify via independent multi-threading."}
-                                  {selectedAuditId === 'low-anchoring' && "Map to blueprint sequential investigation phase."}
-                                  {selectedAuditId === 'entity-resolution' && "Merge duplicates or refine semantic labels."}
-                                </div>
-                              </div>
-                              <button 
-                                onClick={() => {
-                                  onSelectNode?.(node.id);
-                                  setSelectedAuditId(null);
-                                }}
-                                className="p-4 bg-panel border border-border rounded-2xl hover:border-accent hover:text-accent transition-all text-muted shadow-lg hover:shadow-accent/5 group/btn"
-                              >
-                                <Target size={20} className="group-hover/btn:rotate-45 transition-transform" />
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Audit Parameters Section is now moved up */}
     </div>
   );
 }

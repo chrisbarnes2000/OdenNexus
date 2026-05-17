@@ -1,5 +1,5 @@
 import { ProjectData } from "../../types";
-import { PROPOSAL_SCHEMA, CONTRADICTION_SCHEMA, SYNTHESIS_SCHEMA } from "./schemas";
+import { PROPOSAL_SCHEMA, CONTRADICTION_SCHEMA, SYNTHESIS_SCHEMA, RECOVERY_SCHEMA } from "./schemas";
 import { PromptBuilder } from "./PromptBuilder";
 import { BaseAIProvider } from "./BaseAIProvider";
 import proposalRaw from "../../prompts/proposals.md?raw";
@@ -7,15 +7,18 @@ import duplicationRaw from "../../prompts/duplication.md?raw";
 import validationRaw from "../../prompts/validation.md?raw";
 import synthesisRaw from "../../prompts/synthesis.md?raw";
 import contradictionRaw from "../../prompts/contradictions.md?raw";
+import recoveryRaw from "../../prompts/recovery.md?raw";
 
 export class AuditEngine extends BaseAIProvider {
   async generateProposals(contextText?: string, methodologyFocus?: string): Promise<any[]> {
     let rawPrompt = proposalRaw;
-    const isDuplication = methodologyFocus?.toLowerCase().includes('duplicate') || methodologyFocus?.toUpperCase().includes('DUPLICATION');
-    const isValidation = methodologyFocus?.toLowerCase().includes('validation') || methodologyFocus?.toLowerCase().includes('purity');
+    const isDuplication = (methodologyFocus || "").toLowerCase().includes('duplicate') || (methodologyFocus || "").toUpperCase().includes('DUPLICATION');
+    const isValidation = (methodologyFocus || "").toLowerCase().includes('validation') || (methodologyFocus || "").toLowerCase().includes('purity');
+    const isRecovery = (methodologyFocus || "").toLowerCase().includes('recovery') || (methodologyFocus || "").toLowerCase().includes('healed');
 
     if (isDuplication) rawPrompt = duplicationRaw;
     if (isValidation) rawPrompt = validationRaw;
+    if (isRecovery) rawPrompt = recoveryRaw;
 
     let nodesToProcess = this.project.nodes;
     if (nodesToProcess.length > 40) {
@@ -24,6 +27,9 @@ export class AuditEngine extends BaseAIProvider {
         const bConns = this.project.edges.filter(e => e.from === b.id || e.to === b.id).length;
         if (a.placeholder && !b.placeholder) return -1;
         if (!a.placeholder && b.placeholder) return 1;
+        // Prioritize recovered nodes if they exist
+        if (a.tags?.includes('recovered') && !b.tags?.includes('recovered')) return -1;
+        if (!a.tags?.includes('recovered') && b.tags?.includes('recovered')) return 1;
         return aConns - bConns;
       }).slice(0, 40);
     }
@@ -33,11 +39,27 @@ export class AuditEngine extends BaseAIProvider {
       label: n.label,
       type: n.type,
       phaseId: n.phaseId,
+      tags: n.tags,
       description: (n.description || "").substring(0, 80)
     }));
 
+    const recoveryNodes = optimizedNodes.filter(n => n.tags?.includes('recovered'));
+    const evidenceTrace = recoveryNodes.map(rn => {
+      const docs = this.project.documents.filter(d => d.nodeIds.includes(rn.id));
+      const edges = this.project.edges.filter(e => e.from === rn.id || e.to === rn.id);
+      return {
+        nodeId: rn.id,
+        label: rn.label,
+        evidenceCount: docs.length,
+        connections: edges.map(e => `${e.from === rn.id ? '->' : '<-'} ${e.label} ${e.from === rn.id ? e.to : e.from}`)
+      };
+    });
+
     const prompt = PromptBuilder.build(rawPrompt, {
       nodes: optimizedNodes.map(n => `- [${n.id}] ${n.label} (${n.type}, Phase: ${n.phaseId || 'none'})`).join('\n'),
+      recoveryNodes: JSON.stringify(recoveryNodes, null, 2),
+      networkContext: optimizedNodes.filter(n => !n.tags?.includes('recovered')).map(n => `- ${n.label} [${n.id}]`).join('\n'),
+      evidenceTrace: JSON.stringify(evidenceTrace, null, 2),
       edgeCount: this.project.edges.length,
       blueprint: Object.entries(this.project.blueprint || {}).map(([id, label]) => `- ${id}: ${label}`).join('\n'),
       variants: JSON.stringify(this.project.nameVariants || {}),
@@ -48,10 +70,14 @@ export class AuditEngine extends BaseAIProvider {
 
     const result = await this.executeAI<any>('audit:generateProposals', prompt, {
       type: 'json',
-      schema: PROPOSAL_SCHEMA
+      schema: isRecovery ? RECOVERY_SCHEMA : PROPOSAL_SCHEMA
     });
 
     return (result as any).proposals || [];
+  }
+
+  async runRecoveryAudit(): Promise<any[]> {
+    return this.generateProposals(undefined, 'RECOVERY: Identification of Structural Nexus counterparts for recovered entities.');
   }
 
   async detectContradictions(): Promise<any[]> {

@@ -1,4 +1,5 @@
 import { ProjectData, NodeData, EdgeData } from '../types';
+import { IdentityManager } from './IdentityManager';
 
 export interface AuditResult {
   id: string;
@@ -8,12 +9,14 @@ export interface AuditResult {
   impact: string;
   failingNodeIds?: string[];
   hasFix?: boolean;
+  targetPhaseId?: string | null;
 }
 
 export interface AuditRule {
   id: string;
   title: string;
   impact: string;
+  targetPhaseId?: string;
   check: (project: ProjectData, context: { 
     nodes: NodeData[], 
     edges: EdgeData[], 
@@ -27,13 +30,15 @@ export const METHODOLOGY_RULES: AuditRule[] = [
     id: 'nodes-mapped',
     title: 'Entities Mapped',
     impact: 'Baseline',
+    targetPhaseId: 'ph1',
     check: (project, { nodes }) => {
-      const pass = nodes.length > 0;
+      const verified = nodes.filter(n => !n.placeholder);
+      const pass = verified.length > 3;
       return {
         pass,
         detail: pass 
-          ? `${nodes.length} entities currently active on the map.`
-          : 'Your investigation needs entities — people, institutions, evidence gaps, locations.'
+          ? `${verified.length} verified entities currently active on the map.`
+          : 'Your investigation needs more confirmed entities beyond basic placeholders. Review Lead Strategy Phase One.'
       };
     }
   },
@@ -41,6 +46,7 @@ export const METHODOLOGY_RULES: AuditRule[] = [
     id: 'gaps-documented',
     title: 'Methodology Gaps',
     impact: 'Structural Silence',
+    targetPhaseId: 'ph5',
     check: (project, { nodes }) => {
       const gaps = nodes.filter(n => n.type === 'gap');
       const pass = gaps.length > 0;
@@ -57,7 +63,7 @@ export const METHODOLOGY_RULES: AuditRule[] = [
     title: 'Source Anchors',
     impact: 'Traceability',
     check: (project, { nodes }) => {
-      const noSource = nodes.filter(n => !n.sources.length || n.sources.every(s => !s.label.trim()));
+      const noSource = nodes.filter(n => !n.placeholder && (!n.sources.length || n.sources.every(s => !s.label.trim())));
       const pass = noSource.length === 0;
       return {
         pass,
@@ -79,7 +85,7 @@ export const METHODOLOGY_RULES: AuditRule[] = [
         pass,
         detail: pass
           ? 'No isolated entities detected.'
-          : `${isolated.length} nodes have no connections, suggesting incomplete mapping.`,
+          : `${isolated.length} entities lack relational anchors. A methodology requires interconnected patterns.`,
         failingNodeIds: isolated.map(n => n.id)
       };
     }
@@ -88,6 +94,7 @@ export const METHODOLOGY_RULES: AuditRule[] = [
     id: 'structural-convergence',
     title: 'Structural Convergence',
     impact: 'Case Resolution',
+    targetPhaseId: 'ph6',
     check: (project, { nodes, edges }) => {
       const convergenceNodes = nodes.filter(n => {
         const myEdges = edges.filter(e => e.from === n.id || e.to === n.id);
@@ -108,6 +115,7 @@ export const METHODOLOGY_RULES: AuditRule[] = [
     id: 'baseline-locked',
     title: 'Baseline Parameters',
     impact: 'Logical Foundation',
+    targetPhaseId: 'ph1',
     check: (project) => {
       const bp = project.blueprint || {};
       const pass = !!(bp['bp-event'] && bp['bp-period'] && bp['bp-claim']);
@@ -124,48 +132,62 @@ export const METHODOLOGY_RULES: AuditRule[] = [
     title: 'Entity Resolution',
     impact: 'Identity Integrity',
     check: (project, { nodes }) => {
+      const verified = nodes.filter(n => !n.placeholder);
       const failingIds: string[] = [];
-      const labels = new Set<string>();
-      for (const node of nodes) {
-        const label = node.label.toLowerCase().trim();
-        if (labels.has(label)) {
-          // Find all nodes with this label
-          nodes.filter(n => n.label.toLowerCase().trim() === label).forEach(n => failingIds.push(n.id));
+      
+      const isFuzzyMatch = IdentityManager.isFuzzyMatch.bind(IdentityManager);
+
+      for (let i = 0; i < verified.length; i++) {
+        for (let j = i + 1; j < verified.length; j++) {
+          if (isFuzzyMatch(verified[i].label, verified[j].label)) {
+            failingIds.push(verified[i].id);
+            failingIds.push(verified[j].id);
+          }
         }
-        labels.add(label);
       }
+      
       const uniqueIds = Array.from(new Set(failingIds));
       const pass = uniqueIds.length === 0;
       return {
         pass,
         detail: pass
           ? 'No overlapping entity identities detected.'
-          : `Potential duplicate identities detected for ${uniqueIds.length} nodes.`,
+          : `Potential duplicate or fuzzy identities detected for ${uniqueIds.length} nodes. Review naming conventions.`,
         failingNodeIds: uniqueIds
       };
     },
     quickFix: (project) => {
       // Find the first pair of duplicates and merge them
       const nodes = project.nodes;
+      
+      const isFuzzyMatch = IdentityManager.isFuzzyMatch.bind(IdentityManager);
+
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
-          if (nodes[i].label.toLowerCase().trim() === nodes[j].label.toLowerCase().trim()) {
-            // Lazy import ProjectOperators if needed or just use it since it's in the same lib folder (mostly)
-            // But we already have it imported in projectActions
-            // Actually, we can just return the merged project
+          if (isFuzzyMatch(nodes[i].label, nodes[j].label)) {
             const nodeA = nodes[i];
             const nodeB = nodes[j];
-            const mergedNode = { ...nodeA, sources: [...nodeA.sources, ...nodeB.sources] };
+            
+            // Choose target based on label length to preserve most context
+            const target = nodeA.label.length >= nodeB.label.length ? nodeA : nodeB;
+            const obsolete = target.id === nodeA.id ? nodeB : nodeA;
+
+            const mergedNode = { 
+              ...target, 
+              sources: Array.from(new Set([...nodeA.sources.map(s => s.label), ...nodeB.sources.map(s => s.label)]))
+                .map(label => [...nodeA.sources, ...nodeB.sources].find(s => s.label === label)) as any
+            };
+            
             return {
               ...project,
               nodes: project.nodes.filter(n => n.id !== nodeA.id && n.id !== nodeB.id).concat(mergedNode as any),
               edges: project.edges.map(e => {
                 let from = e.from;
                 let to = e.to;
-                if (from === nodeB.id) from = nodeA.id;
-                if (to === nodeB.id) to = nodeA.id;
+                if (from === obsolete.id) from = target.id;
+                if (to === obsolete.id) to = target.id;
                 return { ...e, from, to };
-              })
+              }).filter(e => e.from !== e.to) // Remove self-loops created by merge
             };
           }
         }
@@ -224,14 +246,16 @@ export const METHODOLOGY_RULES: AuditRule[] = [
     id: 'chronological-depth',
     title: 'Chronological Depth',
     impact: 'Temporal Grounding',
+    targetPhaseId: 'ph3',
     check: (project, { nodes }) => {
-      const noDate = nodes.filter(n => n.type === 'event' && !(n.description || '').match(/\d{4}/));
-      const pass = noDate.length === 0 || nodes.filter(n => n.type === 'event').length === 0;
+      const verifiedEvents = nodes.filter(n => !n.placeholder && n.type === 'event');
+      const noDate = verifiedEvents.filter(n => !(n.description || '').match(/\d{4}/));
+      const pass = noDate.length === 0 || verifiedEvents.length === 0;
       return {
         pass,
         detail: pass 
           ? 'Event nodes have temporal markers.' 
-          : `${noDate.length} events lack year markers in their description.`,
+          : `${noDate.length} confirmed events lack year markers in their description.`,
         failingNodeIds: noDate.map(n => n.id)
       };
     }

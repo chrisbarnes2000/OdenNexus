@@ -31,7 +31,6 @@ export default function EntityLedger({
   React.useEffect(() => {
     if (initialNodeId) {
       ui.setEditingNodeIdFromPanel(initialNodeId);
-      if (onClearInitialNodeId) onClearInitialNodeId();
     }
   }, [initialNodeId]);
 

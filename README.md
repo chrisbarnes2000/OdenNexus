@@ -1,6 +1,6 @@
 # ODEN Nexus
  
-![ODEN Nexus Version](https://img.shields.io/badge/version-0.8.90--proto-blue.svg)
+![ODEN Nexus Version](https://img.shields.io/badge/version-0.6.0--proto-blue.svg)
 ![Build Status](https://img.shields.io/badge/status-active-green.svg)
 
 ODEN Nexus is a high-fidelity structural intelligence platform designed for tracing complex histories, genealogical voids, and institutional silences. It moves beyond simple data visualization to map the *context* around events—identifying not just what exists in the record, but where the record remains structurally mandated yet silent.
@@ -9,6 +9,7 @@ ODEN Nexus is a high-fidelity structural intelligence platform designed for trac
 The platform enforces **Integrity-First** data modeling. Every transaction is filtered through the **Guardian Layer**, a relational middle-ware that ensures:
 - **Write-Time Validation**: No inconsistent nodes or orphaned edges can enter the system.
 - **Relational Healing**: Automated pruning of dangling references and normalization of entity identities.
+- **Structural Normalization**: Consistent text sanitization via `normalizeText` to prevent runtime crashes during data imports.
 - **Methodology Compliance**: Real-time auditing against strategic investigative phases.
 
 ## 🔗 Live Deployments

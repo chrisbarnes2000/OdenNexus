@@ -66,5 +66,38 @@ export function sanitizeProject(data: any): ProjectData {
       sanitized.settings.theme = 'system';
   }
 
+  // Final Pass: Clean up corrupted binary data from JSON imports
+  sanitized.documents = sanitized.documents.map((doc: any) => {
+    if (doc.blob && !(doc.blob instanceof Blob)) {
+      delete doc.blob;
+    }
+
+    // Recovery: If we have imageData (base64) but no blob, try to reconstruct blob
+    // This dramatically improves preview performance for large files (PDFs/Images)
+    // as it allows the browser to use a URL pointer rather than loading a massive string into memory.
+    if (!doc.blob && doc.imageData && typeof doc.imageData === 'string' && doc.imageData.startsWith('data:')) {
+      try {
+        const parts = doc.imageData.split(',');
+        if (parts.length === 2) {
+          const mime = parts[0].match(/:(.*?);/)?.[1];
+          const b64Data = parts[1];
+          
+          // Efficient conversion for large binaries
+          const binaryString = atob(b64Data);
+          const len = binaryString.length;
+          const bytes = new Uint8Array(len);
+          for (let i = 0; i < len; i++) {
+            bytes[i] = binaryString.charCodeAt(i);
+          }
+          
+          doc.blob = new Blob([bytes], { type: mime || doc.mimeType });
+        }
+      } catch (err) {
+        console.error("Failed to recover blob from imageData:", err);
+      }
+    }
+    return doc;
+  });
+
   return sanitized as ProjectData;
 }

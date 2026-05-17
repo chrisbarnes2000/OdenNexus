@@ -8,9 +8,11 @@ import './index.css';
 if (typeof window !== 'undefined') {
   const originalError = console.error;
   console.error = (...args) => {
-    if (args[0] && typeof args[0] === 'string' && args[0].includes('[vite] failed to connect to websocket')) {
-      return;
-    }
+    const msg = args[0] && typeof args[0] === 'string' ? args[0] : '';
+    if (msg.includes('[vite] failed to connect to websocket')) return;
+    if (msg.includes('ResizeObserver loop completed with undelivered notifications')) return;
+    if (msg.includes('ResizeObserver loop limit exceeded')) return;
+    
     originalError.apply(console, args);
   };
 
@@ -18,6 +20,13 @@ if (typeof window !== 'undefined') {
     if (event.reason && event.reason.message && event.reason.message.includes('WebSocket closed without opened')) {
       event.preventDefault();
       event.stopPropagation();
+    }
+  });
+
+  window.addEventListener('error', (e) => {
+    if (e.message.includes('ResizeObserver loop completed with undelivered notifications') || 
+        e.message.includes('ResizeObserver loop limit exceeded')) {
+      e.stopImmediatePropagation();
     }
   });
 }

@@ -40,16 +40,61 @@ export abstract class BaseAIProvider {
     const modelId = options.model || ROUTING_MAP[serviceName.split(':')[0].toLowerCase()] || AI_MODELS.FLASH;
     const ai = await this.getClient();
 
+    // Max character limit per text part to avoid token overflow (1M tokens ~ 4M characters)
+    // We use a safe margin of 800k characters for the text component
+    const MAX_TEXT_CHARS = 800000;
+    
+    // Detect DataURLs in the prompt and split into parts
+    const dataUrlRegex = /data:([^;]+);base64,([^\s]+)/g;
+    const parts: any[] = [];
+    let lastIndex = 0;
+    let match;
+    let totalChars = 0;
+
+    while ((match = dataUrlRegex.exec(prompt)) !== null && parts.length < 10) {
+      // Add text before the DataURL
+      const beforeText = prompt.substring(lastIndex, match.index);
+      if (beforeText) {
+        let safeText = beforeText;
+        if (safeText.length > MAX_TEXT_CHARS) {
+          safeText = safeText.substring(0, MAX_TEXT_CHARS) + "\n\n[TEXT TRUNCATED]";
+        }
+        parts.push({ text: safeText });
+      }
+
+      // Add the DataURL as inline data
+      parts.push({
+        inlineData: {
+          mimeType: match[1],
+          data: match[2]
+        }
+      });
+      lastIndex = dataUrlRegex.lastIndex;
+    }
+
+    // Add remaining text
+    if (lastIndex < prompt.length) {
+      let remainingText = prompt.substring(lastIndex);
+      if (remainingText.length > MAX_TEXT_CHARS) {
+        remainingText = remainingText.substring(0, MAX_TEXT_CHARS) + "\n\n[TEXT TRUNCATED]";
+      }
+      parts.push({ text: remainingText });
+    }
+
+    if (parts.length === 0) {
+      parts.push({ text: "[EMPTY PROMPT]" });
+    }
+
     const logId = LogService.addLog({ 
       service: serviceName, 
-      prompt,
+      prompt: prompt.length > 5000 ? prompt.substring(0, 5000) + "... [LOG TRUNCATED]" : prompt,
       model: modelId
     });
 
     try {
       const result = await ai.models.generateContent({
         model: modelId,
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        contents: [{ role: 'user', parts: parts }],
         config: options.type === 'json' ? {
           responseMimeType: "application/json",
           responseSchema: options.schema

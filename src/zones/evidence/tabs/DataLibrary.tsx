@@ -55,7 +55,6 @@ export default function DataLibrary({
   useEffect(() => {
     if (initialEditingDocId) {
       ui.setEditingDocIdFromPanel(initialEditingDocId);
-      if (onClearEditing) onClearEditing();
     }
   }, [initialEditingDocId]);
 
@@ -208,16 +207,32 @@ export default function DataLibrary({
               </thead>
               <tbody className="divide-y divide-border/30">
                  {filteredDocs.map(doc => (
-                    <tr key={doc.id} className="group hover:bg-accent/5 transition-colors cursor-pointer" onClick={() => ui.setViewingItemId(doc.id)}>
+                    <tr key={doc.id} className="group hover:bg-accent/5 transition-colors">
                       <td className="px-6 py-4">
-                         <div 
-                           onClick={(e) => { e.stopPropagation(); ui.setEditingDocIdFromPanel(doc.id); }}
-                           className="text-[13px] font-bold text-text hover:text-accent transition-colors block mb-0.5"
-                           title="Click to Edit Metadata"
-                         >
-                           {doc.title}
+                         <div className="flex items-center gap-3">
+                           <div className="w-8 h-8 rounded bg-bg border border-border flex items-center justify-center text-muted group-hover:text-accent transition-colors shrink-0">
+                             {doc.mimeType?.startsWith('image/') ? <ImageIcon size={14}/> : doc.mimeType === 'application/pdf' ? <FileText size={14}/> : <FileText size={14}/>}
+                           </div>
+                           <div className="min-w-0 flex-1">
+                             <button 
+                               onClick={() => ui.setViewingItemId(doc.id)}
+                               className="text-[13px] font-bold text-text hover:text-accent transition-colors block mb-0.5 text-left w-full truncate"
+                               title="Secure Forensic Preview"
+                             >
+                               {doc.title}
+                             </button>
+                             <div className="flex items-center gap-2">
+                               <div className="text-[8px] font-mono text-muted/40 uppercase tracking-tighter" title={doc.id}>REF: {doc.id}</div>
+                               <button 
+                                 onClick={() => ui.setEditingDocIdFromPanel(doc.id)}
+                                 className="text-[8px] font-bold text-accent/50 hover:text-accent uppercase tracking-widest transition-colors flex items-center gap-1"
+                                 title="Edit Document Registry Metadata"
+                               >
+                                 <Edit2 size={8} /> Edit Metadata
+                               </button>
+                             </div>
+                           </div>
                          </div>
-                         <div className="text-[8px] font-mono text-muted/40 uppercase tracking-tighter" title={doc.id}>REF: {doc.id}</div>
                       </td>
                      <td className="px-6 py-4">
                         <span className="px-2 py-0.5 bg-bg border border-border rounded text-[9px] font-bold text-muted uppercase tracking-tighter">{doc.category}</span>
@@ -299,6 +314,7 @@ export default function DataLibrary({
                       </td>
                       <td className="px-6 py-4 text-right pr-6 space-x-1 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-end">
                          <button onClick={(e) => { e.stopPropagation(); ui.setViewingItemId(src.id); }} className="p-2 text-muted hover:text-accent hover:bg-accent/10 rounded-lg transition-all" title="View Reference"><Eye size={14}/></button>
+                         <button onClick={(e) => { e.stopPropagation(); ui.setEditingDocIdFromPanel(src.id); }} className="p-2 text-muted hover:text-accent hover:bg-accent/10 rounded-lg transition-all" title="Edit Metadata"><Edit2 size={14}/></button>
                          <button onClick={(e) => toggleSrcLock(src.id, e)} className={cn("p-2 rounded-lg transition-all", src.isLocked ? "text-accent" : "text-muted hover:text-accent hover:bg-accent/10")} title={src.isLocked ? "Unlock Source" : "Lock Source"}>
                             {src.isLocked ? <Lock size={14}/> : <Unlock size={14}/>}
                          </button>

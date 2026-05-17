@@ -48,6 +48,8 @@ export interface ContextSection {
   heading: string;
   body: string;
   linkedNodeIds: string[];
+  status?: 'draft' | 'verified' | 'final';
+  isLocked?: boolean;
 }
 
 export interface DocumentData {
@@ -64,14 +66,27 @@ export interface DocumentData {
   summary?: string;
   nodeIds: string[];
   imageData?: string;
+  blob?: Blob | File; // Persistent binary data
   fileName?: string;
   mimeType?: string;
   boxFolder?: string;
   pageCount?: number;
   language?: string;
   sensitivity?: string;
+  size?: number;
   isLocked?: boolean;
   sourceId?: string;
+}
+
+export interface PendingImport {
+  id: string;
+  sourceDocId?: string;
+  title: string;
+  result: SmartImportResult;
+  text: string;
+  file?: { name: string, mimeType: string, data: string, blob?: Blob | File, size?: number };
+  options: { targetType: 'doc' | 'source' };
+  status: 'pending' | 'applied' | 'dismissed';
 }
 
 export interface SourceData {
@@ -92,6 +107,7 @@ export interface SourceData {
   reliability?: 1 | 2 | 3 | 4 | 5;
   language?: string;
   accessMethod?: string;
+  size?: number;
   isLocked?: boolean;
   snippet?: string;
   category?: string;
@@ -142,9 +158,11 @@ export interface ProjectData {
   blueprint: Record<string, string>;
   completedPhases: string[];
   aiInsight?: string;
+  hasRunDiagnostic?: boolean;
   proposals: Proposal[];
   briefing?: string;
   contradictions?: Contradiction[];
+  pendingImports?: PendingImport[];
   nameVariants?: Record<string, string>; // Maps variant labels to canonical labels
   history?: ProjectTransaction[];
   structuralSynthesis?: {

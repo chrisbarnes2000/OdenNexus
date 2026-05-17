@@ -77,6 +77,29 @@ export const IMPORT_SCHEMA = {
   required: ["nodes", "edges", "context", "urls", "emails"]
 };
 
+export const RECOVERY_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    proposals: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          sourceId: { type: Type.STRING, description: "The ID of the recovered node." },
+          sourceLabel: { type: Type.STRING, description: "The label of the recovered node." },
+          targetId: { type: Type.STRING, description: "The ID of the candidate node to merge into." },
+          targetLabel: { type: Type.STRING, description: "The label of the candidate node." },
+          mappingStrength: { type: Type.NUMBER, description: "Confidence score 0.0-1.0." },
+          justification: { type: Type.STRING, description: "Reasoning for the merge based on structural or evidentiary links." },
+          evidenceTraces: { type: Type.ARRAY, items: { type: Type.STRING }, description: "Specific documents or relationships shared." }
+        },
+        required: ["sourceId", "sourceLabel", "targetId", "targetLabel", "mappingStrength", "justification"]
+      }
+    }
+  },
+  required: ["proposals"]
+};
+
 export const PROPOSAL_SCHEMA = {
   type: Type.OBJECT,
   properties: {

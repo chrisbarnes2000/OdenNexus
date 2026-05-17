@@ -2,9 +2,11 @@ import * as mammoth from 'mammoth';
 import heic2any from 'heic2any';
 
 export interface FileData {
-  data: string;
+  data: string; // Base64 fallback/preview
+  blob?: Blob | File; // Primary binary data
   mimeType: string;
   name: string;
+  size?: number;
 }
 
 export const extractTextFromFile = async (
@@ -52,32 +54,46 @@ export const extractTextFromFile = async (
       });
       
       const blobToUse = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const fullDataUrl = event.target?.result as string;
+      
+      // Still generate a small preview as data URL if needed, but primarily use blob
+      const previewReader = new FileReader();
+      previewReader.onload = (event) => {
         onMultimodalExtracted({
-          data: fullDataUrl,
+          data: event.target?.result as string,
+          blob: blobToUse,
           mimeType: 'image/jpeg',
-          name: file.name.replace(/\.(heic|heif)$/i, '.jpg')
+          name: file.name.replace(/\.(heic|heif)$/i, '.jpg'),
+          size: blobToUse.size
         });
       };
-      reader.readAsDataURL(blobToUse);
+      previewReader.readAsDataURL(blobToUse);
       return;
     } catch (err) {
       console.error('HEIC conversion failed:', err);
-      // Fallback to regular load if heic2any fails (though it likely won't display)
     }
   }
 
   // Handle PDF and Images (Multimodal)
-  const reader = new FileReader();
-  reader.onload = (event) => {
-    const fullDataUrl = event.target?.result as string;
-    onMultimodalExtracted({
-      data: fullDataUrl,
-      mimeType: file.type,
-      name: file.name
-    });
-  };
-  reader.readAsDataURL(file);
+  // For PDFs and IMGs, we store the original file blob
+  if (file.type.startsWith('image/') || file.type === 'application/pdf') {
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      onMultimodalExtracted({
+        data: event.target?.result as string,
+        blob: file,
+        mimeType: file.type,
+        name: file.name,
+        size: file.size
+      });
+    };
+    // We still read as DataURL for the "preview" in the UI
+    reader.readAsDataURL(file);
+  } else {
+    // Other file types fallback to text extraction if possible
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      onTextExtracted(event.target?.result as string);
+    };
+    reader.readAsText(file);
+  }
 };

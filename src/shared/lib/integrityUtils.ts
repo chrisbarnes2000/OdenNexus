@@ -7,7 +7,7 @@ export const runMethodologyCheck = (project: ProjectData): AuditResult[] => {
   if (!project) return [];
   const allNodes = project.nodes || [];
   const edges = project.edges || [];
-  const nodes = allNodes.filter(n => !n.placeholder);
+  const nodes = allNodes;
   
   const edgeCountById: Record<string, number> = {};
   edges.forEach(e => {
@@ -26,7 +26,8 @@ export const runMethodologyCheck = (project: ProjectData): AuditResult[] => {
       pass: checkResult.pass,
       detail: checkResult.detail,
       failingNodeIds: checkResult.failingNodeIds,
-      hasFix: !!rule.quickFix
+      hasFix: !!rule.quickFix,
+      targetPhaseId: rule.targetPhaseId
     };
   });
 };

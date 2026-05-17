@@ -1,6 +1,6 @@
 
 import pLimit from 'p-limit';
-import { ProjectData, DocumentData } from '../types';
+import { ProjectData, DocumentData, PendingImport } from '../types';
 import { SmartImportResult } from './geminiService';
 import { ODENAI } from './ai/ODENAI';
 import { applySmartImport } from './projectActions';
@@ -25,9 +25,10 @@ const generateHash = async (text: string): Promise<string> => {
 
 export const bulkProcessFiles = async (
   project: ProjectData,
-  files: { name: string, data: string, mimeType: string }[],
+  files: { name: string, data: string, mimeType: string, blob?: Blob | File }[],
   onProgress: (status: ProcessingStatus) => void,
-  updateProject: (project: ProjectData) => void,
+  onResult: (pending: PendingImport) => void,
+  updateProject: (update: (prev: ProjectData) => ProjectData) => void,
   signal?: AbortSignal
 ) => {
   const isDiagnostics = project.settings.diagnosticsEnabled;
@@ -39,15 +40,14 @@ export const bulkProcessFiles = async (
   let completed = 0;
   let failed = 0;
   let skipped = 0;
-  let currentProject = project;
 
-  const records: { record: ParsedRecord, fileName: string }[] = [];
+  const records: { record: ParsedRecord, fileName: string, blob?: Blob | File, mimeType: string }[] = [];
 
   // 1. Initial Parsing
   for (const file of files) {
     if (signal?.aborted) {
       if (isDiagnostics) console.log("[NEXUS DIAGNOSTIC] Bulk processing aborted during parsing.");
-      return currentProject;
+      return;
     }
 
     const ext = file.name.split('.').pop()?.toLowerCase();
@@ -73,7 +73,7 @@ export const bulkProcessFiles = async (
       continue;
     }
     
-    fileRecords.forEach(r => records.push({ record: r, fileName: file.name }));
+    fileRecords.forEach(r => records.push({ record: r, fileName: file.name, blob: file.blob, mimeType: file.mimeType }));
   }
 
   if (isDiagnostics) console.log(`[NEXUS DIAGNOSTIC] Parsed ${records.length} total records.`);
@@ -81,31 +81,22 @@ export const bulkProcessFiles = async (
 
   // 2. Processing with Gemini
   const tasks = records.map((item, index) => limit(async () => {
-    if (signal?.aborted) {
-      if (isDiagnostics && index === 0) console.log("[NEXUS DIAGNOSTIC] Bulk processing aborted during AI extraction.");
-      return;
-    }
+    if (signal?.aborted) return;
 
     const contentToHash = `${item.record.title}|${item.record.description}`;
     const hash = await generateHash(contentToHash);
 
     if (hashes.has(hash)) {
       skipped++;
-      if (isDiagnostics) console.log(`[NEXUS DIAGNOSTIC] Skipping already processed record: ${item.record.title}`);
       onProgress({ total: records.length, completed, failed, skipped, currentFile: item.record.title });
       return;
     }
 
     try {
-      if (isDiagnostics) console.log(`[NEXUS DIAGNOSTIC] Beginning extraction for: ${item.record.title} (${index + 1}/${records.length})`);
       onProgress({ total: records.length, completed, failed, skipped, currentFile: item.record.title });
       
-      const ai = new ODENAI(currentProject, (update) => {
-        currentProject = update(currentProject);
-        updateProject(currentProject);
-      });
+      const ai = new ODENAI(project, updateProject);
 
-      // Implement a 3-minute timeout and AbortSignal support for individual record extraction
       const timeoutPromise = new Promise<never>((_, reject) => {
         const timer = setTimeout(() => reject(new Error('REQUEST_TIMEOUT')), 180000); // 3 minutes
         if (signal) {
@@ -119,59 +110,38 @@ export const bulkProcessFiles = async (
       const result = await Promise.race([
         ai.extraction.extractEntitiesFromText(
           item.record.description || item.record.title,
-          currentProject.settings.aiExtractionLimit,
+          project.settings.aiExtractionLimit,
           signal
         ),
         timeoutPromise
       ]) as SmartImportResult;
 
-      if (signal?.aborted) {
-        if (isDiagnostics) console.log(`[NEXUS DIAGNOSTIC] Task aborted after AI call: ${item.record.title}`);
-        return;
-      }
+      if (signal?.aborted) return;
 
-      if (isDiagnostics) console.log(`[NEXUS DIAGNOSTIC] AI response received for: ${item.record.title}. Summary length: ${result.context.length}`);
-      
-      // We must use the absolute latest version of currentProject to apply the new changes
-      currentProject = executeTransaction(
-        currentProject,
-        proj => applySmartImport(
-          proj,
-          result,
-          item.record.description || item.record.title,
-          { name: item.record.title, mimeType: 'text/plain', data: '' }
-        ),
-        'import',
-        `Bulk Import: Processed record "${item.record.title}"`
-      );
-
-      // Add hash to processed set
-      hashes.add(hash);
-      const updatedHashes = [...(currentProject.settings.processedHashes || []), hash];
-      currentProject = {
-        ...currentProject,
-        settings: {
-          ...currentProject.settings,
-          processedHashes: updatedHashes
-        }
+      const pending: PendingImport = {
+        id: crypto.randomUUID(),
+        title: item.record.title,
+        result,
+        text: item.record.description || item.record.title,
+        file: {
+          name: item.fileName,
+          mimeType: item.mimeType,
+          data: item.record.raw || '',
+          blob: item.blob
+        },
+        options: { targetType: 'doc' },
+        status: 'pending'
       };
+
+      onResult(pending);
       
       completed++;
-      if (isDiagnostics) console.log(`[NEXUS DIAGNOSTIC] Record successfully integrated into current session: ${item.record.title}. Progress: ${completed}/${records.length}`);
-      
-      // Update progress with a "Ready for next" state
-      onProgress({ total: records.length, completed, failed, skipped, currentFile: `Integrated: ${item.record.title}` });
-      updateProject(currentProject);
+      onProgress({ total: records.length, completed, failed, skipped, currentFile: `Processed: ${item.record.title}` });
     } catch (e) {
-      if (isDiagnostics) console.error(`[NEXUS DIAGNOSTIC] Critical failure processing record "${item.record.title}":`, e);
+      if (isDiagnostics) console.error(`[NEXUS DIAGNOSTIC] Failure processing record "${item.record.title}":`, e);
       failed++;
-    } finally {
-      if (isDiagnostics && !signal?.aborted) console.log(`[NEXUS DIAGNOSTIC] Task lifecycle ended for: ${item.record.title}`);
-      onProgress({ total: records.length, completed, failed, skipped, currentFile: completed + failed + skipped < records.length ? 'Transitioning to next record...' : 'Finalizing batch...' });
     }
   }));
 
   await Promise.all(tasks);
-  if (isDiagnostics) console.log(`[NEXUS DIAGNOSTIC] Bulk processing sequence finalized. Total: ${records.length}, Completed: ${completed}, Failed: ${failed}, Skipped: ${skipped}`);
-  return currentProject;
 };

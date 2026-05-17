@@ -41,10 +41,10 @@ export default function NodeExplorer({ project, setProject, isOpen, onClose, ini
   const potentialDuplicates = React.useMemo(() => {
     const counts = new Map<string, number>();
     project.nodes.forEach(n => {
-      const label = n.label.toLowerCase().trim();
+      const label = (n.label || "").toLowerCase().trim();
       counts.set(label, (counts.get(label) || 0) + 1);
     });
-    return project.nodes.filter(n => (counts.get(n.label.toLowerCase().trim()) || 0) > 1);
+    return project.nodes.filter(n => (counts.get((n.label || "").toLowerCase().trim()) || 0) > 1);
   }, [project.nodes]);
 
   const filteredNodes = React.useMemo(() => {
@@ -384,7 +384,7 @@ export default function NodeExplorer({ project, setProject, isOpen, onClose, ini
                         >
                           <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: getNodeColor(n.type) }} />
                           <div className="flex-1 min-w-0">
-                            <div className="text-[12px] font-bold truncate">{n.label}</div>
+                            <div className="text-[12px] font-bold truncate">{n.label || "Untitled Node"}</div>
                             <div className="text-[9px] text-muted uppercase tracking-wider">{n.type}</div>
                           </div>
                           <ChevronRight size={14} className="text-muted group-hover:text-accent transition-colors" />
@@ -532,14 +532,14 @@ export default function NodeExplorer({ project, setProject, isOpen, onClose, ini
                         <label>Source Node</label>
                         <select value={newEdge.from} onChange={e => setNewEdge(prev => ({ ...prev, from: e.target.value }))}>
                           <option value="">Select source</option>
-                          {project.nodes.map(n => <option key={n.id} value={n.id}>{n.label}</option>)}
+                          {project.nodes.map(n => <option key={n.id} value={n.id}>{n.label || "Untitled"}</option>)}
                         </select>
                       </div>
                       <div className="frow">
                         <label>Target Node</label>
                         <select value={newEdge.to} onChange={e => setNewEdge(prev => ({ ...prev, to: e.target.value }))}>
                           <option value="">Select target</option>
-                          {project.nodes.map(n => <option key={n.id} value={n.id}>{n.label}</option>)}
+                          {project.nodes.map(n => <option key={n.id} value={n.id}>{n.label || "Untitled"}</option>)}
                         </select>
                       </div>
                       <div className="frow">
@@ -600,7 +600,7 @@ export default function NodeExplorer({ project, setProject, isOpen, onClose, ini
                       <select value={mergeSourceId || ''} onChange={e => setMergeSourceId(e.target.value)}>
                         <option value="">Select source</option>
                         {(showOnlyDuplicates ? potentialDuplicates : project.nodes).map(n => (
-                          <option key={n.id} value={n.id} disabled={n.isLocked}>{n.label} ({n.type}) {n.isLocked ? '[PROTECTED]' : ''}</option>
+                          <option key={n.id} value={n.id} disabled={n.isLocked}>{(n.label || "Untitled")} ({n.type}) {n.isLocked ? '[PROTECTED]' : ''}</option>
                         ))}
                       </select>
                     </div>
@@ -609,7 +609,7 @@ export default function NodeExplorer({ project, setProject, isOpen, onClose, ini
                       <select value={mergeTargetId || ''} onChange={e => setMergeTargetId(e.target.value)}>
                         <option value="">Select target</option>
                         {(showOnlyDuplicates ? potentialDuplicates : project.nodes).map(n => (
-                          <option key={n.id} value={n.id}>{n.label} ({n.type})</option>
+                          <option key={n.id} value={n.id}>{(n.label || "Untitled")} ({n.type})</option>
                         ))}
                       </select>
                     </div>

@@ -75,6 +75,29 @@
 
 **Response protocol:** Immediately suggest replacing Fragment with appropriate DOM element or restructure to pass props to children. Never keep invalid props on Fragment.
 
+## Cannot read properties of undefined (reading 'toLowerCase')
+
+**Root cause:** Attempting to call `.toLowerCase()` on a variable that is `undefined` or `null`. This frequently happens when processing semi-structured data (like AI extractions or user imports) where expected fields (e.g., `label`, `name`) might be missing.
+
+**The Optional Chain Pitfall:**
+Using `obj.field?.toLowerCase().includes(...)` will STILL CRASH if `obj.field` is undefined. 
+- `obj.field?.toLowerCase()` evaluates to `undefined`.
+- `undefined.includes(...)` is a TypeError.
+
+**Standard fixes:**
+- Use safe navigation with logical OR fallback: `(obj.field || "").toLowerCase().includes(...)`
+- Use optional chaining with multiple guards: `obj.field?.toLowerCase()?.includes(...)`
+- Preferred pattern for consistency: `(field || "").toLowerCase()`
+
+**Prevention:**
+- Always assume structural inputs (imports, props) can have missing fields.
+- Apply safe fallbacks (`""`) globally for string operations on data-driven fields.
+- Add TypeScript optional indicators (`?`) to node and entity property definitions.
+
+**Severity:** High. This is a runtime crash that breaks rendering or processing cycles.
+
+**Response protocol:** Immediately apply the `(field || "").toLowerCase()` pattern to all occurrences in the affected module. Scan for similar patterns in sibling files.
+
 ## Response Protocol
 
 When error detected:

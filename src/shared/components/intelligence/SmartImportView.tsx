@@ -72,7 +72,7 @@ export default function SmartImportView({
 
   const totalConflicts = (importResult.nodes || []).filter(n => 
     n.included !== false && 
-    (project.nodes || []).some(pn => pn.label.toLowerCase() === (n.label || '').toLowerCase())
+    (project.nodes || []).some(pn => (pn.label || "").toLowerCase() === (n.label || '').toLowerCase())
   ).length;
 
   const totalMergeProposals = importResult.mergeProposals?.length || 0;
@@ -330,7 +330,7 @@ export default function SmartImportView({
                                     />
                                     <div className="max-h-40 overflow-y-auto custom-scrollbar">
                                       {(project.nodes || [])
-                                        .filter(node => node.label.toLowerCase().includes(linkingSearch.toLowerCase()))
+                                        .filter(node => (node.label || "").toLowerCase().includes((linkingSearch || "").toLowerCase()))
                                         .map(node => (
                                           <button
                                             key={node.id}

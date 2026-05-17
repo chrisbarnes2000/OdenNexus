@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Proposal, ProjectData } from '../types';
 
 export function useUIState() {
   const [activeTab, setActiveTab] = useState('guide');
   const [evidenceSubTab, setEvidenceSubTab] = useState<'context' | 'docs' | 'ledger' | 'capture' | null>(null);
+  const [integritySubTab, setIntegritySubTab] = useState<'schema' | 'remedy' | 'verification' | null>(null);
+  const [intelligenceSubTab, setIntelligenceSubTab] = useState<'synthesis' | 'strategy' | null>(null);
+  const [strategyPhaseId, setStrategyPhaseId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string, type: 'success' | 'error' | 'info' } | null>(null);
   const [selectedNodeIds, setSelectedNodeIds] = useState<Set<string>>(new Set());
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
@@ -57,9 +60,12 @@ export function useUIState() {
     setFoiaDraft(null);
   };
 
-  return {
+  return React.useMemo(() => ({
     activeTab, setActiveTab,
     evidenceSubTab, setEvidenceSubTab,
+    integritySubTab, setIntegritySubTab,
+    intelligenceSubTab, setIntelligenceSubTab,
+    strategyPhaseId, setStrategyPhaseId,
     toast, setToast,
     selectedNodeIds, setSelectedNodeIds,
     selectedSectionId, setSelectedSectionId,
@@ -83,5 +89,31 @@ export function useUIState() {
     handleReLayout,
     closeModals,
     applyTheme
-  };
+  }), [
+    activeTab, 
+    evidenceSubTab, 
+    integritySubTab,
+    intelligenceSubTab,
+    strategyPhaseId,
+    toast, 
+    selectedNodeIds, 
+    selectedSectionId, 
+    editingNodeIdFromPanel, 
+    editingDocIdFromPanel, 
+    hiddenNodeTypes, 
+    isProposalTrayOpen, 
+    isOmniSearchOpen, 
+    isNavSearchOpen, 
+    isChatOpen, 
+    isEdgeManagerOpen, 
+    simulationTrigger, 
+    editingProposal, 
+    isMobileMenuOpen, 
+    showResetConfirm, 
+    showImportConfirm, 
+    pendingImportData, 
+    searchQuery, 
+    foiaDraft, 
+    viewingItemId
+  ]);
 }

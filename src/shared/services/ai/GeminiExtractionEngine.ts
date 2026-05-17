@@ -36,6 +36,7 @@ const IMPORT_SCHEMA = {
       }
     },
     context: { type: Type.STRING },
+    title: { type: Type.STRING, description: "A concise, descriptive investigation heading for this extraction (e.g. 'Suspect financial patterns in Zurich')" },
     fullTranscript: { type: Type.STRING },
     urls: { type: Type.ARRAY, items: { type: Type.STRING } },
     emails: {
@@ -57,7 +58,7 @@ const IMPORT_SCHEMA = {
 
 export class GeminiExtractionEngine extends BaseAIProvider implements IExtractionEngine {
   async extract(text: string): Promise<SmartImportResult> {
-    const prompt = `Analyze this text and extract investigative entities: ${text}\n\nFollow methodology: ${methodologyRaw}`;
+    const prompt = `Analyze this text and extract investigative entities: ${text}\n\nFollow methodology: ${methodologyRaw}\n\nIMPORTANT: Provide a highly descriptive 'title' that summarizes the specific findings at a glance.`;
     
     const result = await this.executeAI<SmartImportResult>('extraction:extract', prompt, {
       type: 'json',

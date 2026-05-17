@@ -169,6 +169,28 @@
   .font-extra-large h1 { font-size: 2.25rem !important; }
   .font-extra-large h2 { font-size: 2rem !important; }
   .font-extra-large h3 { font-size: 1.75rem !important; }
+
+  /* Markdown Styling */
+  .markdown-body {
+    @apply space-y-4 font-serif text-[15px] leading-relaxed text-text/90;
+  }
+  .markdown-body h1 { @apply text-2xl font-serif text-accent mb-6 pb-2 border-b border-border/50; }
+  .markdown-body h2 { @apply text-xl font-serif text-accent/90 mt-8 mb-4; }
+  .markdown-body h3 { @apply text-[13px] font-bold uppercase tracking-[4px] text-accent/80 mt-8 mb-4; }
+  .markdown-body p { @apply mb-4; }
+  .markdown-body ul { @apply list-disc list-outside space-y-2 mb-4 ml-6 opacity-80; }
+  .markdown-body ol { @apply list-decimal list-outside space-y-2 mb-4 ml-6 opacity-80; }
+  .markdown-body li { @apply pl-2; }
+  .markdown-body strong { @apply text-accent font-bold; }
+  .markdown-body em { @apply italic text-muted; }
+  .markdown-body blockquote { @apply border-l-4 border-accent/30 pl-6 py-2 italic bg-accent/5 rounded-r-lg mb-6; }
+  .markdown-body code { @apply font-mono bg-surface px-1.5 py-0.5 rounded text-accent text-[13px] border border-border/50; }
+  .markdown-body pre { @apply bg-panel p-6 rounded-2xl border border-border my-6 overflow-x-auto; }
+  .markdown-body pre code { @apply border-none p-0 bg-transparent text-text/80; }
+  .markdown-body hr { @apply border-t border-border/50 my-12; }
+  .markdown-body table { @apply w-full border-collapse my-6 text-[13px] font-mono; }
+  .markdown-body th { @apply text-left p-3 border-b border-border text-accent uppercase tracking-widest bg-surface/50; }
+  .markdown-body td { @apply p-3 border-b border-border/30; }
 }
 
 .tab-btn {

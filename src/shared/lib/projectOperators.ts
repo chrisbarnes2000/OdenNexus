@@ -1,5 +1,6 @@
 import { ProjectData, NodeData, EdgeData, NodeType, Proposal, DocumentData, SourceData, ContextSection } from '../types';
 import { Guardian } from './Guardian';
+import { normalizeText } from './utils';
 
 import { IdentityManager } from './IdentityManager';
 
@@ -87,7 +88,7 @@ export const ProjectOperators = {
     }
 
     const isDuplicate = project.edges.some(e => 
-      e.from === edge.from && e.to === edge.to && e.label.toLowerCase() === edge.label.toLowerCase()
+      e.from === edge.from && e.to === edge.to && normalizeText(e.label) === normalizeText(edge.label)
     );
     if (isDuplicate) return project;
 

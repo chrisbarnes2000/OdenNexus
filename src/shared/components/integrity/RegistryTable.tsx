@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { ProjectData, NodeData } from '../../types';
 import { getNodeColor } from '../../constants';
+import { IdentityManager } from '../../lib/IdentityManager';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import SystemSchema from '../../../zones/integrity/tabs/SystemSchema';
@@ -196,6 +197,23 @@ export default function RegistryTable({
         </div>
       </div>
 
+      {/* Active Merge Banner */}
+      {selectedMergeId && (
+        <div className="bg-accent/10 px-6 py-2 border-b border-accent/20 flex items-center justify-between text-[10px] font-bold text-accent uppercase tracking-widest z-40 animate-in slide-in-from-top duration-300">
+           <div className="flex items-center gap-2">
+              <GitMerge size={12} className="animate-pulse" />
+              <span>Identity Probing: Select candidate to merge into master record "{project.nodes.find(n => n.id === selectedMergeId)?.label}"</span>
+           </div>
+           <button 
+            onClick={() => setSelectedMergeId(null)}
+            className="flex items-center gap-1 hover:text-text transition-colors group"
+           >
+              <X size={12} className="group-hover:rotate-90 transition-transform" />
+              <span>Cancel Protocol</span>
+           </button>
+        </div>
+      )}
+
       {/* Layer 2: Advanced Filter Toolbar - Sticky */}
       {showDiagnostics && (
         <div className="bg-surface/50 border-b border-border px-6 py-4 animate-in slide-in-from-top duration-300">
@@ -302,7 +320,8 @@ export default function RegistryTable({
         <tbody className="divide-y divide-border/30">
           {filteredAndSortedNodes.map((node, idx) => {
             const isMasterId = selectedMergeId === node.id;
-            const isSlaveCandidate = selectedMergeId && !isMasterId && !node.isLocked && (node.label || '').toLowerCase().includes(project.nodes.find(m => m.id === selectedMergeId)?.label?.toLowerCase() || '___');
+            const isSlaveCandidate = !!selectedMergeId && !isMasterId && !node.isLocked;
+            const isLabelMatch = selectedMergeId && isSlaveCandidate && (node.label || '').toLowerCase().includes(project.nodes.find(m => m.id === selectedMergeId)?.label?.toLowerCase() || '___');
             const isCurrentlyEditing = editingNodeId === node.id;
             
             const hasImages = project.documents.some(d => d.nodeIds.includes(node.id) && d.imageData && d.mimeType?.startsWith('image/'));
@@ -313,21 +332,22 @@ export default function RegistryTable({
                 className={cn(
                   "transition-all group",
                   node.isLocked ? "bg-accent/[0.03]" : "hover:bg-accent/[0.01]",
-                  (isMasterId || isCurrentlyEditing) && "bg-accent/10"
+                  (isMasterId || isCurrentlyEditing) && "bg-accent/10",
+                  isSlaveCandidate && "bg-accent/[0.02] border-l-2 border-accent/30"
                 )}
               >
                 <td className="px-6 py-3.5 min-w-0">
                   <div className="flex flex-col min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex items-center gap-2 mb-1.5">
                       {node.placeholder ? (
-                        <div className="flex items-center gap-1 text-[#a04040]">
+                        <div className="flex items-center gap-1.5 px-2 py-0.5 bg-[#a04040]/10 border border-[#a04040]/20 rounded-md text-[#a04040]">
                           <AlertTriangle size={10} />
-                          <span className="text-[8px] font-bold uppercase tracking-tighter">HUNCH</span>
+                          <span className="text-[7px] font-black uppercase tracking-[1.5px]">IDENT_HUNCH</span>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-1 text-accent">
+                        <div className="flex items-center gap-1.5 px-2 py-0.5 bg-accent/10 border border-accent/20 rounded-md text-accent">
                           <ShieldCheck size={10} />
-                          <span className="text-[8px] font-bold uppercase tracking-tighter">{node.isLocked ? "PROTECTED" : "VERIFIED"}</span>
+                          <span className="text-[7px] font-black uppercase tracking-[1.5px]">{node.isLocked ? "PROTECTED_NODE" : "VERIFIED_CANON"}</span>
                         </div>
                       )}
                     </div>
@@ -343,6 +363,16 @@ export default function RegistryTable({
                       </span>
                       {node.isMaster && <Database size={10} className="text-accent shrink-0" />}
                       {hasImages && <ImageIcon size={10} className="text-accent/60 shrink-0" />}
+                      {project.nodes.some(n => n.id !== node.id && IdentityManager.isFuzzyMatch(n.label, node.label)) && (
+                        <div className="flex items-center gap-1.5 px-1.5 py-0.5 bg-red-500/10 border border-red-500/30 rounded-lg text-[7px] font-black text-red-500 uppercase tracking-widest animate-pulse" title="Potential Duplicate Detected">
+                           <AlertTriangle size={10} /> NEXUS_CONFLICT
+                        </div>
+                      )}
+                      {node.tags?.includes('recovered') && (
+                        <div className="flex items-center gap-1.5 px-2 py-0.5 bg-amber-500/10 border border-amber-500/30 rounded-lg text-[7px] font-black text-amber-500 uppercase tracking-widest shadow-sm transition-all" title="Auto-Recovered from Orphaned Edge">
+                           <Activity size={10} className="animate-pulse" /> SCAN_RECOVERED
+                        </div>
+                      )}
                     </div>
                     <div className="text-[8px] font-mono text-muted opacity-15 uppercase tracking-tighter truncate" title={node.id}>
                       {node.id}
@@ -366,14 +396,15 @@ export default function RegistryTable({
                   <div className="flex flex-wrap gap-1 max-w-[120px]">
                     {failingNodesMap[node.id] ? (
                       failingNodesMap[node.id].slice(0, 1).map((issue, i) => (
-                        <div key={`${issue}-${i}`} className="px-1.5 py-0.5 bg-[#a04040]/10 border border-[#a04040]/30 rounded text-[8px] font-bold text-[#a04040] uppercase tracking-tighter whitespace-nowrap shadow-sm">
+                        <div key={`${issue}-${i}`} className="px-2 py-0.5 bg-[#a04040]/10 border border-[#a04040]/20 rounded-md text-[7px] font-black text-[#a04040] uppercase tracking-[1px] whitespace-nowrap shadow-sm flex items-center gap-1">
+                          <AlertTriangle size={8} />
                           {issue.split(' ').slice(0, 1).join(' ')}
                         </div>
                       ))
                     ) : (
-                      <div className="px-1.5 py-0.5 bg-accent/10 border border-accent/20 rounded text-[8px] font-bold text-accent uppercase tracking-tighter flex items-center gap-1 shadow-sm">
-                        <ShieldCheck size={8} className="shrink-0" />
-                        <span className="truncate">OPTIMAL</span>
+                      <div className="px-2 py-0.5 bg-accent/10 border border-accent/20 rounded-md text-[7px] font-black text-accent uppercase tracking-[1px] flex items-center gap-1 shadow-sm">
+                        <ShieldCheck size={10} className="shrink-0" />
+                        <span className="truncate">SYSTEM_NOMINAL</span>
                       </div>
                     )}
                   </div>
@@ -410,10 +441,14 @@ export default function RegistryTable({
                     ) : isSlaveCandidate ? (
                       <button 
                         onClick={() => mergeNodes(selectedMergeId, node.id)}
-                        className="flex items-center gap-1.5 px-2 py-1 bg-accent text-bg text-[8px] font-bold uppercase rounded-lg shadow-lg shadow-accent/20 hover:scale-105 active:scale-95 transition-all"
+                        className={cn(
+                          "flex items-center gap-1.5 px-2 py-1 text-bg text-[8px] font-bold uppercase rounded-lg shadow-lg transition-all hover:scale-105 active:scale-95",
+                          isLabelMatch ? "bg-accent shadow-accent/20" : "bg-text/80 shadow-text/10"
+                        )}
+                        title={isLabelMatch ? "Auto-Detected Match" : "Manual Override Merge"}
                       >
                         <Merge size={10} />
-                        Resolve
+                        {isLabelMatch ? "Resolve" : "Merge"}
                       </button>
                     ) : (
                       <button 

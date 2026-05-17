@@ -41,7 +41,10 @@ interface LabWorkbenchProps {
   project: ProjectData;
   setProject: (project: ProjectData) => void;
   onSelectNode: (id: string) => void;
-  initialSubTab?: 'capture' | 'synthesis' | 'strategy' | 'verification';
+  initialSubTab?: 'capture' | 'synthesis' | 'strategy' | 'verification' | null;
+  onClearSubTab?: () => void;
+  targetPhaseId?: string | null;
+  onClearPhaseId?: () => void;
   ui: any; // Use the UI state object
 }
 
@@ -50,6 +53,9 @@ export default function SynthesisLab({
   setProject,
   onSelectNode,
   initialSubTab = 'capture',
+  onClearSubTab,
+  targetPhaseId,
+  onClearPhaseId,
   ui
 }: LabWorkbenchProps) {
   
@@ -70,9 +76,23 @@ export default function SynthesisLab({
   });
 
   const isAIEnabled = project.settings.isAIEnabled;
-  const [activeSubTab, setActiveSubTab] = useState<'synthesis' | 'strategy'>(initialSubTab as any === 'capture' ? 'synthesis' : initialSubTab as any);
+  const [activeSubTab, setActiveSubTab] = useState<'synthesis' | 'strategy'>(initialSubTab as any === 'capture' || !initialSubTab ? 'synthesis' : initialSubTab as any);
   const [synthesisSubTab, setSynthesisSubTab] = useState<'lab' | 'graph'>(isAIEnabled ? 'lab' : 'graph');
   const [strategySubTab, setStrategySubTab] = useState<'leads' | 'foia'>(isAIEnabled ? 'leads' : 'leads');
+
+  React.useEffect(() => {
+    if (initialSubTab && initialSubTab !== 'capture' && initialSubTab !== activeSubTab) {
+      setActiveSubTab(initialSubTab as any);
+      onClearSubTab?.();
+    }
+  }, [initialSubTab]);
+
+  React.useEffect(() => {
+    if (targetPhaseId) {
+      setActiveSubTab('strategy');
+      setStrategySubTab('leads');
+    }
+  }, [targetPhaseId]);
   const [loading, setLoading] = useState(false);
   const [methodologyFocus, setMethodologyFocus] = useState('');
   const [isInfoOpen, setIsInfoOpen] = useState(false);
@@ -354,7 +374,7 @@ export default function SynthesisLab({
                                      <h2 className="text-[14px] font-bold uppercase tracking-[4px]">Strategic Intelligence Briefing</h2>
                                   </div>
                               </div>
-                              <div className="flex-1 p-16 markdown-body prose prose-invert max-w-none text-text/90">
+                              <div className="flex-1 p-16 markdown-body max-w-none">
                                   {loading ? (
                                     <div className="h-[500px] flex flex-col items-center justify-center gap-10">
                                        <RefreshCw size={72} className="animate-spin text-accent/10" />
@@ -460,7 +480,15 @@ export default function SynthesisLab({
                             <section className={cn("pt-12 border-border", isAIEnabled && "border-t")}>
                                <div className="text-[10px] font-bold uppercase tracking-[4px] text-muted mb-6">Phase-Based Methodology</div>
                                <div className="min-h-[900px] border border-border rounded-[2rem] overflow-hidden bg-surface shadow-2xl relative">
-                                  <LeadStrat project={project} setProject={setProject} onSelectNode={onSelectNode} registrySearch={stratSearch} setRegistrySearch={setStratSearch} />
+                                  <LeadStrat 
+                               project={project} 
+                               setProject={setProject} 
+                               onSelectNode={onSelectNode} 
+                               registrySearch={stratSearch} 
+                               setRegistrySearch={setStratSearch}
+                               targetPhaseId={targetPhaseId}
+                               onClearPhaseId={onClearPhaseId}
+                             />
                                </div>
                             </section>
                         </div>
@@ -500,8 +528,8 @@ export default function SynthesisLab({
                                        <button onClick={() => setFoiaResult('')} className="p-2 border border-border text-muted hover:text-[#a04040] rounded-xl transition-all"><X size={16} /></button>
                                     </div>
                                  </div>
-                                 <div className="p-12 text-[15px] font-mono whitespace-pre-wrap leading-relaxed max-h-[600px] overflow-y-auto custom-scrollbar">
-                                    {foiaResult}
+                                 <div className="p-12 markdown-body max-h-[600px] overflow-y-auto custom-scrollbar">
+                                    <Markdown>{foiaResult}</Markdown>
                                  </div>
                                </motion.div>
                              )}

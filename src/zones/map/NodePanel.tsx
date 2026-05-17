@@ -97,11 +97,11 @@ export default function NodePanel({
   const linkedDocs = project.documents.filter(d => d.nodeIds.includes(node.id));
   const linkedSources = project.sources.filter(s => 
     node.sources.some(ns => ns.url === s.url) || 
-    (node.description && s.url && node.description.toLowerCase().includes(s.url.toLowerCase()))
+    (node.description && s.url && (node.description || "").toLowerCase().includes((s.url || "").toLowerCase()))
   );
   
   const backlinks = project.nodes.filter(n => 
-    n.id !== node.id && n.description && node.label && n.description.toLowerCase().includes(node.label.toLowerCase())
+    n.id !== node.id && n.description && node.label && (n.description || "").toLowerCase().includes((node.label || "").toLowerCase())
   );
 
   const [isAddingLink, setIsAddingLink] = React.useState(false);
@@ -109,7 +109,7 @@ export default function NodePanel({
   const [newEdge, setNewEdge] = React.useState({ to: '', label: '' });
 
   const filteredNodes = project.nodes
-    .filter(n => n.id !== node.id && n.label.toLowerCase().includes(linkSearch.toLowerCase()))
+    .filter(n => n.id !== node.id && (n.label || "").toLowerCase().includes((linkSearch || "").toLowerCase()))
     .slice(0, 5);
 
   const toggleSource = (sourceTitle: string, sourceUrl: string) => {

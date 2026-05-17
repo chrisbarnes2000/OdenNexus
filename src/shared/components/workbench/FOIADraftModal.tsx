@@ -37,7 +37,7 @@ export default function FOIADraftModal({
             </button>
           </div>
           <div className="flex-1 overflow-y-auto p-8 custom-scrollbar">
-            <div className="markdown-body prose prose-invert prose-sm max-w-none">
+            <div className="markdown-body max-w-none">
               <Markdown>{draft}</Markdown>
             </div>
           </div>

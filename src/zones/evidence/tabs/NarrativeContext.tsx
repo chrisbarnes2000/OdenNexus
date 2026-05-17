@@ -1,5 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Trash2, Edit2, Link as LinkIcon, X, Maximize2, Minimize2 } from 'lucide-react';
+import { 
+  Plus, 
+  Trash2, 
+  Edit2, 
+  Link as LinkIcon, 
+  X, 
+  Maximize2, 
+  Minimize2, 
+  Search, 
+  Shield, 
+  Lock, 
+  Unlock, 
+  CheckCircle,
+  FileText,
+  Clock,
+  ChevronDown
+} from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { ProjectData, ContextSection, NodeData } from '../../../shared/types';
 import { clsx, type ClassValue } from 'clsx';
@@ -21,6 +37,7 @@ export default function NarrativeContext({ project, setProject, onSelectNode, on
   const [activeSecId, setActiveSecId] = useState<string | null>(initialSectionId || null);
   const [newSecCat, setNewSecCat] = useState('');
   const [newSecHdg, setNewSecHdg] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(true);
   const [isFullEdit, setIsFullEdit] = useState(false);
@@ -45,6 +62,12 @@ export default function NarrativeContext({ project, setProject, onSelectNode, on
 
   const activeSection = project.sections.find(s => s.id === activeSecId);
 
+  const filteredSections = project.sections.filter(s => 
+    (s.heading || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (s.category || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (s.body || "").toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   const addSection = () => {
     if (!newSecHdg.trim()) return;
     const newSec: ContextSection = {
@@ -65,11 +88,44 @@ export default function NarrativeContext({ project, setProject, onSelectNode, on
   };
 
   const updateBody = (body: string) => {
-    if (!activeSecId) return;
+    if (!activeSecId || activeSection?.isLocked) return;
     setProject(prev => ({
       ...prev,
       sections: prev.sections.map(s => s.id === activeSecId ? { ...s, body } : s),
     }));
+  };
+
+  const updateHeading = (heading: string) => {
+    if (!activeSecId || activeSection?.isLocked) return;
+    setProject(prev => ({
+      ...prev,
+      sections: prev.sections.map(s => s.id === activeSecId ? { ...s, heading } : s),
+    }));
+  };
+
+  const updateCategory = (category: string) => {
+    if (!activeSecId || activeSection?.isLocked) return;
+    setProject(prev => ({
+      ...prev,
+      sections: prev.sections.map(s => s.id === activeSecId ? { ...s, category } : s),
+    }));
+  };
+
+  const updateStatus = (status: 'draft' | 'verified' | 'final') => {
+    if (!activeSecId) return;
+    setProject(prev => ({
+      ...prev,
+      sections: prev.sections.map(s => s.id === activeSecId ? { ...s, status } : s),
+    }));
+  };
+
+  const toggleLock = () => {
+    if (!activeSecId) return;
+    setProject(prev => ({
+      ...prev,
+      sections: prev.sections.map(s => s.id === activeSecId ? { ...s, isLocked: !s.isLocked } : s),
+    }));
+    if (!activeSection?.isLocked) setIsEditing(false);
   };
 
   const deleteSection = (id: string) => {
@@ -168,34 +224,72 @@ export default function NarrativeContext({ project, setProject, onSelectNode, on
           </div>
           <button className="btn w-full mb-8" onClick={addSection}>ADD SECTION</button>
 
-          <div className="text-[13px] text-muted tracking-[1px] mb-2.5 border-b border-border pb-1.5 uppercase">
-            Sections ({project.sections.length})
+          <div className="flex flex-col gap-2 mb-6">
+            <div className="relative">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+              <input 
+                type="text"
+                placeholder="Filter narrative..."
+                className="w-full bg-bg border border-border p-2 pl-9 rounded-lg text-[11px] outline-none focus:border-accent"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="text-[13px] text-muted tracking-[1px] mb-2.5 border-b border-border pb-1.5 uppercase flex justify-between items-center">
+            <span>Sections ({filteredSections.length})</span>
+            {searchQuery && <button onClick={() => setSearchQuery('')} className="text-[9px] hover:text-accent">CLEAR</button>}
           </div>
           <div className="space-y-3.5">
-            {project.sections.map(s => (
+            {filteredSections.map(s => (
               <div 
                 key={s.id}
                 onClick={() => { setActiveSecId(s.id); setIsEditing(false); setMobileView('editor'); }}
                 className={cn(
-                  "border border-border p-3 cursor-pointer transition-all hover:border-border2",
-                  activeSecId === s.id && "border-accent"
+                  "border border-border p-4 cursor-pointer transition-all hover:border-border2 group",
+                  activeSecId === s.id && "border-accent bg-accent/5 shadow-sm"
                 )}
               >
-                <div className="text-[10px] tracking-[2px] text-muted uppercase mb-1">{s.category}</div>
-                <div className="font-serif text-[13px] text-text leading-tight">{s.heading}</div>
-                <div className="mt-2 flex items-center justify-between">
-                  <span className="text-[10px] text-muted">{s.linkedNodeIds.length} nodes linked</span>
+                <div className="flex justify-between items-start mb-1">
+                  <div className="text-[9px] tracking-[2px] text-muted uppercase font-bold">{s.category || 'ANALYSIS'}</div>
+                  <div className={cn(
+                    "px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-widest",
+                    s.status === 'final' ? "bg-green-500/10 text-green-500 border border-green-500/20" :
+                    s.status === 'verified' ? "bg-blue-500/10 text-blue-500 border border-blue-500/20" :
+                    "bg-orange-500/10 text-orange-500 border border-orange-500/20"
+                  )}>
+                    {s.status || 'draft'}
+                  </div>
+                </div>
+                <div className="font-serif text-[14px] text-text leading-tight mb-2 group-hover:text-accent transition-colors">{s.heading}</div>
+                
+                {s.body && (
+                  <div className="text-[11px] text-muted/60 leading-relaxed line-clamp-2 italic mb-3">
+                    {s.body.substring(0, 100)}...
+                  </div>
+                )}
+
+                <div className="mt-2 flex items-center justify-between pt-2 border-t border-border/40">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[9px] text-muted/50 flex items-center gap-1">
+                      <LinkIcon size={10} /> {s.linkedNodeIds.length}
+                    </span>
+                    {s.isLocked && <Lock size={10} className="text-muted/40" />}
+                  </div>
                   <button 
                     onClick={(e) => { e.stopPropagation(); deleteSection(s.id); }}
-                    className="text-muted hover:text-[#a04040]"
+                    className="text-muted/30 hover:text-[#a04040] opacity-0 group-hover:opacity-100 transition-all"
                   >
                     <Trash2 size={12} />
                   </button>
                 </div>
               </div>
             ))}
-            {project.sections.length === 0 && (
-              <div className="text-muted italic text-center py-5">No sections yet.</div>
+            {filteredSections.length === 0 && (
+              <div className="text-muted italic text-center py-5">
+                {searchQuery ? 'No sections match your filter.' : 'No sections yet.'}
+              </div>
             )}
           </div>
         </div>
@@ -231,11 +325,62 @@ export default function NarrativeContext({ project, setProject, onSelectNode, on
           ) : (
             <div className="max-w-3xl">
               <div className="flex justify-between items-start mb-6">
-                <div>
-                  <div className="text-[11px] tracking-[2px] text-muted uppercase mb-2">{activeSection.category}</div>
-                  <h3 className="font-serif text-[24px] text-accent">{activeSection.heading}</h3>
+                <div className="flex-1 mr-4">
+                  {isEditing ? (
+                    <div className="space-y-2">
+                       <input 
+                        type="text"
+                        className="text-[11px] tracking-[2px] text-accent uppercase bg-transparent border-b border-accent/20 w-full outline-none focus:border-accent"
+                        value={activeSection.category}
+                        onChange={e => updateCategory(e.target.value)}
+                        placeholder="CATEGORY"
+                      />
+                      <input 
+                        type="text"
+                        className="font-serif text-[24px] text-accent bg-transparent border-b border-accent/20 w-full outline-none focus:border-accent"
+                        value={activeSection.heading}
+                        onChange={e => updateHeading(e.target.value)}
+                        placeholder="SECTION HEADING"
+                      />
+                    </div>
+                  ) : (
+                    <>
+                      <div className="text-[11px] tracking-[2px] text-muted uppercase mb-2">{activeSection.category}</div>
+                      <h3 className="font-serif text-[24px] text-accent">{activeSection.heading}</h3>
+                    </>
+                  )}
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 shrink-0">
+                  <div className="flex items-center gap-1 mr-4">
+                    {(['draft', 'verified', 'final'] as const).map((st) => (
+                      <button
+                        key={st}
+                        onClick={() => updateStatus(st)}
+                        className={cn(
+                          "px-2 py-1 text-[8px] font-bold uppercase rounded border transition-all",
+                          activeSection.status === st || (!activeSection.status && st === 'draft')
+                            ? "bg-accent/10 border-accent text-accent"
+                            : "border-border text-muted hover:border-muted"
+                        )}
+                      >
+                        {st}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button 
+                    onClick={toggleLock}
+                    className={cn(
+                      "p-1.5 rounded-lg border transition-all",
+                      activeSection.isLocked ? "bg-orange-500/10 border-orange-500/30 text-orange-500" : "bg-panel border-border text-muted hover:text-accent"
+                    )}
+                    title={activeSection.isLocked ? "Unlock Section" : "Lock Section"}
+                  >
+                    {activeSection.isLocked ? <Lock size={16} /> : <Unlock size={16} />}
+                  </button>
+
+                  <div className="w-[1px] h-4 bg-border mx-1" />
+                  
                   <button 
                     onClick={() => setIsFullEdit(!isFullEdit)}
                     className="flex items-center gap-2 text-muted hover:text-accent p-1 transition-colors"
@@ -246,8 +391,9 @@ export default function NarrativeContext({ project, setProject, onSelectNode, on
                   </button>
                   <div className="w-[1px] h-4 bg-border mx-1" />
                   <button 
-                    className="btn btn-sm"
-                    onClick={() => setIsEditing(!isEditing)}
+                    className={cn("btn btn-sm", activeSection.isLocked && "opacity-50 cursor-not-allowed")}
+                    onClick={() => !activeSection.isLocked && setIsEditing(!isEditing)}
+                    disabled={activeSection.isLocked}
                   >
                     {isEditing ? 'VIEW MODE' : 'EDIT MODE'}
                   </button>
@@ -255,14 +401,28 @@ export default function NarrativeContext({ project, setProject, onSelectNode, on
               </div>
               
               {isEditing ? (
-                <textarea 
-                  className="w-full bg-bg border border-border text-text font-serif text-[14px] p-4 min-h-[400px] outline-none focus:border-accent leading-relaxed"
-                  placeholder="Write your section content here..."
-                  value={activeSection.body || ''}
-                  onChange={e => updateBody(e.target.value)}
-                />
+                <div className="space-y-4">
+                  <textarea 
+                    className="w-full bg-bg border border-border text-text font-serif text-[15px] p-8 min-h-[500px] outline-none focus:border-accent leading-[1.8] shadow-inner"
+                    placeholder="Write your section content here..."
+                    value={activeSection.body || ''}
+                    onChange={e => updateBody(e.target.value)}
+                    autoFocus
+                  />
+                  <div className="flex items-center justify-between text-[10px] text-muted tracking-widest uppercase font-bold">
+                    <div className="flex items-center gap-2">
+                       <Clock size={12} /> Auto-saving to project history
+                    </div>
+                    <div>{activeSection.body?.length || 0} characters</div>
+                  </div>
+                </div>
               ) : (
-                <div className="bg-surface border border-border p-6 min-h-[400px]">
+                <div className="bg-surface border border-border p-12 min-h-[400px] overflow-y-auto custom-scrollbar shadow-sm rounded-xl">
+                  {activeSection.isLocked && (
+                    <div className="mb-8 flex items-center gap-3 bg-orange-500/5 border border-orange-500/20 p-3 rounded-lg text-[10px] uppercase font-bold text-orange-500 tracking-widest">
+                       <Shield size={14} /> This section is locked as a verified archive terminal state.
+                    </div>
+                  )}
                   <SmartText 
                     text={activeSection.body} 
                     project={project} 
@@ -354,50 +514,68 @@ export default function NarrativeContext({ project, setProject, onSelectNode, on
 }
 
 function SmartText({ text, project, onSelectNode }: { text: string, project: ProjectData, onSelectNode: (id: string) => void }) {
-  const parts = React.useMemo(() => {
-    if (!text) return [];
-    let result: (string | { nodeId: string, label: string })[] = [text];
+  const processedText = React.useMemo(() => {
+    if (!text) return '';
+    let result = text;
     
-    project.nodes.forEach(node => {
-      if (!node.label || !node.label.trim()) return;
-      const newResult: (string | { nodeId: string, label: string })[] = [];
-      result.forEach(part => {
-        if (typeof part === 'string') {
-          const escapedLabel = node.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          const regex = new RegExp(`(${escapedLabel})`, 'gi');
-          const split = part.split(regex);
-          split.forEach(s => {
-            if (s && node.label && s.toLowerCase() === node.label.toLowerCase()) {
-              newResult.push({ nodeId: node.id, label: s });
-            } else if (s) {
-              newResult.push(s);
-            }
-          });
-        } else {
-          newResult.push(part);
-        }
-      });
-      result = newResult;
+    // Sort nodes by label length descending to handle overlapping labels correctly
+    const sortedNodes = [...project.nodes]
+      .filter(n => n.label && n.label.trim().length > 2)
+      .sort((a, b) => b.label.length - a.label.length);
+
+    // This is a naive replacement, but it works for basic linking
+    // We replace labels with a unique marker to avoid double-processing
+    const replacements: { marker: string, label: string, id: string }[] = [];
+    
+    sortedNodes.forEach((node, idx) => {
+      const escapedLabel = node.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`\\b(${escapedLabel})\\b`, 'gi');
+      
+      if (regex.test(result)) {
+        const marker = `___NODE_LINK_${idx}___`;
+        replacements.push({ marker, label: node.label, id: node.id });
+        result = result.replace(regex, marker);
+      }
+    });
+
+    // Replace markers with markdown links
+    replacements.forEach(rep => {
+      const markerRegex = new RegExp(rep.marker, 'g');
+      result = result.replace(markerRegex, `[${rep.label}](node:${rep.id})`);
     });
     
     return result;
   }, [text, project.nodes]);
 
   return (
-    <div className="text-[13px] leading-relaxed text-text whitespace-pre-wrap font-serif">
-      {parts.map((part, i) => (
-        typeof part === 'string' ? (
-          <span key={i}>{part}</span>
-        ) : (
-          <button 
-            key={i} 
-            onClick={() => onSelectNode(part.nodeId)}
-            className="text-accent hover:underline font-bold"
-          >
-            {part.label}
-          </button>
-        )
-      ))}
+    <div className="markdown-body">
+      <ReactMarkdown
+        components={{
+          a: ({ href, children }) => {
+            if (href?.startsWith('node:')) {
+              const nodeId = href.split(':')[1];
+              return (
+                <button 
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onSelectNode(nodeId);
+                  }}
+                  className="text-accent hover:underline font-bold transition-all cursor-pointer inline p-0 m-0 border-none bg-transparent"
+                >
+                  {children}
+                </button>
+              );
+            }
+            return (
+              <a href={href} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline font-bold">
+                {children}
+              </a>
+            );
+          }
+        }}
+      >
+        {processedText}
+      </ReactMarkdown>
     </div>
   );
 }

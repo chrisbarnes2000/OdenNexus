@@ -256,6 +256,10 @@ export default function App() {
                   }
                 }}
                 ui={ui}
+                initialSubTab={ui.intelligenceSubTab}
+                onClearSubTab={() => ui.setIntelligenceSubTab(null)}
+                targetPhaseId={ui.strategyPhaseId}
+                onClearPhaseId={() => ui.setStrategyPhaseId(null)}
               />
             </motion.div>
           )}
@@ -302,6 +306,9 @@ export default function App() {
                 onSelectNode={(id) => {
                   ui.setSelectedNodeIds(new Set([id]));
                 }}
+                ui={ui}
+                initialSubTab={ui.integritySubTab}
+                onClearSubTab={() => ui.setIntegritySubTab(null)}
               />
             </motion.div>
           )}

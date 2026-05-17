@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { ProjectData, NodeData, NodeType, DocumentData } from '../../types';
+import { ProjectData, NodeData, NodeType, DocumentData, PendingImport } from '../../types';
 import { FileData, extractTextFromFile } from '../../utils/fileHandlers';
 import { bulkProcessFiles } from '../../services/bulkProcessor';
 import { applySmartImport } from '../../services/projectActions';
@@ -23,6 +23,8 @@ export function useImportWorkflow({
   extractionService,
   onPostImport
 }: ImportWorkflowProps) {
+  const IGNORED_FILES = ['.ds_store', 'thumbs.db', 'desktop.ini', '.git', 'node_modules', '.svn', '.hg'];
+
   const [isImporting, setIsImporting] = useState(false);
   const [importText, setImportText] = useState('');
   const [importFile, setImportFile] = useState<FileData | null>(null);
@@ -35,7 +37,7 @@ export function useImportWorkflow({
   const bulkAbortControllerRef = useRef<AbortController | null>(null);
   const generationRef = useRef<string | null>(null);
 
-  const handleBulkImport = async (files: { name: string, data: string, mimeType: string }[]) => {
+  const handleBulkImport = async (files: { name: string, data: string, mimeType: string, blob?: Blob | File }[]) => {
     setIsBulkProcessing(true);
     setIsBulkMinimized(false);
     setBulkStatus({ total: files.length, completed: 0, failed: 0, skipped: 0 });
@@ -44,17 +46,22 @@ export function useImportWorkflow({
     bulkAbortControllerRef.current = controller;
     
     try {
-      const updatedProject = await bulkProcessFiles(
+      await bulkProcessFiles(
         project,
         files,
         (status) => setBulkStatus(status),
-        (proj) => setProject(proj),
+        (pending) => {
+          setProject(prev => ({
+            ...prev,
+            pendingImports: [...(prev.pendingImports || []), pending]
+          }));
+        },
+        setProject,
         controller.signal
       );
-      // Final sync - although bulkProcessFiles calls updateProject(currentProject) iteratively
-      setProject(updatedProject);
+      
       if (!controller.signal.aborted) {
-        setToast({ message: 'Bulk processing completed successfully.', type: 'success' });
+        setToast({ message: 'Bulk processing completed. Records pending review.', type: 'success' });
       }
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') {
@@ -98,7 +105,7 @@ export function useImportWorkflow({
       
       setProject(prev => executeTransaction(
         prev,
-        p => applySmartImport(p, mockResult as any, importText, importFile, options),
+        p => applySmartImport(prev, mockResult as any, importText, importFile, options),
         'manual',
         `Manual Import: ${mockResult.title}`
       ));
@@ -114,18 +121,36 @@ export function useImportWorkflow({
     generationRef.current = generationId;
 
     try {
-      const result = await extractionService.smartImport(importText || importFile?.data || '', options);
+      const result = await extractionService.smartImport(importText || importFile?.data || '', options as any);
 
       if (generationRef.current !== generationId) return;
       
-      setImportResult(result);
+      // Instead of immediate review, we'll add it to pending imports
+      const pending: PendingImport = {
+        id: crypto.randomUUID(),
+        title: importFile?.name || (importText ? importText.split('\n')[0].substring(0, 50) : '') || 'Imported Record',
+        result,
+        text: importText || '',
+        file: importFile ? {
+          name: importFile.name,
+          mimeType: importFile.mimeType,
+          data: importFile.data,
+          blob: importFile.blob,
+          size: importFile.size
+        } : undefined,
+        options: options || { targetType: 'doc' },
+        status: 'pending'
+      };
+
+      setProject(prev => ({
+        ...prev,
+        pendingImports: [...(prev.pendingImports || []), pending]
+      }));
+
+      setImportText('');
+      setImportFile(null);
+      setToast({ message: 'Evaluation complete. Intelligence Capture ready for review in Audit Wizard.', type: 'success' });
       
-      const stats = extractionService.getCostStats();
-      if (stats.isCapped) {
-        setToast({ message: 'Budget limit reached. Local extraction used. Provide your own key to restore AI.', type: 'error' });
-      } else {
-        setToast({ message: 'Evaluation complete. Intelligence Capture ready for review.', type: 'success' });
-      }
     } catch (error) {
       if (generationRef.current !== generationId) return;
 
@@ -143,28 +168,34 @@ export function useImportWorkflow({
     }
   };
 
-  const commitImport = () => {
-    if (!importResult) return;
-    
+  const applyPendingImport = (pendingId: string) => {
     setProject(prev => {
+      const pending = prev.pendingImports?.find(p => p.id === pendingId);
+      if (!pending) return prev;
+
       const nextProject = executeTransaction(
         prev,
-        p => applySmartImport(p, importResult, importText, importFile, importOptions),
+        p => applySmartImport(p, pending.result, pending.text, pending.file || null, pending.options),
         'import',
-        `Smart Import committed: ${importResult.title || 'Investigation Record'}`
+        `Smart Import applied: ${pending.title}`
       );
-      
-      // Post import side effect should use the updated project
-      if (onPostImport) {
-        onPostImport(importResult.context, nextProject);
-      }
-      
-      return nextProject;
-    });
 
-    setImportResult(null);
-    setImportText('');
-    setImportFile(null);
+      return {
+        ...nextProject,
+        pendingImports: nextProject.pendingImports?.map(p => p.id === pendingId ? { ...p, status: 'applied' } : p) || []
+      };
+    });
+  };
+
+  const dismissPendingImport = (pendingId: string) => {
+    setProject(prev => ({
+      ...prev,
+      pendingImports: prev.pendingImports?.map(p => p.id === pendingId ? { ...p, status: 'dismissed' } : p) || []
+    }));
+  };
+
+  const commitImport = () => {
+    // This was for single import review. Now handled via applyPendingImport
   };
 
   const handleSimpleUpload = () => {
@@ -185,7 +216,8 @@ export function useImportWorkflow({
       nodeIds: [],
       fileName: importFile?.name,
       mimeType: importFile?.mimeType || 'text/plain',
-      imageData: importFile?.data
+      imageData: importFile?.data,
+      size: importFile?.size || importText?.length
     };
     
     setProject(prev => executeTransaction(
@@ -243,19 +275,31 @@ export function useImportWorkflow({
     else if (e instanceof FileList) files = Array.from(e);
     else if (e && typeof e === 'object' && 'target' in e && e.target.files) files = Array.from(e.target.files);
     
+    // Filter ignored files
+    files = files.filter(file => {
+      const name = file.name.toLowerCase();
+      return !IGNORED_FILES.includes(name) && !name.startsWith('._');
+    });
+
     if (files.length === 0) return;
 
     if (files.length > 1) {
-      const fileDataPromises = files.map(file => new Promise<{ name: string, data: string, mimeType: string }>((resolve) => {
+      const fileDataPromises = files.map(file => new Promise<{ name: string, data: string, mimeType: string, blob: Blob | File, size: number }>((resolve) => {
         const reader = new FileReader();
         reader.onload = (event) => {
           resolve({
             name: file.name,
-            data: event.target?.result as string || '',
-            mimeType: file.type
+            data: (event.target?.result as string) || '',
+            mimeType: file.type,
+            blob: file,
+            size: file.size
           });
         };
-        reader.readAsText(file);
+        if (file.type.startsWith('image/') || file.type === 'application/pdf') {
+          reader.readAsDataURL(file);
+        } else {
+          reader.readAsText(file);
+        }
       }));
       
       const fileDataResults = await Promise.all(fileDataPromises);
@@ -318,6 +362,8 @@ export function useImportWorkflow({
     handleSimpleUpload,
     handleVerifyBatch,
     handleFileChange,
-    handleCancelExtraction
+    handleCancelExtraction,
+    applyPendingImport,
+    dismissPendingImport
   };
 }

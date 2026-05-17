@@ -18,6 +18,8 @@ interface InvestigationBlueprintProps {
   onSelectNode: (id: string) => void;
   registrySearch: string;
   setRegistrySearch: (val: string) => void;
+  targetPhaseId?: string | null;
+  onClearPhaseId?: () => void;
 }
 
 export default function LeadStrat({
@@ -25,9 +27,21 @@ export default function LeadStrat({
   setProject,
   onSelectNode,
   registrySearch,
-  setRegistrySearch
+  setRegistrySearch,
+  targetPhaseId,
+  onClearPhaseId
 }: InvestigationBlueprintProps) {
   const [activePhaseIndex, setActivePhaseIndex] = useState(0);
+
+  React.useEffect(() => {
+    if (targetPhaseId) {
+      const index = PHASES.findIndex(p => p.id === targetPhaseId);
+      if (index !== -1) {
+        setActivePhaseIndex(index);
+        onClearPhaseId?.();
+      }
+    }
+  }, [targetPhaseId, onClearPhaseId]);
 
   const activePhase = PHASES[activePhaseIndex];
 

@@ -12,6 +12,10 @@ The application is organized into specialized **Zones**, each containing multipl
 - **RoadMaps/**: A specialized folder containing deep-dives for each system pillar (Architecture, Intelligence, Integrity).
 - **Audits/**: A specialized folder for tracking audit status, logic, and remediation findings.
 - **Agents_Instructions/**: Static guiding principles and logic patterns.
+- **Social/**: Community strategy, drafts, and collaboration logs (RedLotus).
+  - **Archives/**: Historical Reddit/LinkedIn content.
+  - **Drafts/**: Platform-specific launch content.
+  - `Collaborator_Relations.md`: High-touch engagement tracking.
 
 ---
 
@@ -31,7 +35,7 @@ The repository for raw archival data and narrative source material.
 - **Tabs**:
   - **Entity Ledger**: The central source-of-truth for all identified entities (People, Orgs, Assets).
   - **Record Registry**: High-density list of all evidentiary documents and records.
-    - **Components**: `DocumentPreviewOverlay`, `RecordUpdateDrawer`.
+    - **Components**: `DocumentPreviewOverlay` (Hardened preview hub), `RecordUpdateDrawer` (Global editor).
   - **Archival Registry**: Canonical registry for external source provenance and archival links.
   - **Narrative Context**: Long-form case overviews and strategic briefing documents.
 
@@ -77,6 +81,7 @@ Technical controls, API management, and project persistence.
   - `projectSanitizer.ts`: Legacy data migration and structural normalization engine.
   - `transactionUtils.ts`: Redux-like transaction standard for state modifications (Now guarded).
   - `projectOperators.ts`: Atomic pure functions for safe state mutation.
+  - `utils.ts`: Standardized text normalization (`normalizeText`) and UI layout helpers.
   - `integrityUtils.ts`: Forensic Audit engine for methodology verification.
   - `integrityRules.ts`: Methodology rule definitions.
 - **Services**: External API integrations.

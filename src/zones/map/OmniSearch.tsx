@@ -31,17 +31,17 @@ export default function OmniSearch({ isOpen, onClose, project, onNavigate }: Omn
 
   const results = query.trim() ? [
     ...project.nodes.filter(n => 
-      n.label.toLowerCase().includes(query.toLowerCase()) || 
-      n.description?.toLowerCase().includes(query.toLowerCase())
-    ).map(n => ({ type: 'node', id: n.id, label: n.label, icon: MapIcon, detail: n.type })),
+      (n.label || "").toLowerCase().includes(query.toLowerCase()) || 
+      (n.description || "").toLowerCase().includes(query.toLowerCase())
+    ).map(n => ({ type: 'node', id: n.id, label: n.label || "Untitled Node", icon: MapIcon, detail: n.type })),
     
     ...project.documents.filter(d => 
-      d.title.toLowerCase().includes(query.toLowerCase())
-    ).map(d => ({ type: 'document', id: d.id, label: d.title, icon: FileText, detail: 'Document' })),
+      (d.title || "").toLowerCase().includes(query.toLowerCase())
+    ).map(d => ({ type: 'document', id: d.id, label: d.title || "Untitled Document", icon: FileText, detail: 'Document' })),
     
     ...project.sections.filter(s => 
-      s.heading.toLowerCase().includes(query.toLowerCase())
-    ).map(s => ({ type: 'section', id: s.id, label: s.heading, icon: Layers, detail: 'Narrative Section' })),
+      (s.heading || "").toLowerCase().includes(query.toLowerCase())
+    ).map(s => ({ type: 'section', id: s.id, label: s.heading || "Untitled Section", icon: Layers, detail: 'Narrative Section' })),
     
     { type: 'chat', id: 'neural-dialogue', label: 'Open Investigative Dialogue', icon: BrainCircuit, detail: 'AI Assistant' }
   ].slice(0, 8) : [];

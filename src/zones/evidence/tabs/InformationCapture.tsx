@@ -21,7 +21,8 @@ import {
   Mail,
   Save,
   ChevronDown,
-  Layout
+  Layout,
+  Shield
 } from 'lucide-react';
 import { ProjectData, DocumentData, SourceData } from '../../../shared/types';
 import { clsx, type ClassValue } from 'clsx';
@@ -40,7 +41,8 @@ interface SmartCaptureProps {
   setImportFile: (file: any) => void;
   isImporting: boolean;
   onRunImport: (options?: { targetType: 'doc' | 'source', skipAI?: boolean }) => void;
-  onBulkImport?: (files: { name: string, data: string, mimeType: string }[]) => Promise<void>;
+  onBulkImport?: (files: { name: string, data: string, mimeType: string, blob?: Blob | File }[]) => Promise<void>;
+  onSwitchToIntegrity?: () => void;
 }
 
 export default function SmartCapture({
@@ -52,11 +54,13 @@ export default function SmartCapture({
   setImportFile,
   isImporting,
   onRunImport,
-  onBulkImport
+  onBulkImport,
+  onSwitchToIntegrity
 }: SmartCaptureProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [targetType, setTargetType] = useState<'doc' | 'source'>('doc');
   const [activeManualMode, setActiveManualMode] = useState<'none' | 'document' | 'source'>('none');
+  const [captureMode, setCaptureMode] = useState<'integrated' | 'text'>('integrated');
   const isAIEnabled = project.settings.isAIEnabled;
 
   // Manual Document State
@@ -163,17 +167,23 @@ export default function SmartCapture({
   };
 
   const handleFiles = async (files: FileList | File[]) => {
-    const fileList = Array.from(files);
+    const IGNORED_FILES = ['.ds_store', 'thumbs.db', 'desktop.ini'];
+    const fileList = Array.from(files).filter(file => {
+      const name = file.name.toLowerCase();
+      return !IGNORED_FILES.includes(name) && !name.startsWith('._');
+    });
+    
     if (fileList.length === 0) return;
 
     if (fileList.length > 1 && onBulkImport) {
-      const fileDataPromises = fileList.map(file => new Promise<{ name: string, data: string, mimeType: string }>((resolve) => {
+      const fileDataPromises = fileList.map(file => new Promise<{ name: string, data: string, mimeType: string, blob: Blob | File }>((resolve) => {
         const reader = new FileReader();
         reader.onload = (event) => {
           resolve({
             name: file.name,
             data: (event.target?.result as string) || '',
-            mimeType: file.type
+            mimeType: file.type,
+            blob: file
           });
         };
         if (file.type.startsWith('image/') || file.type === 'application/pdf') {
@@ -195,11 +205,29 @@ export default function SmartCapture({
       setImportFile({
         name: file.name,
         data: event.target?.result,
-        mimeType: file.type
+        mimeType: file.type,
+        blob: file
       });
       setImportText('');
     };
-    reader.readAsDataURL(file);
+    if (file.type.startsWith('image/') || file.type === 'application/pdf') {
+      reader.readAsDataURL(file);
+    } else {
+      reader.readAsText(file);
+    }
+  };
+
+  const handlePaste = (e: React.ClipboardEvent) => {
+    const text = e.clipboardData.getData('text');
+    const files = e.clipboardData.files;
+
+    if (files.length > 0) {
+      handleFiles(files);
+    } else if (text) {
+      setImportText(text);
+      setImportFile(null);
+      setCaptureMode('text');
+    }
   };
 
   const handleDrop = (e: React.DragEvent) => {
@@ -544,166 +572,208 @@ export default function SmartCapture({
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="space-y-4">
-             <div className="flex items-center justify-between mb-1">
-                <div className="flex items-center gap-3">
-                   <label className="text-[10px] uppercase font-bold text-muted tracking-widest">
-                     {isAIEnabled ? "Option A: Textual Input" : "Record Transcription / Notes"}
-                   </label>
-                   <div className="flex gap-2">
-                      <button 
-                       onClick={() => setActiveManualMode(activeManualMode === 'document' ? 'none' : 'document')}
-                       className={cn(
-                         "text-[9px] font-bold uppercase px-2 py-0.5 rounded border transition-all flex items-center gap-1",
-                         activeManualMode === 'document' ? "bg-accent/20 text-accent border-accent/40" : "bg-panel border-border text-muted hover:text-text"
-                       )}
-                       title="Add Manual Record Entry"
-                      >
-                         <Plus size={10} /> Record
-                      </button>
-                      <button 
-                       onClick={() => setActiveManualMode(activeManualMode === 'source' ? 'none' : 'source')}
-                       className={cn(
-                         "text-[9px] font-bold uppercase px-2 py-0.5 rounded border transition-all flex items-center gap-1",
-                         activeManualMode === 'source' ? "bg-accent/20 text-accent border-accent/40" : "bg-panel border-border text-muted hover:text-text"
-                       )}
-                       title="Add Manual Archival Source Reference"
-                      >
-                         <Plus size={10} /> Source
-                      </button>
+        <div className="flex flex-col gap-6" onPaste={handlePaste}>
+          {project.pendingImports?.filter(p => p.status === 'pending').length! > 0 && (
+            <div className="bg-accent/5 border border-accent/10 rounded-2xl p-5 flex items-center justify-between animate-in fade-in slide-in-from-top-4 duration-500">
+              <div className="flex items-center gap-4">
+                <div className="w-10 h-10 rounded-xl bg-accent text-bg flex items-center justify-center shadow-lg shadow-accent/20">
+                   <Shield size={20} />
+                </div>
+                <div>
+                   <div className="text-[13px] font-bold text-accent uppercase tracking-[2px] leading-none mb-1.5">Intelligent Review Queue</div>
+                   <div className="text-[11px] text-muted leading-relaxed font-serif italic">
+                     {project.pendingImports?.filter(p => p.status === 'pending').length} extractions are pending verification in the Integrity Lab.
                    </div>
                 </div>
-                {importText && (
+              </div>
+              <button 
+                onClick={onSwitchToIntegrity}
+                className="group relative px-6 py-3 bg-accent text-bg text-[11px] font-bold uppercase tracking-[2px] rounded-xl hover:bg-accent/90 transition-all active:scale-95 shadow-lg shadow-accent/20 overflow-hidden"
+              >
+                <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+                <span className="relative z-10">OPEN REMEDY WIZARD</span>
+              </button>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <button 
+                onClick={() => setCaptureMode('integrated')}
+                className={cn(
+                  "text-[10px] font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-all border",
+                  captureMode === 'integrated' ? "bg-accent text-bg border-accent shadow-lg shadow-accent/20" : "bg-panel border-border text-muted hover:text-text"
+                )}
+              >
+                {isAIEnabled ? "Option A: Archival Ingestion" : "File Ingestion"}
+              </button>
+              <button 
+                onClick={() => setCaptureMode('text')}
+                className={cn(
+                  "text-[10px] font-bold uppercase tracking-widest px-4 py-2 rounded-lg transition-all border",
+                  captureMode === 'text' ? "bg-accent text-bg border-accent shadow-lg shadow-accent/20" : "bg-panel border-border text-muted hover:text-text"
+                )}
+              >
+                {isAIEnabled ? "Option B: Synthesis Notes" : "Manual Transcription"}
+              </button>
+            </div>
+            
+            <div className="flex gap-2">
+              <button 
+                onClick={() => setActiveManualMode(activeManualMode === 'document' ? 'none' : 'document')}
+                className={cn(
+                  "text-[9px] font-bold uppercase px-3 py-1 rounded-md border transition-all flex items-center gap-1.5",
+                  activeManualMode === 'document' ? "bg-accent/20 text-accent border-accent/40" : "bg-panel border-border text-muted hover:text-text"
+                )}
+              >
+                <Plus size={10} /> Record
+              </button>
+              <button 
+                onClick={() => setActiveManualMode(activeManualMode === 'source' ? 'none' : 'source')}
+                className={cn(
+                  "text-[9px] font-bold uppercase px-3 py-1 rounded-md border transition-all flex items-center gap-1.5",
+                  activeManualMode === 'source' ? "bg-accent/20 text-accent border-accent/40" : "bg-panel border-border text-muted hover:text-text"
+                )}
+              >
+                <Plus size={10} /> Source
+              </button>
+            </div>
+          </div>
+
+          <div className="relative min-h-[400px] bg-panel border border-border rounded-2xl overflow-hidden group">
+            {captureMode === 'integrated' ? (
+              <div 
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                className={cn(
+                  "absolute inset-0 flex flex-col items-center justify-center text-center transition-all p-12 z-10",
+                  isDragging ? "bg-accent/10 backdrop-blur-sm" : "bg-surface/50",
+                  importFile && "bg-accent/5"
+                )}
+              >
+                <input 
+                  id="smart-file-up"
+                  type="file" 
+                  multiple
+                  className="hidden" 
+                  onChange={e => {
+                    if (e.target.files) handleFiles(e.target.files);
+                  }}
+                />
+                
+                <input 
+                  id="smart-folder-up"
+                  type="file"
+                  multiple
+                  {...{ webkitdirectory: "", directory: "" } as any}
+                  className="hidden"
+                  onChange={e => {
+                    if (e.target.files) handleFiles(e.target.files);
+                  }}
+                />
+
+                {importFile ? (
+                  <div className="space-y-6 animate-in zoom-in-95 max-w-md w-full">
+                    <div className="w-20 h-20 bg-accent/10 rounded-3xl flex items-center justify-center text-accent mx-auto shadow-inner">
+                      <FileText size={40} />
+                    </div>
+                    <div className="space-y-2">
+                      <div className={cn("text-[18px] font-serif text-text px-4", (project.settings.display.compactMode) ? "truncate" : "break-words")}>{importFile.name}</div>
+                      <div className="flex items-center justify-center gap-3">
+                        <button 
+                            onClick={(e) => { e.stopPropagation(); setTargetType('doc'); }}
+                            className={cn(
+                              "text-[9px] font-bold uppercase px-3 py-1 rounded-full transition-all border",
+                              targetType === 'doc' ? "bg-accent text-bg border-accent" : "bg-panel text-muted border-border hover:border-accent/40"
+                            )}
+                        >Evidence Doc</button>
+                        <button 
+                            onClick={(e) => { e.stopPropagation(); setTargetType('source'); }}
+                            className={cn(
+                              "text-[9px] font-bold uppercase px-3 py-1 rounded-full transition-all border",
+                              targetType === 'source' ? "bg-accent text-bg border-accent" : "bg-panel text-muted border-border hover:border-accent/40"
+                            )}
+                        >Archive Source</button>
+                      </div>
+                    </div>
+                    <div className="flex gap-6 justify-center pt-4">
+                      <button 
+                        onClick={(e) => { e.stopPropagation(); setImportFile(null); }}
+                        className="text-[11px] text-[#a04040] hover:underline uppercase font-bold tracking-widest"
+                      >Discard</button>
+                      <button 
+                        onClick={(e) => { e.stopPropagation(); document.getElementById('smart-file-up')?.click(); }}
+                        className="text-[11px] text-accent hover:underline uppercase font-bold tracking-widest"
+                      >Add More Files</button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="w-24 h-24 bg-bg border border-border rounded-3xl flex items-center justify-center text-muted group-hover:text-accent group-hover:border-accent/50 group-hover:rotate-3 transition-all duration-500 mb-8 shadow-sm">
+                      <FileUp size={48} />
+                    </div>
+                    <div className="space-y-4">
+                      <p className="text-[14px] font-bold uppercase tracking-[4px] text-text">
+                        {isDragging ? 'Release Archive' : 'Unified Investigative Ingest'}
+                      </p>
+                      <p className="text-[12px] text-muted max-w-[400px] leading-relaxed mx-auto">
+                        Drop high-res scans, primary source folders, or <span className="text-accent italic font-serif">paste research notes</span> directly into this workspace. 
+                      </p>
+                    </div>
+                    
+                    <div className="mt-10 flex flex-wrap justify-center gap-4">
+                      <button 
+                        onClick={() => document.getElementById('smart-file-up')?.click()}
+                        className="px-6 py-3 bg-accent text-bg rounded-xl text-[11px] font-bold uppercase tracking-widest flex items-center gap-2 hover:scale-105 transition-transform shadow-lg shadow-accent/20"
+                      >
+                        <FileText size={14} /> Select Files
+                      </button>
+                      <button 
+                        onClick={() => document.getElementById('smart-folder-up')?.click()}
+                        className="px-6 py-3 bg-panel border border-border text-text rounded-xl text-[11px] font-bold uppercase tracking-widest flex items-center gap-2 hover:border-accent/50 transition-colors"
+                      >
+                        <Archive size={14} /> Select Folder
+                      </button>
+                    </div>
+
+                    <div className="mt-8 flex gap-3 text-[9px] font-bold uppercase tracking-widest text-muted/50">
+                      <span>OCR Extraction</span>
+                      <span>•</span>
+                      <span>Relational Grounding</span>
+                      <span>•</span>
+                      <span>Batch Processing</span>
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : (
+              <div className="flex flex-col h-full animate-in fade-in duration-300">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface/30">
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-muted flex items-center gap-2">
+                    <FileText size={14} className="text-accent" /> Note Transcription
+                  </span>
                   <button 
                     onClick={() => setImportText('')}
                     className="text-[10px] text-[#a04040] hover:underline uppercase font-bold"
-                  >
-                    Clear Text
-                  </button>
-                )}
-             </div>
-             <textarea 
-               className="w-full h-[300px] bg-surface border border-border p-6 rounded-xl text-[14px] font-serif leading-relaxed outline-none focus:border-accent transition-all resize-none shadow-inner"
-               placeholder={isAIEnabled ? "Paste memos, field notes, or extracted text here..." : "Paste raw text for archival storage..."}
-               value={importText}
-               onChange={e => {
-                 setImportText(e.target.value);
-                 if (e.target.value) setImportFile(null);
-               }}
-             />
-          </div>
-
-          <div className="space-y-4">
-             <div className="flex items-center justify-between">
-                <label className="text-[10px] uppercase font-bold text-muted tracking-widest">
-                  {isAIEnabled ? "Option B: Ingestion Zone" : "Archive File Load"}
-                </label>
-                {importFile && (
-                   <div className="flex gap-2">
-                      <button 
-                         onClick={() => setTargetType('doc')}
-                         className={cn(
-                           "text-[9px] font-bold uppercase px-2 py-0.5 rounded transition-all",
-                           targetType === 'doc' ? "bg-accent text-bg" : "bg-panel text-muted hover:text-text"
-                         )}
-                      >
-                        Evidence Doc
-                      </button>
-                      <button 
-                         onClick={() => setTargetType('source')}
-                         className={cn(
-                           "text-[9px] font-bold uppercase px-2 py-0.5 rounded transition-all",
-                           targetType === 'source' ? "bg-accent text-bg" : "bg-panel text-muted hover:text-text"
-                         )}
-                      >
-                        Archive Source
-                      </button>
-                   </div>
-                )}
-             </div>
-             <div 
-               onDragOver={handleDragOver}
-               onDragLeave={handleDragLeave}
-               onDrop={handleDrop}
-               className={cn(
-                 "w-full h-[300px] border-2 border-dashed rounded-xl flex flex-col items-center justify-center text-center transition-all p-8 relative group cursor-pointer",
-                 isDragging ? "bg-accent/10 border-accent scale-[1.02]" : "bg-surface border-border hover:border-accent/40",
-                 importFile && "border-accent/30 bg-accent/5"
-               )}
-               onClick={() => document.getElementById('smart-folder-up')?.click()}
-             >
-               <input 
-                 id="smart-file-up"
-                 type="file" 
-                 multiple
-                 className="hidden" 
-                 onChange={e => {
-                   if (e.target.files) handleFiles(e.target.files);
-                 }}
-               />
-               
-               {/* Folder Selection Hidden Input */}
-               <input 
-                 id="smart-folder-up"
-                 type="file"
-                 multiple
-                 {...{ webkitdirectory: "", directory: "" } as any}
-                 className="hidden"
-                 onChange={e => {
-                   if (e.target.files) handleFiles(e.target.files);
-                 }}
-               />
-               
-               {importFile ? (
-                 <div className="space-y-4 animate-in zoom-in-95">
-                   <div className="w-16 h-16 bg-accent/10 rounded-2xl flex items-center justify-center text-accent mx-auto">
-                     <FileText size={32} />
-                   </div>
-                   <div>
-                     <div className="text-[14px] font-bold text-text truncate max-w-[200px]">{importFile.name}</div>
-                     <div className="text-[10px] text-accent uppercase font-bold tracking-widest mt-1">
-                        {targetType === 'doc' ? 'Classified as Evidence Record' : 'Classified as Archive Reference'}
-                     </div>
-                   </div>
-                   <div className="flex gap-4 justify-center">
-                    <button 
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setImportFile(null);
-                      }}
-                      className="text-[11px] text-[#a04040] hover:underline uppercase font-bold"
-                    >
-                      Discard
-                    </button>
-                    <button 
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        document.getElementById('smart-folder-up')?.click();
-                      }}
-                      className="text-[11px] text-accent hover:underline uppercase font-bold"
-                    >
-                      Change
-                    </button>
-                   </div>
-                 </div>
-               ) : (
-                 <>
-                   <div className="w-16 h-16 bg-panel rounded-2xl flex items-center justify-center text-muted group-hover:text-accent transition-colors mb-4">
-                     <FileUp size={32} />
-                   </div>
-                   <p className="text-[12px] font-bold uppercase tracking-widest text-muted group-hover:text-text">
-                     {isDragging ? 'Release to Load' : 'Ingest Investigative Folder'}
-                   </p>
-                   <p className="text-[10px] text-muted opacity-60 mt-2 max-w-[200px]">
-                     Supports recursive directory ingestion, PDF batches, or archival ZIPs
-                   </p>
-                   <div className="mt-4 text-[9px] font-bold uppercase tracking-widest px-3 py-1 bg-accent/5 border border-accent/20 rounded text-accent">
-                      Primary Ingestion Mode Active
-                   </div>
-                 </>
-               )}
-             </div>
+                  >Clear Workspace</button>
+                </div>
+                <textarea 
+                  className="flex-1 w-full p-8 bg-transparent text-[16px] font-serif leading-[1.8] outline-none resize-none placeholder:text-muted/30"
+                  placeholder="Paste archival field notes, telegram transcriptions, or narrative summaries here..."
+                  autoFocus
+                  value={importText}
+                  onChange={e => {
+                    setImportText(e.target.value);
+                    if (e.target.value) setImportFile(null);
+                  }}
+                />
+                <div className="p-4 bg-bg/50 border-t border-border flex items-center justify-between text-[10px] font-bold text-muted uppercase tracking-wider">
+                  <span>Character Count: {importText.length}</span>
+                  <button onClick={() => setCaptureMode('integrated')} className="text-accent hover:underline">Back to File Mode</button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

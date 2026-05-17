@@ -200,6 +200,10 @@ export default function EvidenceWorkbench({
             isImporting={isImporting}
             onRunImport={onRunImport}
             onBulkImport={onBulkImport}
+            onSwitchToIntegrity={() => {
+              ui.setActiveTab('blueprint');
+              ui.setIntegritySubTab('remedy');
+            }}
           />
         )}
         {activeSubTab === 'context' && (

@@ -2,6 +2,7 @@ import { ProjectData, NodeData, EdgeData, Proposal, NodeType, ContextSection, Do
 import { SmartImportResult } from './geminiService';
 import { ProjectOperators } from '../lib/projectOperators';
 import { Guardian } from '../lib/Guardian';
+import { IdentityManager } from '../lib/IdentityManager';
 
 export const normalizeUrl = (url: string | undefined): string => {
   if (!url) return '';
@@ -94,7 +95,7 @@ export const applySmartImport = (
   project: ProjectData, 
   importResult: SmartImportResult,
   importText: string,
-  importFile: { name: string, mimeType: string, data: string } | null,
+  importFile: { name: string, mimeType: string, data: string, blob?: Blob | File } | null,
   options?: { targetType: 'doc' | 'source' }
 ): ProjectData => {
   const targetType = options?.targetType || 'doc';
@@ -106,22 +107,17 @@ export const applySmartImport = (
   const labelToId: Record<string, string> = {};
 
   includedNodes.forEach((n, i) => {
-    // Better duplicate detection: check labels, variants, and fuzzy
+    // Better duplicate detection: check labels, variants, and fuzzy using IdentityManager
     let existingIndex = -1;
     
-    if (n.linkedId) {
+    if (n.linkedId === '__FORCE_NEW__') {
+       existingIndex = -1;
+    } else if (n.linkedId) {
        existingIndex = currentNodes.findIndex(pn => pn.id === n.linkedId);
     } else {
-       existingIndex = currentNodes.findIndex(pn => pn.label.toLowerCase() === n.label.toLowerCase());
-       
-       // Check nameVariants if not found
-       if (existingIndex === -1 && project.nameVariants) {
-         existingIndex = currentNodes.findIndex(pn => 
-           Object.entries(project.nameVariants!).some(([variant, canonical]) => 
-             (variant.toLowerCase() === n.label.toLowerCase() || canonical.toLowerCase() === n.label.toLowerCase()) &&
-             pn.label.toLowerCase() === canonical.toLowerCase()
-           )
-         );
+       const match = IdentityManager.resolveCanonical(project, n.label);
+       if (match) {
+         existingIndex = currentNodes.findIndex(pn => pn.id === match.id);
        }
     }
 
@@ -170,7 +166,7 @@ export const applySmartImport = (
   }).filter(e => {
     if (!e.from || !e.to) return false;
     const isDuplicate = project.edges.some(pe => 
-      pe.from === e.from && pe.to === e.to && pe.label.toLowerCase() === e.label.toLowerCase()
+      pe.from === e.from && pe.to === e.to && (pe.label || "").toLowerCase() === (e.label || "").toLowerCase()
     );
     return !isDuplicate;
   });
@@ -231,7 +227,9 @@ export const applySmartImport = (
       date: new Date().toISOString().split('T')[0],
       fileName: importFile?.name,
       mimeType: importFile?.mimeType || 'text/plain',
-      imageData: importFile?.data
+      imageData: importFile?.data,
+      blob: importFile?.blob,
+      size: (importFile as any)?.size || importText?.length
     };
     updatedDocuments.push(newDoc);
 
@@ -273,10 +271,11 @@ export const applySmartImport = (
 
   const newSection: ContextSection = {
     id: crypto.randomUUID(),
-    heading: importResult.title || 'Extracted Intelligence',
+    heading: `SmartExtract: ${importResult.title || (importResult.context ? `${importResult.context.substring(0, 80)}${importResult.context.length > 80 ? '...' : ''}` : 'Extracted Intelligence')}`,
     category: 'Analysis',
     body: importResult.context,
-    linkedNodeIds: finalLinkedNodeIds
+    linkedNodeIds: finalLinkedNodeIds,
+    status: 'draft'
   };
 
   return Guardian.protect({

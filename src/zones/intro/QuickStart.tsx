@@ -68,7 +68,7 @@ export default function QuickStart() {
                   </div>
                   <div className="flex items-center gap-2">
                     <a 
-                      href="https://github.com/ChrisBarnes2000/oden-nexus/blob/main/Docs/CHANGELOG.md" 
+                      href="https://github.com/ChrisBarnes2000/OdenNexus/blob/main/Docs/CHANGELOG.md" 
                       target="_blank" 
                       rel="noopener noreferrer"
                       className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-surface border border-border rounded-lg text-[10px] font-bold text-muted hover:text-accent transition-colors"
@@ -91,7 +91,7 @@ export default function QuickStart() {
                       <span className="px-2 py-0.5 bg-accent/20 border border-accent/40 rounded text-[10px] font-bold text-accent">v{version}</span>
                       <span className="text-[12px] font-bold text-muted uppercase tracking-widest italic">Current Deployment</span>
                     </div>
-                    <div className="prose prose-invert prose-sm max-w-none prose-p:text-[13px] prose-p:text-muted prose-p:leading-relaxed prose-li:text-[13px] prose-li:text-muted prose-h3:text-[15px] prose-h3:uppercase prose-h3:tracking-widest prose-h3:text-accent">
+                    <div className="markdown-body max-w-none">
                       {loading ? (
                          <div className="flex items-center gap-2 py-10 opacity-50">
                             <Zap size={14} className="animate-pulse" />

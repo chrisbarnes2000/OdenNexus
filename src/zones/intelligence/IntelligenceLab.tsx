@@ -8,6 +8,9 @@ interface IntelligenceLabProps {
   onSelectNode: (id: string) => void;
   ui: any;
   initialSubTab?: 'capture' | 'synthesis' | 'strategy' | 'verification';
+  onClearSubTab?: () => void;
+  targetPhaseId?: string | null;
+  onClearPhaseId?: () => void;
 }
 
 export default function IntelligenceLab(props: IntelligenceLabProps) {
