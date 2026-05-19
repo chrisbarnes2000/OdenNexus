@@ -1,5 +1,6 @@
 import { ProjectData, NodeData, EdgeData } from '../types';
 import { IdentityManager } from './IdentityManager';
+import { normalizeText, sanitizeTemporalDate, extractYear } from './utils';
 
 export interface AuditResult {
   id: string;
@@ -249,15 +250,44 @@ export const METHODOLOGY_RULES: AuditRule[] = [
     targetPhaseId: 'ph3',
     check: (project, { nodes }) => {
       const verifiedEvents = nodes.filter(n => !n.placeholder && n.type === 'event');
-      const noDate = verifiedEvents.filter(n => !(n.description || '').match(/\d{4}/));
+      const yearRegex = /\d{4}/;
+      const noDate = verifiedEvents.filter(n => {
+        const inDesc = yearRegex.test(n.description || '');
+        const inLabel = yearRegex.test(n.label || '');
+        const inDate = yearRegex.test(n.date || '');
+        return !inDesc && !inLabel && !inDate;
+      });
       const pass = noDate.length === 0 || verifiedEvents.length === 0;
       return {
         pass,
         detail: pass 
-          ? 'Event nodes have temporal markers.' 
-          : `${noDate.length} confirmed events lack year markers in their description.`,
+          ? 'Confirmed event nodes possess the required temporal grounding (4-digit year markers).' 
+          : `${noDate.length} confirmed events lack year markers in their classification profile (Label, Description, or Temporal Date).`,
         failingNodeIds: noDate.map(n => n.id)
       };
+    },
+    quickFix: (project) => {
+      const updatedNodes = project.nodes.map(node => {
+        let nextDate = node.date || "";
+        const isLowPrecision = nextDate && nextDate.length === 4;
+        
+        if (!nextDate || nextDate.trim() === "" || isLowPrecision) {
+          const foundInLabel = sanitizeTemporalDate(node.label);
+          const foundInDesc = sanitizeTemporalDate(node.description);
+          const bestFound = foundInDesc.length > foundInLabel.length ? foundInDesc : foundInLabel;
+          
+          if (bestFound && bestFound.length >= nextDate.length) {
+            nextDate = bestFound;
+          }
+        }
+
+        const sanitized = sanitizeTemporalDate(nextDate);
+        if (sanitized !== node.date) {
+          return { ...node, date: sanitized };
+        }
+        return node;
+      });
+      return { ...project, nodes: updatedNodes };
     }
   }
 ];

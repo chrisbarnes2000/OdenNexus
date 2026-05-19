@@ -148,6 +148,7 @@ export default function EvidenceWorkbench({
           {visibleSubTabs.map((tab) => (
             <button
               key={tab.id}
+              id={`evidence-subnav-${tab.id}`}
               onClick={() => {
                 setActiveSubTab(tab.id as any);
                 if (tab.id !== 'context' && onClearSection) onClearSection();

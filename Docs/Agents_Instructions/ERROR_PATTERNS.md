@@ -88,10 +88,12 @@ Using `obj.field?.toLowerCase().includes(...)` will STILL CRASH if `obj.field` i
 - Use safe navigation with logical OR fallback: `(obj.field || "").toLowerCase().includes(...)`
 - Use optional chaining with multiple guards: `obj.field?.toLowerCase()?.includes(...)`
 - Preferred pattern for consistency: `(field || "").toLowerCase()`
+- For AI-generated arrays (results from `ExtractionEngine`): Always use `(result.array || [])` before calling `.length` or `.map()`.
+- Use `normalizeText(text)` helper from `utils.ts` to centralize safe casing.
 
 **Prevention:**
 - Always assume structural inputs (imports, props) can have missing fields.
-- Apply safe fallbacks (`""`) globally for string operations on data-driven fields.
+- Apply safe fallbacks (`""` or `[]`) globally for operations on data-driven fields.
 - Add TypeScript optional indicators (`?`) to node and entity property definitions.
 
 **Severity:** High. This is a runtime crash that breaks rendering or processing cycles.

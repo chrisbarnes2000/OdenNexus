@@ -156,6 +156,58 @@ export default function OverlayManager({
       {!project.settings.hasSeenOnboarding && (
         <TutorialManager 
           key="tutorial-manager"
+          onStepChange={(stepIndex) => {
+            switch (stepIndex) {
+              case 0:
+                ui.setActiveTab('guide');
+                break;
+              case 1:
+                ui.setActiveTab('evidence');
+                break;
+              case 2:
+                ui.setActiveTab('evidence');
+                ui.setEvidenceSubTab('capture');
+                break;
+              case 3:
+                ui.setActiveTab('evidence');
+                ui.setEvidenceSubTab('ledger');
+                break;
+              case 4:
+                ui.setActiveTab('blueprint');
+                break;
+              case 5:
+                ui.setActiveTab('blueprint');
+                ui.setIntegritySubTab('schema');
+                break;
+              case 6:
+                ui.setActiveTab('blueprint');
+                ui.setIntegritySubTab('remedy');
+                break;
+              case 7:
+                ui.setActiveTab('analysis');
+                break;
+              case 8:
+                ui.setActiveTab('analysis');
+                ui.setIntelligenceSubTab('leads');
+                break;
+              case 9:
+                ui.setActiveTab('analysis');
+                ui.setIntelligenceSubTab('briefing');
+                break;
+              case 10:
+                ui.setActiveTab('map');
+                break;
+              case 11:
+              case 12:
+              case 13:
+              case 14:
+                ui.setActiveTab('blueprint');
+                ui.setIntegritySubTab('schema');
+                break;
+              default:
+                break;
+            }
+          }}
           onComplete={() => {
             setProject(prev => executeTransaction(
               prev,

@@ -1,6 +1,6 @@
 import { ProjectData, NodeData, EdgeData, NodeType, Proposal, DocumentData, SourceData, ContextSection } from '../types';
 import { Guardian } from './Guardian';
-import { normalizeText } from './utils';
+import { normalizeText, sanitizeTemporalDate, extractYear } from './utils';
 
 import { IdentityManager } from './IdentityManager';
 
@@ -114,6 +114,7 @@ export const ProjectOperators = {
       ...updates,
       sources: Array.from(new Set([...(nodeA.sources || []), ...(nodeB.sources || [])])),
       tags: Array.from(new Set([...(nodeA.tags || []), ...(nodeB.tags || [])])),
+      aliases: Array.from(new Set([...(nodeA.aliases || []), ...(nodeB.aliases || []), nodeB.label])),
     };
 
     // Edge redirection
@@ -146,5 +147,113 @@ export const ProjectOperators = {
     const nameVariants = { ...(project.nameVariants || {}) };
     nameVariants[variant] = canonical;
     return Guardian.protect({ ...project, nameVariants });
+  },
+
+  /**
+   * SYNC TEMPORAL ANCHORS
+   * Audits all nodes and attempts to extract precise dates (YYYY-MM-DD) or years (YYYY).
+   * Scans labels and descriptions if explicit temporal markers are missing.
+   */
+  syncTemporalAnchors(project: ProjectData): ProjectData {
+    const updatedNodes = project.nodes.map(node => {
+      let nextDate = node.date || "";
+      
+      // If date is missing or low-precision (just year), try to find higher precision in label/description
+      const isLowPrecision = nextDate && nextDate.length === 4;
+      
+      if (!nextDate || nextDate.trim() === "" || isLowPrecision) {
+        const foundInLabel = sanitizeTemporalDate(node.label);
+        const foundInDesc = sanitizeTemporalDate(node.description);
+        
+        // Only override if we found something, and prioritize description (often contains more detail)
+        // or if we were at low precision and found high precision
+        const bestFound = foundInDesc.length > foundInLabel.length ? foundInDesc : foundInLabel;
+        
+        if (bestFound && bestFound.length >= nextDate.length) {
+          nextDate = bestFound;
+        }
+      }
+
+      // Final pass: ensure existing dates are standardized
+      if (nextDate) {
+        nextDate = sanitizeTemporalDate(nextDate);
+      }
+
+      // Only update if changed
+      if (nextDate !== node.date) {
+        return { ...node, date: nextDate };
+      }
+      return node;
+    });
+
+    return Guardian.protect({ ...project, nodes: updatedNodes });
+  },
+
+  /**
+   * RESOLVE COHESION CONFLICT
+   * Unified interface for resolving identity overlaps via different investigative strategies.
+   */
+  resolveCohesionConflict(
+    project: ProjectData, 
+    action: 'merge' | 'alias' | 'link' | 'distinct',
+    sourceId: string,
+    targetId: string,
+    options?: { label?: string, type?: NodeType }
+  ): ProjectData {
+    const sourceNode = project.nodes.find(n => n.id === sourceId);
+    if (!sourceNode) return project;
+
+    switch (action) {
+      case 'merge':
+        // Full structural merge
+        return this.mergeNodes(project, targetId, sourceId, { type: options?.type });
+      
+      case 'alias':
+        // Soft merge: convert specific node to an alias of target
+        const targetNode = project.nodes.find(n => n.id === targetId);
+        if (!targetNode) return project;
+        
+        const updatedTarget = {
+          ...targetNode,
+          aliases: Array.from(new Set([...(targetNode.aliases || []), sourceNode.label, ...(sourceNode.aliases || [])]))
+        };
+        
+        // Repoint edges before removing
+        let nextP = { ...project };
+        nextP.edges = nextP.edges.map(e => ({
+          ...e,
+          from: e.from === sourceId ? targetId : e.from,
+          to: e.to === sourceId ? targetId : e.to
+        })).filter(e => e.from !== e.to);
+        
+        nextP.nodes = nextP.nodes.map(n => n.id === targetId ? updatedTarget : n);
+        nextP.nodes = nextP.nodes.filter(n => n.id !== sourceId);
+        return Guardian.protect(nextP);
+
+      case 'link':
+        // Individual nodes linked via identity-claim edge
+        const edge: EdgeData = {
+          from: sourceId,
+          to: targetId,
+          type: 'SAME_AS',
+          label: options?.label || 'Identity Cohesion',
+          weight: 1,
+          cohesionType: 'identity'
+        };
+        return this.addEdge(project, edge);
+
+      case 'distinct':
+        // Explicitly white-list as distinct entities
+        const pairTag = `distinct_${sourceId}_${targetId}`;
+        const updatedNodes = project.nodes.map(n => 
+          (n.id === sourceId || n.id === targetId) 
+            ? { ...n, tags: Array.from(new Set([...n.tags, 'explicitly_distinct', pairTag])) } 
+            : n
+        );
+        return Guardian.protect({ ...project, nodes: updatedNodes });
+
+      default:
+        return project;
+    }
   }
 };

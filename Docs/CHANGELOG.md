@@ -1,7 +1,41 @@
 # Changelog
 
+## [0.6.3-proto] - 2026-05-19
+### Added
+- **System Operations Hub**: Upgraded the standard changelog modal in `QuickStart.tsx` into an advanced multi-pane Operations & Maintenance Console. Contains a live Briefing Log, an interactive Kanban Milestone Board, and a QA Diagnostics Feedback editor.
+- **Trace Feedback Optimizer**: Built an interactive GitHub Issue pre-compiler inside the operations modal. Packs description, severity tags, and a transparent debug payload into a preconfigured URL that launches the repository's issue creation page with no API keys or local storage permissions needed.
+- **Transparent Telemetry Toggle**: Synchronized live project statistics (e.g. nodes, edges, docs counts, diagnostics states) directly within the feedback console, linked to the globlal 'Vemetric Analytics & Transparency' opt-in config.
+- **rAF-Based Spotlight Tracking**: Refactored the coordinate tracking within `TutorialManager.tsx` to utilize a high-performance, smooth, continuous `requestAnimationFrame` (rAF) loop. The tracker adjusts instantly to layout transitions, side-pane animations, and smooth container scrolls with zero jitter.
+- **Onboarding Visual Polish**: Sanitized obsolete, raw character fragments from tutorial card descriptions and aligned display items with standard Lucide graphics.
+
+## [0.6.2-proto] - 2026-05-17
+### Added
+- **Legal & Judicial Framework**: Introduced new `NodeType` classifications for `prosecution`, `defense`, `judge`, and `authority`, with specialized color schemes for formal structural mapping.
+- **Authority Title Parsing**: Implemented automated detection of legal and jurisdictional titles (e.g., Judge, District Attorney, Detective) to streamline entity role classification during registry entry.
+- **Adaptive Type Inference**: Enhanced the real-time entity editor with predictive role logic that suggests structural types based on narrative context and identifier labels.
+
+## [0.6.1-proto] - 2026-05-17
+### Added
+- **Temporal Precision Engine**: Enhanced `sanitizeTemporalDate` with high-precision `YYYY-MM-DD` extraction supporting textual months (e.g., "October 14, 2022") and underscore-ISO fallback patterns (`YYYY_MM_DD`).
+- **Tactical Identity Strategies**: Integrated the refined resolution suite (Hard Merge, Alias Routing, Identity Linking, Verified Distinct) directly into the `EntityLedger` merge interface.
+- **Temporal Anchor Sync**: Launched a diagnostic synchronization tool in `EntityLedger` to automatically ground isolated entities in time and upgrade chronological depth across the registry.
+- **Automated Chronological Healing**: Enabled "Sync Temporal Anchors" as a global Quick Fix for Chronological Depth failures within the investigative `RemedyWizard`.
+- **Actor Equality Protocol**: Introduced Person-centric type mapping in `IdentityManager` to treat Suspects, Victims, Witnesses, Family, and Defendants as compatible identities, reducing redundant entity creation.
+- **Dedicated Defendant Support**: Added `defendant` as a core `NodeType` with specific legal-focused UI representation (crimson grounding).
+
+### Fixed
+- **Identity Fragmentation**: Updated extraction methodology to prioritize identity convergence across varying person roles (e.g., Suspect vs Witness).
+- **Date Parser Limitations**: Expanded coverage for various date formats encountered in raw narrative evidence, reducing the "Identity Hub" grounding failures.
+
 ## [0.6.0-proto] - 2026-05-17
 ### Added
+- **Relational Cohesion Hub**: Launched a specialized resolution module in `RemedyWizard` to manage identity overlaps via Hard Merge, Soft Alias, Identity Linking, or Distinct Marking.
+- **Node-Level Aliases**: Extended `NodeData` with an `aliases` array to support internal name variants without graph clutter.
+- **Cohesion Audit Engine**: Implemented `findCohesionConflicts` in `IdentityManager` to automatically detect structural identity collisions.
+- **Identity Linkage**: Added `cohesionType` to `EdgeData` for explicit `SAME_AS` identity claims.
+
+### Fixed
+- **RemedyWizard Crash**: Resolved `Cannot read properties of undefined (reading 'length')` by implementing robust array guards.
 - **Standardized Text Normalization**: Implemented `normalizeText` helper in `src/shared/lib/utils.ts` to centralize safe string transformations, eliminating recurring "toLowerCase of undefined" runtime crashes across all investigative modules.
 - **Version History Compression**: Refactored the `CHANGELOG.md` to provide a high-level summary of the development sprint following the 0.5.0-proto baseline, improving maintenance clarity.
 

@@ -36,7 +36,7 @@
 | `synthesis.md` | 🟡 Needs Depth | **80/100 Health**. Overview is a bit generic. Roadmap: Force more specific node-to-theme mapping. |
 
 ## 🏗 Overall System Health
-**Calculated Health Score:** 94/100
-**Priority 1:** Audit Remedy Wizard (UI for batch integrity remediation).
-**Priority 2:** Scale Graph Performance (>1000 nodes via Worker/Cache).
-**Priority 3:** Interactive Intelligence Briefings (Real-time AI synthesis).
+**Calculated Health Score:** 95/100
+**Priority 1:** Scale Graph Performance (>1000 nodes via Worker/Cache).
+**Priority 2:** Interactive Intelligence Briefings (Real-time AI synthesis).
+**Priority 3:** Narrative Causality Mapping (Temporal proximity analysis).

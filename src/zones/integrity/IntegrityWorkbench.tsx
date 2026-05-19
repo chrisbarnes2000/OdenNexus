@@ -139,6 +139,7 @@ export default function IntegrityWorkbench({
           {subTabs.map((tab) => (
             <button
               key={tab.id}
+              id={`integrity-subnav-${tab.id}`}
               onClick={() => setActiveSubTab(tab.id)}
               className={cn(
                 "flex items-center gap-3 px-8 py-5 rounded-t-2xl transition-all relative border border-b-bg min-w-[200px]",

@@ -11,9 +11,14 @@ import {
   ShieldAlert,
   Sparkles,
   Zap,
-  Fingerprint,
+  TrendingUp,
+  Shield,
+  Fingerprint, 
   Activity,
-  Target
+  Target,
+  Plus,
+  Terminal,
+  Map
 } from 'lucide-react';
 import { twMerge } from 'tailwind-merge';
 import { clsx, type ClassValue } from 'clsx';
@@ -30,7 +35,7 @@ interface Step {
   color: string;
 }
 
-const BASIC_STEPS_COUNT = 5;
+const BASIC_STEPS_COUNT = 11;
 
 const STEPS: Step[] = [
   {
@@ -41,30 +46,72 @@ const STEPS: Step[] = [
   },
   {
     title: "The Evidence Workbench",
-    description: "The 'Evidence' tab [☰] is your primary landing zone. Import PDF records, unstructured text, or archival documents. Use Smart Import to extract entities automatically.",
+    description: "The 'Evidence' tab is your primary landing zone. Import PDF records, unstructured text, or archival documents. Use Smart Import to extract entities automatically.",
     targetId: "nav-evidence",
     icon: <Database size={48} />,
     color: "#5a8fc4"
   },
   {
+    title: "Information Capture",
+    description: "Use the built-in Smart Extraction engine to ingest raw files or text. The system automatically detects and frames emerging entities, dates, and locations.",
+    targetId: "evidence-subnav-capture",
+    icon: <Plus size={48} />,
+    color: "#5a8fc4"
+  },
+  {
+    title: "Entity Ledger",
+    description: "Access the complete, queryable inventory of all registered actors and institutions. Keep your structured entities completely indexed with direct source verification.",
+    targetId: "evidence-subnav-ledger",
+    icon: <Terminal size={48} />,
+    color: "#5a8fc4"
+  },
+  {
     title: "The Integrity Workbench",
-    description: "The 'Integrity' tab [☷] is where you define your methodology. Use the Blueprint to set regulatory frameworks and the Nexus Registry to audit your entities and verify identities.",
+    description: "The 'Integrity' tab is where you define methodology. Audit system health, run remedy protocols, and verify extraction anchors.",
     targetId: "nav-blueprint",
     icon: <Layers size={48} />,
     color: "#7a9e7e"
   },
   {
+    title: "System Health Diagnostic",
+    description: "Scan your investigative data structure for methodology inconsistencies. Gauge isolated entities, find missing evidentiary anchors, and identify structural anomalies.",
+    targetId: "integrity-subnav-schema",
+    icon: <Activity size={48} />,
+    color: "#7a9e7e"
+  },
+  {
+    title: "Remedy Protocol",
+    description: "The 'Remedy Protocol' allows you to batch-resolve structural divergence. It identifies disconnected logic and suggests relational healing.",
+    targetId: "integrity-subnav-remedy",
+    icon: <Shield size={48} />,
+    color: "#7a9e7e"
+  },
+  {
     title: "The Intelligence Lab",
-    description: "The 'Intelligence Lab' [✧] provides analytical synthesis. Perform contradiction scans, generate case briefings, and review AI proposals for structural gaps.",
+    description: "The 'Intelligence' tab provides analytical synthesis. Review Background Intel, generate briefings, and explore the Network Nexus.",
     targetId: "nav-analysis",
     icon: <BrainCircuit size={48} />,
     color: "var(--color-accent)"
   },
   {
+    title: "Background Intel",
+    description: "The 'Background Intel' tab offers AI-generated neural structural proposals. Map these leads to specific investigation phases to ensure methodology alignment.",
+    targetId: "intelligence-subnav-leads",
+    icon: <TrendingUp size={48} />,
+    color: "var(--color-accent)"
+  },
+  {
+    title: "Cognitive Briefing",
+    description: "Synthesize your research into narrative reports. The Briefing engine identifies structural silence and recommends discovery leads based on your findings.",
+    targetId: "intelligence-subnav-briefing",
+    icon: <BrainCircuit size={48} />,
+    color: "var(--color-accent)"
+  },
+  {
     title: "Nexus Map View",
-    description: "Visualize your network in the 'Map' tab [◈]. Use Heatmap Mode to dim verified facts and highlight 'Hunches' (Gap nodes) that require further investigation.",
+    description: "Visualize your network in the 'Map' tab. Use Heatmap Mode to dim verified facts and highlight 'Hunches' (Gap nodes) that require further investigation.",
     targetId: "nav-map",
-    icon: <Zap size={48} />,
+    icon: <Map size={48} />,
     color: "#a04040"
   },
   // Advanced Steps
@@ -100,23 +147,70 @@ const STEPS: Step[] = [
 
 interface TutorialManagerProps {
   onComplete: () => void;
+  onStepChange?: (stepIndex: number) => void;
 }
 
-export default function TutorialManager({ onComplete }: TutorialManagerProps) {
+export default function TutorialManager({ onComplete, onStepChange }: TutorialManagerProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [targetRect, setTargetRect] = useState<DOMRect | null>(null);
 
+  // Sync parent layout when step changes, and use sub-pixel accurate continuous rAF coordinate tracking.
+  // This aligns perfectly with scroll changes, tab mountings, and layouts dynamically.
   useEffect(() => {
     const step = STEPS[currentStep];
-    if (step.targetId) {
-      const el = window.document.getElementById(step.targetId);
-      if (el) {
-        setTargetRect(el.getBoundingClientRect());
-      }
-    } else {
-      setTargetRect(null);
+    
+    // Explicitly notify parent of step navigation
+    if (onStepChange) {
+      onStepChange(currentStep);
     }
-  }, [currentStep]);
+    
+    if (!step.targetId) {
+      setTargetRect(null);
+      return;
+    }
+
+    let active = true;
+    let lastRect: DOMRect | null = null;
+    let scrollTriggered = false;
+
+    const track = () => {
+      if (!active) return;
+
+      const el = window.document.getElementById(step.targetId!);
+      if (el) {
+        // Automatically scroll to the target element once per step transition
+        if (!scrollTriggered) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          scrollTriggered = true;
+        }
+
+        const rect = el.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          // Compare with last rect to avoid recursive state-triggered CPU waste
+          if (!lastRect || 
+              lastRect.top !== rect.top || 
+              lastRect.left !== rect.left || 
+              lastRect.width !== rect.width || 
+              lastRect.height !== rect.height) {
+            setTargetRect(rect);
+            lastRect = rect;
+          }
+        }
+      } else {
+        setTargetRect(null);
+        lastRect = null;
+      }
+
+      requestAnimationFrame(track);
+    };
+
+    // Begin real-time tracking
+    requestAnimationFrame(track);
+
+    return () => {
+      active = false;
+    };
+  }, [currentStep, onStepChange]);
 
   const handleNext = () => {
     if (currentStep < STEPS.length - 1) {

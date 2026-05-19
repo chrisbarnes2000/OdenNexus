@@ -7,7 +7,7 @@ interface IntelligenceLabProps {
   setProject: (project: ProjectData) => void;
   onSelectNode: (id: string) => void;
   ui: any;
-  initialSubTab?: 'capture' | 'synthesis' | 'strategy' | 'verification';
+  initialSubTab?: 'leads' | 'briefing' | 'nexus' | 'foia' | null;
   onClearSubTab?: () => void;
   targetPhaseId?: string | null;
   onClearPhaseId?: () => void;

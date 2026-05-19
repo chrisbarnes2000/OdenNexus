@@ -168,7 +168,7 @@ export default function App() {
               exit={{ opacity: 0 }}
               className="flex-1"
             >
-              <QuickStart />
+              <QuickStart project={project} setProject={setProject} />
             </motion.div>
           )}
 

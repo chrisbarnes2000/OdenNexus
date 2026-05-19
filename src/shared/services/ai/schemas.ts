@@ -12,7 +12,7 @@ export const IMPORT_SCHEMA = {
           type: { 
             type: Type.STRING, 
             description: "The most specific category from the allowed list.",
-            enum: ['actor', 'institution', 'event', 'gap', 'location', 'document', 'financial', 'media', 'witness', 'suspect', 'law', 'science', 'family', 'network', 'period', 'alias', 'rumor', 'pattern', 'concept', 'object', 'case']
+            enum: ['actor', 'institution', 'event', 'gap', 'location', 'document', 'financial', 'media', 'witness', 'suspect', 'law', 'science', 'family', 'network', 'period', 'victim', 'rumor', 'pattern', 'concept', 'object', 'case']
           },
           description: { type: Type.STRING, description: "A detailed summary of the entity's role in the investigation. NO reasoning or justification here. Max 20 words." },
           placeholder: { type: Type.BOOLEAN },
@@ -120,7 +120,7 @@ export const PROPOSAL_SCHEMA = {
               type: { 
                 type: Type.STRING, 
                 description: "The exact node type from the allowed list.",
-                enum: ['actor', 'institution', 'event', 'gap', 'location', 'document', 'financial', 'media', 'witness', 'suspect', 'law', 'science', 'family', 'network', 'period', 'alias', 'rumor', 'pattern', 'concept', 'object', 'case']
+                enum: ['actor', 'institution', 'event', 'gap', 'location', 'document', 'financial', 'media', 'witness', 'suspect', 'law', 'science', 'family', 'network', 'period', 'victim', 'rumor', 'pattern', 'concept', 'object', 'case']
               },
               description: { type: Type.STRING, description: "Detailed description of the node. Max 15 words." },
               phaseId: { type: Type.STRING, description: "The blueprint phase ID (ph1-ph6)." },

@@ -1,8 +1,9 @@
 export type NodeType = 
   | 'case' | 'actor' | 'institution' | 'gap' | 'location' | 'event' | 'media' 
   | 'document' | 'concept' | 'object' | 'relation' | 'financial' 
-  | 'witness' | 'suspect' | 'law' | 'science' | 'family' 
-  | 'network' | 'period' | 'alias' | 'rumor' | 'pattern';
+  | 'witness' | 'suspect' | 'law' | 'science' | 'family' | 'defendant'
+  | 'prosecution' | 'defense' | 'judge' | 'authority'
+  | 'network' | 'period' | 'victim' | 'rumor' | 'pattern';
 
 export interface NodeSource {
   label: string;
@@ -25,6 +26,7 @@ export interface NodeData {
   confidence?: 'high' | 'medium' | 'low';
   isLocked?: boolean;
   isMaster?: boolean;
+  aliases?: string[]; // Internal name variants for the same entity
   x: number;
   y: number;
   fx?: number | null;
@@ -40,6 +42,7 @@ export interface EdgeData {
   date?: string; // For temporal playback
   confidence?: 'high' | 'medium' | 'low';
   isLocked?: boolean;
+  cohesionType?: 'identity' | 'relational' | 'temporal'; 
 }
 
 export interface ContextSection {
@@ -161,6 +164,7 @@ export interface ProjectData {
   hasRunDiagnostic?: boolean;
   proposals: Proposal[];
   briefing?: string;
+  briefingHistory?: { id: string; timestamp: number; content: string }[];
   contradictions?: Contradiction[];
   pendingImports?: PendingImport[];
   nameVariants?: Record<string, string>; // Maps variant labels to canonical labels

@@ -1,7 +1,7 @@
 {
   "name": "oden-nexus",
   "private": true,
-  "version": "0.6.0-proto",
+  "version": "0.6.3-proto",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",

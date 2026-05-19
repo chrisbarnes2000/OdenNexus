@@ -5,7 +5,7 @@ export function useUIState() {
   const [activeTab, setActiveTab] = useState('guide');
   const [evidenceSubTab, setEvidenceSubTab] = useState<'context' | 'docs' | 'ledger' | 'capture' | null>(null);
   const [integritySubTab, setIntegritySubTab] = useState<'schema' | 'remedy' | 'verification' | null>(null);
-  const [intelligenceSubTab, setIntelligenceSubTab] = useState<'synthesis' | 'strategy' | null>(null);
+  const [intelligenceSubTab, setIntelligenceSubTab] = useState<'leads' | 'foia' | 'briefing' | 'nexus' | null>(null);
   const [strategyPhaseId, setStrategyPhaseId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string, type: 'success' | 'error' | 'info' } | null>(null);
   const [selectedNodeIds, setSelectedNodeIds] = useState<Set<string>>(new Set());

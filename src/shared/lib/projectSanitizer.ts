@@ -66,6 +66,24 @@ export function sanitizeProject(data: any): ProjectData {
       sanitized.settings.theme = 'system';
   }
 
+  // Migrate legacy data
+  sanitized.nodes = sanitized.nodes.map((node: any) => {
+    let updatedNode = { ...node };
+    // Migrate legacy 'alias' type to 'victim'
+    if (updatedNode.type === 'alias') {
+      updatedNode.type = 'victim';
+    }
+    // Ensure aliases array exists for internal name consistency
+    if (!updatedNode.aliases) {
+      updatedNode.aliases = [];
+    }
+    // Ensure tags array exists
+    if (!updatedNode.tags) {
+      updatedNode.tags = [];
+    }
+    return updatedNode;
+  });
+
   // Final Pass: Clean up corrupted binary data from JSON imports
   sanitized.documents = sanitized.documents.map((doc: any) => {
     if (doc.blob && !(doc.blob instanceof Blob)) {

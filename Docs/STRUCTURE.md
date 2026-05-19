@@ -77,11 +77,11 @@ Technical controls, API management, and project persistence.
     - `useProjectActions`: High-level project state mutations.
 - **Lib**: Core utilities and type-safe helpers.
   - `Guardian.ts`: Relational/Structural enforcement middleware (Write-time protection).
-  - `IdentityManager.ts`: Fuzzy matching and canonical identity resolution.
   - `projectSanitizer.ts`: Legacy data migration and structural normalization engine.
   - `transactionUtils.ts`: Redux-like transaction standard for state modifications (Now guarded).
-  - `projectOperators.ts`: Atomic pure functions for safe state mutation.
-  - `utils.ts`: Standardized text normalization (`normalizeText`) and UI layout helpers.
+  - `projectOperators.ts`: Atomic pure functions for safe state mutation (Enhanced for identity/cohesion).
+  - `IdentityManager.ts`: Centralized fuzzy matching, canonical resolution, and Cohesion Audit engine.
+  - `utils.ts`: Standardized text normalization (`normalizeText`), high-precision temporal parsing (`sanitizeTemporalDate`), and UI layout helpers.
   - `integrityUtils.ts`: Forensic Audit engine for methodology verification.
   - `integrityRules.ts`: Methodology rule definitions.
 - **Services**: External API integrations.

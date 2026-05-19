@@ -10,7 +10,8 @@ import {
   AlertCircle,
   Sparkles,
   Zap,
-  RefreshCw
+  RefreshCw,
+  Layers
 } from 'lucide-react';
 import { NodeData, NodeType } from '../../types';
 import { NODE_TYPES, PHASES } from '../../constants';
@@ -133,6 +134,21 @@ export default function NodeEditor({ node, onSave, onDelete, onClose, onResynthe
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
             <label className="text-[10px] font-bold text-muted uppercase tracking-widest flex items-center gap-2">
+              <Layers size={12} /> Strategic Methodology Phase
+            </label>
+            <select 
+              className="w-full bg-bg border border-border rounded-lg px-4 py-2.5 text-[13px] outline-none focus:border-accent transition-all"
+              value={formData.phaseId || ''}
+              onChange={e => setFormData({ ...formData, phaseId: e.target.value })}
+            >
+              <option value="">Unlinked (Baseline)</option>
+              {PHASES.map(p => (
+                <option key={p.id} value={p.id}>Phase {p.num}: {p.title}</option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-2">
+            <label className="text-[10px] font-bold text-muted uppercase tracking-widest flex items-center gap-2">
               <Calendar size={12} /> Date Anchor
             </label>
             <input 
@@ -143,6 +159,9 @@ export default function NodeEditor({ node, onSave, onDelete, onClose, onResynthe
               onChange={e => setFormData({ ...formData, date: e.target.value })}
             />
           </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
             <label className="text-[10px] font-bold text-muted uppercase tracking-widest flex items-center gap-2">
               <AlertCircle size={12} /> Integrity Status

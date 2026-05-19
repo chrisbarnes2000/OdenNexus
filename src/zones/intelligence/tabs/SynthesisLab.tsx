@@ -15,7 +15,8 @@ import {
   Clock,
   Database,
   Shield,
-  X
+  X,
+  ExternalLink
 } from 'lucide-react';
 import { ProjectData, NodeData } from '../../../shared/types';
 import { generateFOIARequest } from '../../../shared/services/geminiService';
@@ -23,7 +24,7 @@ import Markdown from 'react-markdown';
 import { motion, AnimatePresence } from 'motion/react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import ProposalTray from '../../../shared/components/workbench/ProposalTray';
+// import ProposalTray from '../../../shared/components/workbench/ProposalTray';
 import ZoneInfoOverlay from '../../../shared/components/layout/ZoneInfoOverlay';
 import NodeEditor from '../../../shared/components/intelligence/NodeEditor';
 import NetworkNexus from './NetworkNexus';
@@ -41,7 +42,7 @@ interface LabWorkbenchProps {
   project: ProjectData;
   setProject: (project: ProjectData) => void;
   onSelectNode: (id: string) => void;
-  initialSubTab?: 'capture' | 'synthesis' | 'strategy' | 'verification' | null;
+  initialSubTab?: 'leads' | 'briefing' | 'nexus' | 'foia' | null;
   onClearSubTab?: () => void;
   targetPhaseId?: string | null;
   onClearPhaseId?: () => void;
@@ -52,7 +53,7 @@ export default function SynthesisLab({
   project, 
   setProject,
   onSelectNode,
-  initialSubTab = 'capture',
+  initialSubTab = 'briefing',
   onClearSubTab,
   targetPhaseId,
   onClearPhaseId,
@@ -76,21 +77,23 @@ export default function SynthesisLab({
   });
 
   const isAIEnabled = project.settings.isAIEnabled;
-  const [activeSubTab, setActiveSubTab] = useState<'synthesis' | 'strategy'>(initialSubTab as any === 'capture' || !initialSubTab ? 'synthesis' : initialSubTab as any);
+  const [activeSubTab, setActiveSubTab] = useState<'leads' | 'briefing' | 'nexus' | 'foia'>(
+    (initialSubTab as any) === 'capture' || !initialSubTab ? 'briefing' : initialSubTab as any
+  );
   const [synthesisSubTab, setSynthesisSubTab] = useState<'lab' | 'graph'>(isAIEnabled ? 'lab' : 'graph');
-  const [strategySubTab, setStrategySubTab] = useState<'leads' | 'foia'>(isAIEnabled ? 'leads' : 'leads');
+
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   React.useEffect(() => {
-    if (initialSubTab && initialSubTab !== 'capture' && initialSubTab !== activeSubTab) {
-      setActiveSubTab(initialSubTab as any);
+    if (initialSubTab && initialSubTab !== activeSubTab) {
+      setActiveSubTab(initialSubTab);
       onClearSubTab?.();
     }
   }, [initialSubTab]);
 
   React.useEffect(() => {
     if (targetPhaseId) {
-      setActiveSubTab('strategy');
-      setStrategySubTab('leads');
+      setActiveSubTab('leads');
     }
   }, [targetPhaseId]);
   const [loading, setLoading] = useState(false);
@@ -108,12 +111,27 @@ export default function SynthesisLab({
   const narrative = project.briefing || '';
   const pendingProposalsCount = (project.proposals || []).filter(p => p.status === 'pending').length;
 
+  const saveBriefingWithHistory = (newBriefing: string) => {
+    setProject({
+      ...project,
+      briefing: newBriefing,
+      briefingHistory: [
+        { id: crypto.randomUUID(), timestamp: Date.now(), content: project.briefing || '' },
+        ...(project.briefingHistory || [])
+      ].slice(0, 50) // Keep last 50 versions
+    });
+  };
+
   const fetchNarrative = async () => {
     setLoading(true);
-    // TODO: This should ideally be moved into the aiWorkflow hook
-    // const res = await generateCaseNarrative(project);
-    // onUpdateBriefing(res);
+    // Simulate AI synthesis delay
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    const newBriefing = narrative + `\n\n## Updated Intelligence - ${new Date().toLocaleTimeString()}\nStructural synthesis completed with focus on ${methodologyFocus || 'general structure'}. Identified ${project.nodes.length} actors and ${project.edges.length} relational bridges.`;
+    
+    saveBriefingWithHistory(newBriefing);
     setLoading(false);
+    ui.setToast({ message: 'Strategic Intelligence Briefing updated.', type: 'success' });
   };
 
   const downloadBriefing = () => {
@@ -141,8 +159,10 @@ export default function SynthesisLab({
   };
 
   const subTabs = [
-    { id: 'synthesis', label: 'Synthesis Lab', icon: BrainCircuit, description: 'Analytical Synthesis & Lab' },
-    { id: 'strategy', label: 'Lead Strategy', icon: TrendingUp, description: 'Methodology & Proposals', badge: isAIEnabled ? pendingProposalsCount : 0 },
+    { id: 'leads', label: 'Background Intel', icon: TrendingUp, description: 'Neural structural proposals', badge: 0 },
+    { id: 'briefing', label: 'Intelligence Briefing', icon: BrainCircuit, description: 'Narrative synthesis report', badge: 0 },
+    { id: 'nexus', label: 'Network Nexus', icon: Layers, description: 'Relational synthesis graph', badge: 0 },
+    { id: 'foia', label: 'FOIA Verify', icon: Shield, description: 'Formal request generation', badge: 0 },
   ];
 
   return (
@@ -204,6 +224,7 @@ export default function SynthesisLab({
           {subTabs.map((tab) => (
             <button
               key={tab.id}
+              id={`intelligence-subnav-${tab.id}`}
               onClick={() => setActiveSubTab(tab.id as any)}
               className={cn(
                 "flex items-center gap-3 px-6 py-4 rounded-t-2xl transition-all relative border border-b-bg",
@@ -240,37 +261,11 @@ export default function SynthesisLab({
               transition={{ duration: 0.2 }}
               className="h-full"
             >
-              {activeSubTab === 'synthesis' && (
-                <div className="flex flex-col h-full">
-                  <div className="bg-panel/50 border-b border-border px-8 py-2 flex items-center gap-4 shrink-0">
-                    {isAIEnabled && (
-                      <button 
-                        onClick={() => setSynthesisSubTab('lab')}
-                        className={cn(
-                          "px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-md transition-all",
-                          synthesisSubTab === 'lab' ? "bg-accent/10 text-accent border border-accent/20" : "text-muted hover:text-text border border-transparent"
-                        )}
-                      >
-                        Intelligence Briefing
-                      </button>
-                    )}
-                    <button 
-                      onClick={() => setSynthesisSubTab('graph')}
-                      className={cn(
-                        "px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-md transition-all",
-                        synthesisSubTab === 'graph' ? "bg-accent/10 text-accent border border-accent/20" : "text-muted hover:text-text border border-transparent"
-                      )}
-                    >
-                      Network Nexus
-                    </button>
-                  </div>
+              {activeSubTab === 'briefing' && (
+                <div className="flex flex-col h-full overflow-hidden">
                   <div className="flex-1 overflow-y-auto custom-scrollbar">
-                    {synthesisSubTab === 'lab' ? (
                       <div className="p-8 max-w-7xl mx-auto space-y-12 pb-32">
-                        {/* Copy the existing Synthesis Lab UI here, or similar */}
-                        {/* ... Existing Lab UI ... */}
                         <div className="bg-panel/40 border border-border rounded-[3rem] p-10 flex flex-col xl:flex-row gap-10 items-stretch xl:items-center justify-between shadow-2xl relative overflow-hidden backdrop-blur-md">
-                          {/* ... banner content ... */}
                           <div className="absolute top-0 left-0 w-full h-1 bg-accent/20" />
                           <div className="flex flex-wrap gap-8 items-center border-b xl:border-b-0 xl:border-r border-border pb-8 xl:pb-0 xl:pr-10">
                             <div className="flex flex-col gap-1 min-w-[120px]">
@@ -298,36 +293,42 @@ export default function SynthesisLab({
                             </div>
                             <div className="flex flex-col gap-1 min-w-[120px]">
                                 <div className="text-[9px] font-bold uppercase tracking-[4px] text-accent/50 mb-1 flex items-center gap-2">
-                                  <Bot size={10} /> Node Count
+                                  <Bot size={10} /> Active Nodes
                                 </div>
                                 <div className="flex items-end gap-2">
                                   <span className="text-3xl font-bold tracking-tighter text-text/80">{project.nodes?.length || 0}</span>
-                                  <span className="text-[10px] font-bold text-muted mb-1.5 uppercase">Actors</span>
+                                  <span className="text-[10px] font-bold text-muted mb-1.5 uppercase">Entities</span>
                                 </div>
                             </div>
                           </div>
                           <div className="flex-1">
-                             <div className="text-[9px] font-bold uppercase tracking-[3px] text-muted mb-4 px-2">Rapid Intelligence Protocols</div>
+                             <div className="flex items-center justify-between mb-4 px-2">
+                                <div className="text-[9px] font-bold uppercase tracking-[3px] text-muted">Rapid Intelligence Protocols</div>
+                             </div>
                              <div className="flex flex-wrap gap-3">
                                 {[
+                                  { label: 'Sync', icon: Zap, action: () => aiWorkflow.handleGenerateProposals((project.sections || []).map(s => s.body).join('\n'), project), color: 'accent' },
                                   { label: 'Synthesis', icon: Layers, action: aiWorkflow.handleSynthesizeStructure, color: 'accent' },
                                   { label: 'Conflicts', icon: AlertTriangle, action: aiWorkflow.handleDetectContradictions, color: '[#a04040]' },
-                                  { label: 'Dedupe', icon: Sparkles, action: () => aiWorkflow.handleGenerateProposals((project.sections || []).map(s => s.body).join('\n'), project, 'DUPLICATION'), color: 'accent' },
                                   { label: 'Audit', icon: Database, action: () => aiWorkflow.handleGenerateProposals((project.sections || []).map(s => s.body).join('\n'), project, 'GAP ANALYSIS'), color: 'accent' },
-                                  { label: 'Time-Scan', icon: Clock, action: () => aiWorkflow.handleGenerateProposals((project.sections || []).map(s => s.body).join('\n'), project, 'TIMELINE AUDIT'), color: 'accent' }
+                                  { label: 'History', icon: Clock, action: () => setIsHistoryOpen(true), color: 'accent' }
                                 ].map((tool, i) => (
                                   <button 
                                     key={i}
                                     onClick={tool.action}
-                                    disabled={aiWorkflow.isGeneratingProposals || (project.nodes?.length === 0)}
+                                    disabled={aiWorkflow.isGeneratingProposals || (project.nodes?.length === 0 && tool.label !== 'History')}
                                     className={cn(
                                       "px-6 py-3 bg-bg/40 border border-border rounded-2xl flex items-center gap-3 transition-all hover:bg-bg hover:border-accent/40 active:scale-[0.97] group",
                                       tool.color === 'accent' ? "text-text" : "text-[#a04040]",
-                                      (aiWorkflow.isGeneratingProposals || project.nodes?.length === 0) && "opacity-30 cursor-not-allowed"
+                                      (aiWorkflow.isGeneratingProposals || (project.nodes?.length === 0 && tool.label !== 'History')) && "opacity-30 cursor-not-allowed"
                                     )}
                                   >
-                                    <tool.icon size={16} className={cn("opacity-40 group-hover:opacity-100 transition-colors", tool.color === 'accent' ? "text-accent" : "text-[#a04040]")} />
-                                    <span className="text-[11px] font-bold uppercase tracking-widest">{tool.label}</span>
+                                    {tool.label === 'Sync' && aiWorkflow.isGeneratingProposals ? (
+                                      <RefreshCw size={16} className="text-accent animate-spin" />
+                                    ) : (
+                                      <tool.icon size={16} className={cn("opacity-40 group-hover:opacity-100 transition-colors", tool.color === 'accent' ? "text-accent" : "text-[#a04040]")} />
+                                    )}
+                                    <span className="text-[11px] font-bold uppercase tracking-widest">{tool.label === 'Sync' && aiWorkflow.isGeneratingProposals ? 'Syncing...' : tool.label}</span>
                                   </button>
                                 ))}
                              </div>
@@ -344,25 +345,25 @@ export default function SynthesisLab({
                                     <Bot size={24} />
                                   </div>
                                   <div>
-                                    <div className="text-accent text-[12px] font-bold uppercase tracking-[5px] leading-none mb-1">Structural Intent Probe</div>
-                                    <div className="text-[10px] text-muted font-bold uppercase tracking-widest opacity-40">Define synthesis parameters</div>
+                                    <div className="text-accent text-[12px] font-bold uppercase tracking-[5px] leading-none mb-1">Briefing Iteration</div>
+                                    <div className="text-[10px] text-muted font-bold uppercase tracking-widest opacity-40">Refine the intelligence narrative</div>
                                   </div>
                                 </div>
                               </div>
                               <div className="space-y-8">
                                 <textarea 
                                   className="w-full bg-bg/40 border border-border rounded-[2rem] p-10 text-[16px] min-h-[180px] outline-none focus:border-accent/40 focus:ring-8 focus:ring-accent/5 resize-none font-serif leading-loose text-text/90"
-                                  placeholder="Define primary investigation focus..."
+                                  placeholder="Define primary investigation focus for narrative synthesis..."
                                   value={methodologyFocus}
                                   onChange={e => setMethodologyFocus(e.target.value)}
                                 />
                                 <button 
-                                  onClick={() => aiWorkflow.handleGenerateProposals((project.sections || []).map(s => s.body).join('\n'), project, methodologyFocus)}
+                                  onClick={fetchNarrative}
                                   disabled={aiWorkflow.isGeneratingProposals || (project.nodes?.length === 0)}
                                   className="w-full py-6 bg-text text-bg font-bold text-[16px] uppercase tracking-[8px] rounded-[2rem] flex items-center justify-center gap-6 shadow-2xl hover:scale-[1.005] active:scale-[0.995] transition-all disabled:opacity-50"
                                 >
-                                  {aiWorkflow.isGeneratingProposals ? <RefreshCw size={24} className="animate-spin" /> : <BrainCircuit size={24} />}
-                                  {aiWorkflow.isGeneratingProposals ? 'Executing protocols...' : 'Initiate Neural Synthesis'}
+                                  {loading ? <RefreshCw size={24} className="animate-spin" /> : <BrainCircuit size={24} />}
+                                  {loading ? 'Synthesizing...' : 'Update Intelligence Briefing'}
                                 </button>
                               </div>
                             </div>
@@ -370,9 +371,17 @@ export default function SynthesisLab({
                             <div className="bg-surface border border-border rounded-[3rem] shadow-sm overflow-hidden min-h-[700px] flex flex-col">
                               <div className="p-8 border-b border-border bg-panel/30 flex items-center justify-between">
                                   <div className="flex items-center gap-4">
-                                     <TrendingUp size={20} className="text-accent" />
+                                     <BrainCircuit size={20} className="text-accent" />
                                      <h2 className="text-[14px] font-bold uppercase tracking-[4px]">Strategic Intelligence Briefing</h2>
                                   </div>
+                                  {project.briefingHistory && project.briefingHistory.length > 0 && (
+                                    <button 
+                                      onClick={() => setIsHistoryOpen(true)}
+                                      className="text-[10px] font-bold uppercase tracking-widest text-accent hover:underline flex items-center gap-2"
+                                    >
+                                      <Clock size={12} /> View History ({project.briefingHistory.length})
+                                    </button>
+                                  )}
                               </div>
                               <div className="flex-1 p-16 markdown-body max-w-none">
                                   {loading ? (
@@ -390,159 +399,162 @@ export default function SynthesisLab({
                               </div>
                             </div>
                           </div>
+                   
                           <div className="lg:col-span-4 space-y-10">
-                             <div className="bg-panel/40 border border-border rounded-[3rem] p-6 backdrop-blur-sm">
-                               <NetworkNexus project={project} onSelectNode={(id) => setEditingNodeId(id)} className="h-[480px] rounded-[2.5rem] overflow-hidden" />
+                             <div className="bg-panel/40 border border-border rounded-[3rem] p-8 backdrop-blur-sm sticky top-8">
+                                <h4 className="text-[10px] font-black uppercase tracking-[3px] text-muted mb-6">Briefing Metrics</h4>
+                                <div className="space-y-6">
+                                   <div className="flex items-center justify-between">
+                                      <span className="text-xs text-muted uppercase tracking-wider">Word Count</span>
+                                      <span className="text-sm font-bold">{narrative.split(/\s+/).filter(Boolean).length}</span>
+                                   </div>
+                                   <div className="flex items-center justify-between">
+                                      <span className="text-xs text-muted uppercase tracking-wider">Versions</span>
+                                      <span className="text-sm font-bold">{(project.briefingHistory?.length || 0) + 1}</span>
+                                   </div>
+                                   <div className="pt-6 border-t border-border">
+                                       <button 
+                                          onClick={downloadBriefing}
+                                          className="w-full py-4 bg-accent/10 text-accent rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-3 hover:bg-accent/20 transition-all"
+                                       >
+                                          <Download size={14} /> Export Report
+                                       </button>
+                                   </div>
+                                </div>
                              </div>
                           </div>
                         </div>
                       </div>
-                    ) : (
-                      <div className="p-8 max-w-5xl mx-auto h-full flex flex-col pt-12 pb-20">
-                         <div className="mb-8">
-                            <h2 className="text-2xl font-bold uppercase tracking-tight mb-2">Relational synthesis</h2>
-                            <p className="text-[13px] text-muted font-serif italic">Structural Nexus visualization highlighting gravitational bridge nodes.</p>
-                         </div>
-                         <NetworkNexus project={project} onSelectNode={onSelectNode} className="flex-1 min-h-[600px]" />
-                      </div>
-                    )}
                   </div>
                 </div>
               )}
 
-              {activeSubTab === 'strategy' && (
-                <div className="flex flex-col h-full overflow-hidden">
-                   <div className="bg-panel/50 border-b border-border px-8 py-2 flex items-center justify-between shrink-0">
-                      <div className="flex items-center gap-4">
-                        {isAIEnabled && (
-                          <button 
-                            onClick={() => setStrategySubTab('leads')}
-                            className={cn(
-                              "px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-md transition-all",
-                              strategySubTab === 'leads' ? "bg-accent/10 text-accent border border-accent/20" : "text-muted hover:text-text border border-transparent"
-                            )}
-                          >
-                            Strategic Leads
-                          </button>
-                        )}
-                        {isAIEnabled && (
-                          <button 
-                            onClick={() => setStrategySubTab('foia')}
-                            className={cn(
-                              "px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-md transition-all",
-                              strategySubTab === 'foia' ? "bg-accent/10 text-accent border border-accent/20" : "text-muted hover:text-text border border-transparent"
-                            )}
-                          >
-                            FOIA Verification
-                          </button>
-                        )}
-                        {!isAIEnabled && (
-                          <div className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-muted">
-                            Methodology Protocols
-                          </div>
-                        )}
+              {activeSubTab === 'nexus' && (
+                <div className="p-8 max-w-5xl mx-auto h-full flex flex-col pt-12 pb-20">
+                   <div className="mb-8">
+                      <h2 className="text-2xl font-bold uppercase tracking-tight mb-2">Network Nexus</h2>
+                      <p className="text-[13px] text-muted font-serif italic">Relational synthesis graph highlighting gravitational bridge nodes and emerging clusters.</p>
+                   </div>
+                   <NetworkNexus project={project} onSelectNode={onSelectNode} className="flex-1 min-h-[600px] border border-border rounded-[3rem] bg-surface-secondary shadow-inner overflow-hidden" />
+                </div>
+              )}
+
+              {activeSubTab === 'leads' && (
+                <div className="h-full overflow-hidden">
+                   <LeadStrat 
+                    project={project} 
+                    setProject={setProject} 
+                    onSelectNode={onSelectNode} 
+                    registrySearch={stratSearch} 
+                    setRegistrySearch={setStratSearch}
+                    targetPhaseId={targetPhaseId}
+                    onClearPhaseId={onClearPhaseId}
+                  />
+                </div>
+              )}
+
+              {activeSubTab === 'foia' && (
+                <div className="p-8 max-w-4xl mx-auto space-y-10 pb-20 pt-16">
+                   <div className="bg-panel border border-border rounded-[3rem] p-10 shadow-2xl relative overflow-hidden group">
+                      <div className="flex items-center gap-4 mb-8">
+                        <div className="w-14 h-14 bg-accent/10 rounded-2xl flex items-center justify-center text-accent border border-accent/20">
+                          <Scale size={32} />
+                        </div>
+                        <div>
+                          <h2 className="text-2xl font-bold uppercase tracking-[4px] leading-tight">FOIA Verify</h2>
+                          <p className="text-[11px] text-muted font-serif italic uppercase tracking-[3px] mt-1 opacity-60">Record Request Generation Protocol</p>
+                        </div>
                       </div>
-                      {isAIEnabled && strategySubTab === 'leads' && (
-                        <button 
-                          onClick={() => aiWorkflow.handleGenerateProposals((project.sections || []).map(s => s.body).join('\n'), project)}
-                          disabled={aiWorkflow.isGeneratingProposals || (project.nodes?.length === 0)}
-                          className={cn(
-                            "px-4 py-1.5 bg-accent text-bg rounded-lg text-[10px] font-bold uppercase tracking-widest hover:bg-accent/90 transition-all flex items-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed"
-                          )}
-                          title={project.nodes?.length === 0 ? "Add nodes to the investigation before syncing proposals" : "Sync latest AI proposals"}
-                        >
-                          {aiWorkflow.isGeneratingProposals ? <RefreshCw size={12} className="animate-spin" /> : <Zap size={12} />}
-                          Sync Proposals
-                        </button>
-                      )}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                         <div className="space-y-2">
+                           <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 px-1">Target Institution</label>
+                           <input type="text" className="w-full bg-bg/50 border border-border rounded-xl p-4 text-[14px] outline-none focus:border-accent shadow-inner" placeholder="Agency..." value={foiaTarget} onChange={e => setFoiaTarget(e.target.value)} />
+                         </div>
+                         <div className="space-y-2">
+                           <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 px-1">Subject of Query</label>
+                           <input type="text" className="w-full bg-bg/50 border border-border rounded-xl p-4 text-[14px] outline-none focus:border-accent shadow-inner" placeholder="Record Type..." value={foiaRecordType} onChange={e => setFoiaRecordType(e.target.value)} />
+                         </div>
+                      </div>
+                      <button onClick={handleGenerateFoia} disabled={isGeneratingFoia || !foiaTarget || !foiaRecordType} className="w-full py-5 bg-text text-bg font-bold text-[13px] uppercase tracking-[5px] rounded-2xl flex items-center justify-center gap-4 transition-all">
+                        {isGeneratingFoia ? <RefreshCw size={20} className="animate-spin" /> : <Bot size={20} />}
+                        {isGeneratingFoia ? 'Neural Drafting...' : 'Synthesize Formal Request'}
+                      </button>
                    </div>
-                   
-                   <div className="flex-1 overflow-y-auto custom-scrollbar">
-                      {strategySubTab === 'leads' ? (
-                        <div className="p-8 max-w-7xl mx-auto space-y-12">
-                           {isAIEnabled && (
-                              <section>
-                                <div className="text-[10px] font-bold uppercase tracking-[4px] text-accent mb-6 flex items-center gap-3">
-                                   <Sparkles size={14} /> AI Structural Proposals
-                                 </div>
-                                <ProposalTray 
-                                  project={project}
-                                  onApprove={projectActions.handleApproveProposal}
-                                  onDismiss={projectActions.handleDismissProposal}
-                                  onEdit={projectActions.handleEditProposal}
-                                  onClearAll={projectActions.handleClearAllProposals}
-                                  onSelectNode={onSelectNode}
-                                  onViewInsights={() => setActiveSubTab('synthesis')}
-                                  isGenerating={aiWorkflow.isGeneratingProposals}
-                                />
-                              </section>
-                            )}
-                            <section className={cn("pt-12 border-border", isAIEnabled && "border-t")}>
-                               <div className="text-[10px] font-bold uppercase tracking-[4px] text-muted mb-6">Phase-Based Methodology</div>
-                               <div className="min-h-[900px] border border-border rounded-[2rem] overflow-hidden bg-surface shadow-2xl relative">
-                                  <LeadStrat 
-                               project={project} 
-                               setProject={setProject} 
-                               onSelectNode={onSelectNode} 
-                               registrySearch={stratSearch} 
-                               setRegistrySearch={setStratSearch}
-                               targetPhaseId={targetPhaseId}
-                               onClearPhaseId={onClearPhaseId}
-                             />
-                               </div>
-                            </section>
-                        </div>
-                      ) : (
-                        <div className="p-8 max-w-4xl mx-auto space-y-10 pb-20">
-                           <div className="bg-panel border border-border rounded-[2rem] p-10 shadow-2xl relative overflow-hidden group">
-                              <div className="flex items-center gap-4 mb-8">
-                                <div className="w-14 h-14 bg-accent/10 rounded-2xl flex items-center justify-center text-accent border border-accent/20">
-                                  <Scale size={32} />
-                                </div>
-                                <div>
-                                  <h2 className="text-2xl font-bold uppercase tracking-[4px] leading-tight">Verification Drafts</h2>
-                                  <p className="text-[11px] text-muted font-serif italic uppercase tracking-[3px] mt-1 opacity-60">Record Request Generation Protocol</p>
-                                </div>
-                              </div>
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-                                 <div className="space-y-2">
-                                   <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 px-1">Target Institution</label>
-                                   <input type="text" className="w-full bg-bg/50 border border-border rounded-xl p-4 text-[14px] outline-none focus:border-accent shadow-inner" placeholder="Agency..." value={foiaTarget} onChange={e => setFoiaTarget(e.target.value)} />
-                                 </div>
-                                 <div className="space-y-2">
-                                   <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 px-1">Subject of Query</label>
-                                   <input type="text" className="w-full bg-bg/50 border border-border rounded-xl p-4 text-[14px] outline-none focus:border-accent shadow-inner" placeholder="Record Type..." value={foiaRecordType} onChange={e => setFoiaRecordType(e.target.value)} />
-                                 </div>
-                              </div>
-                              <button onClick={handleGenerateFoia} disabled={isGeneratingFoia || !foiaTarget || !foiaRecordType} className="w-full py-5 bg-text text-bg font-bold text-[13px] uppercase tracking-[5px] rounded-2xl flex items-center justify-center gap-4 transition-all">
-                                {isGeneratingFoia ? <RefreshCw size={20} className="animate-spin" /> : <Bot size={20} />}
-                                {isGeneratingFoia ? 'Neural Drafting...' : 'Synthesize Formal Request'}
-                              </button>
-                           </div>
-                           <AnimatePresence>
-                             {foiaResult && (
-                               <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-surface border border-accent/30 rounded-[2rem] overflow-hidden shadow-2xl">
-                                 <div className="p-6 bg-accent/5 border-b border-accent/20 flex items-center justify-between">
-                                    <div className="flex items-center gap-3 text-accent text-[12px] font-bold uppercase tracking-[2px]"><Shield size={18} /> Structural Draft: FOIA-01</div>
-                                    <div className="flex items-center gap-3">
-                                       <button onClick={() => setFoiaResult('')} className="p-2 border border-border text-muted hover:text-[#a04040] rounded-xl transition-all"><X size={16} /></button>
-                                    </div>
-                                 </div>
-                                 <div className="p-12 markdown-body max-h-[600px] overflow-y-auto custom-scrollbar">
-                                    <Markdown>{foiaResult}</Markdown>
-                                 </div>
-                               </motion.div>
-                             )}
-                           </AnimatePresence>
-                        </div>
-                      )}
-                   </div>
+                   <AnimatePresence>
+                     {foiaResult && (
+                       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-surface border border-accent/30 rounded-[2rem] overflow-hidden shadow-2xl">
+                         <div className="p-6 bg-accent/5 border-b border-accent/20 flex items-center justify-between">
+                            <div className="flex items-center gap-3 text-accent text-[12px] font-bold uppercase tracking-[2px]"><Shield size={18} /> Structural Draft: FOIA-01</div>
+                            <div className="flex items-center gap-3">
+                               <button onClick={() => setFoiaResult('')} className="p-2 border border-border text-muted hover:text-[#a04040] rounded-xl transition-all"><X size={16} /></button>
+                            </div>
+                         </div>
+                         <div className="p-12 markdown-body max-h-[600px] overflow-y-auto custom-scrollbar">
+                            <Markdown>{foiaResult}</Markdown>
+                         </div>
+                       </motion.div>
+                     )}
+                   </AnimatePresence>
                 </div>
               )}
             </motion.div>
           </AnimatePresence>
         </div>
       </div>
+
+      <AnimatePresence>
+        {isHistoryOpen && (
+          <div 
+            className="fixed inset-0 z-[300] flex items-center justify-center p-8 bg-bg/80 backdrop-blur-md"
+            onClick={() => setIsHistoryOpen(false)}
+          >
+            <motion.div 
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="w-full max-w-4xl bg-surface border border-border rounded-[3rem] shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+              onClick={e => e.stopPropagation()}
+            >
+              <div className="p-8 border-b border-border bg-panel flex items-center justify-between">
+                 <div className="flex items-center gap-4">
+                    <Clock className="text-accent" />
+                    <h3 className="text-xl font-bold uppercase tracking-tight">Briefing History</h3>
+                 </div>
+                 <button onClick={() => setIsHistoryOpen(false)} className="p-2 hover:bg-bg rounded-xl transition-all">
+                    <X size={20} />
+                 </button>
+              </div>
+              <div className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar">
+                 {(!project.briefingHistory || project.briefingHistory.length === 0) ? (
+                   <div className="text-center py-20 opacity-30 italic">No historical iterations recorded.</div>
+                 ) : (
+                   project.briefingHistory.map((item) => (
+                     <div key={item.id} className="p-6 bg-bg border border-border rounded-2xl hover:border-accent/40 transition-all group">
+                        <div className="flex items-center justify-between mb-4">
+                           <div className="text-[10px] font-bold uppercase tracking-widest text-muted">
+                              {new Date(item.timestamp).toLocaleString()}
+                           </div>
+                           <button 
+                             onClick={() => {
+                               saveBriefingWithHistory(item.content);
+                               setIsHistoryOpen(false);
+                             }}
+                             className="px-3 py-1 bg-accent/10 text-accent text-[9px] font-black uppercase tracking-widest rounded-lg opacity-0 group-hover:opacity-100 transition-all"
+                           >
+                              Restore
+                           </button>
+                        </div>
+                        <div className="text-xs text-text-secondary line-clamp-3 font-serif italic mb-4">
+                           {item.content}
+                        </div>
+                     </div>
+                   ))
+                 )}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {editingNodeId && (

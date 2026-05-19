@@ -293,7 +293,7 @@ export default function SmartImportView({
                                   setImportResult({ ...importResult, nodes: newNodes });
                                 }}
                               >
-                                {['actor', 'institution', 'location', 'document', 'media', 'financial', 'witness', 'law', 'science', 'family', 'network', 'period', 'alias', 'rumor', 'pattern', 'concept', 'object', 'relation', 'gap', 'case', 'event'].map(t => (
+                                {['actor', 'institution', 'location', 'document', 'media', 'financial', 'witness', 'law', 'science', 'family', 'network', 'period', 'victim', 'rumor', 'pattern', 'concept', 'object', 'relation', 'gap', 'case', 'event'].map(t => (
                                   <option key={t} value={t}>{t.toUpperCase()}</option>
                                 ))}
                               </select>

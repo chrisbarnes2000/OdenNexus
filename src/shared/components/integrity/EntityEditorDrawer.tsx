@@ -14,7 +14,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { NodeData, ProjectData, NodeType } from '../../types';
 import { COLORS, PHASES } from '../../constants';
-import { cn } from '../../lib/utils';
+import { cn, extractYear, sanitizeTemporalDate, inferLegalType } from '../../lib/utils';
 import ResizeHandle from '../layout/ResizeHandle';
 import { updateSidebarWidth } from '../../utils/layoutUtils';
 
@@ -179,7 +179,23 @@ export default function EntityEditorDrawer({
                        className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-[16px] font-bold text-text outline-none focus:border-accent transition-all"
                        placeholder="LABEL..."
                        value={newNode.label || ''}
-                       onChange={e => setNewNode(prev => ({ ...prev, label: e.target.value }))}
+                       onChange={e => {
+                         const val = e.target.value;
+                         setNewNode(prev => {
+                            const next = { ...prev, label: val };
+                            if (!next.date || next.date.trim() === "" || next.date.length === 4) {
+                               const found = sanitizeTemporalDate(val);
+                               if (found && found.length >= (next.date?.length || 0)) {
+                                  next.date = found;
+                               }
+                            }
+                            const inferred = inferLegalType(val);
+                            if (inferred && (!next.type || next.type === 'actor')) {
+                               next.type = inferred;
+                            }
+                            return next;
+                         });
+                       }}
                      />
                   </div>
 
@@ -215,7 +231,19 @@ export default function EntityEditorDrawer({
                        className="w-full bg-surface border border-border rounded-xl px-4 py-4 text-[14px] leading-relaxed text-text outline-none focus:border-accent transition-all min-h-[120px] resize-none"
                        placeholder="Enter contextual background..."
                        value={newNode.description || ''}
-                       onChange={e => setNewNode(prev => ({ ...prev, description: e.target.value }))}
+                       onChange={e => {
+                          const val = e.target.value;
+                          setNewNode(prev => {
+                             const next = { ...prev, description: val };
+                             if (!next.date || next.date.trim() === "" || next.date.length === 4) {
+                                const found = sanitizeTemporalDate(val);
+                                if (found && found.length >= (next.date?.length || 0)) {
+                                   next.date = found;
+                                }
+                             }
+                             return next;
+                          });
+                       }}
                      />
                   </div>
 
@@ -305,13 +333,106 @@ export default function EntityEditorDrawer({
                   </div>
 
                   <div className="flex flex-col gap-2">
-                     <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Tags (Comma Separated)</label>
+                     <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Alias Variants (Internal Name Variations)</label>
+                     <div className="flex flex-wrap gap-2 mb-2 min-h-[24px] p-2 bg-bg/30 border border-dashed border-border rounded-xl">
+                        {(newNode.aliases || []).map(alias => (
+                           <motion.div 
+                             initial={{ scale: 0.8, opacity: 0 }}
+                             animate={{ scale: 1, opacity: 1 }}
+                             key={alias} 
+                             className="flex items-center gap-1.5 px-2.5 py-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-lg text-[10px] font-bold uppercase italic shadow-sm"
+                           >
+                              {alias}
+                              <button onClick={() => setNewNode(prev => ({ ...prev, aliases: (prev.aliases || []).filter(a => a !== alias) }))} className="hover:text-[#a04040] transition-colors">
+                                 <X size={10} />
+                              </button>
+                           </motion.div>
+                        ))}
+                        {(newNode.aliases || []).length === 0 && <span className="text-[9px] text-muted opacity-40 italic py-1 px-1">No variants recorded.</span>}
+                     </div>
                      <input 
                        type="text"
-                       className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-[12px] font-bold text-text outline-none focus:border-accent transition-all"
-                       placeholder="e.g. finance, suspect, primary..."
-                       value={newNode.tags?.join(', ') || ''}
-                       onChange={e => setNewNode(prev => ({ ...prev, tags: e.target.value.split(',').map(t => t.trim()).filter(Boolean) }))}
+                       className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-[12px] font-bold text-text outline-none focus:border-accent transition-all ring-accent/0 focus:ring-1 ring-inset"
+                       placeholder="Add variant name (press Enter or comma)..."
+                       onKeyDown={e => {
+                          if (e.key === ',' || e.key === 'Enter') {
+                             e.preventDefault();
+                             const val = e.currentTarget.value.trim().replace(/^,|,$/g, '');
+                             if (val && !(newNode.aliases || []).includes(val)) {
+                                setNewNode(prev => ({ ...prev, aliases: [...(prev.aliases || []), val] }));
+                                e.currentTarget.value = '';
+                             }
+                          }
+                       }}
+                       onBlur={e => {
+                          const val = e.target.value.trim().replace(/^,|,$/g, '');
+                          if (val && !(newNode.aliases || []).includes(val)) {
+                             setNewNode(prev => ({ ...prev, aliases: [...(prev.aliases || []), val] }));
+                             e.target.value = '';
+                          }
+                       }}
+                       onChange={e => {
+                          if (e.target.value.includes(',')) {
+                             const vals = e.target.value.split(',').map(v => v.trim()).filter(Boolean);
+                             const newVals = vals.filter(v => !(newNode.aliases || []).includes(v));
+                             if (newVals.length > 0) {
+                                setNewNode(prev => ({ ...prev, aliases: [...(prev.aliases || []), ...newVals] }));
+                                e.target.value = '';
+                             }
+                          }
+                       }}
+                     />
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                     <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Integrity Tags (Classification)</label>
+                     <div className="flex flex-wrap gap-2 mb-2 min-h-[24px] p-2 bg-bg/30 border border-dashed border-border rounded-xl">
+                        {(newNode.tags || []).map(tag => (
+                           <motion.div 
+                             initial={{ scale: 0.8, opacity: 0 }}
+                             animate={{ scale: 1, opacity: 1 }}
+                             key={tag} 
+                             className="flex items-center gap-1.5 px-2.5 py-1 bg-accent/10 text-accent border border-accent/20 rounded-lg text-[10px] font-bold uppercase shadow-sm"
+                           >
+                              {tag}
+                              <button onClick={() => setNewNode(prev => ({ ...prev, tags: (prev.tags || []).filter(t => t !== tag) }))} className="hover:text-[#a04040] transition-colors">
+                                 <X size={10} />
+                              </button>
+                           </motion.div>
+                        ))}
+                        {(newNode.tags || []).length === 0 && <span className="text-[9px] text-muted opacity-40 italic py-1 px-1">No active tags.</span>}
+                     </div>
+                     <input 
+                       type="text"
+                       className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-[12px] font-bold text-text outline-none focus:border-accent transition-all ring-accent/0 focus:ring-1 ring-inset"
+                       placeholder="Add classification tag (press Enter or comma)..."
+                       onKeyDown={e => {
+                          if (e.key === ',' || e.key === 'Enter') {
+                             e.preventDefault();
+                             const val = e.currentTarget.value.trim().replace(/^,|,$/g, '');
+                             if (val && !(newNode.tags || []).includes(val)) {
+                                setNewNode(prev => ({ ...prev, tags: [...(prev.tags || []), val] }));
+                                e.currentTarget.value = '';
+                             }
+                          }
+                       }}
+                       onBlur={e => {
+                          const val = e.target.value.trim().replace(/^,|,$/g, '');
+                          if (val && !(newNode.tags || []).includes(val)) {
+                             setNewNode(prev => ({ ...prev, tags: [...(prev.tags || []), val] }));
+                             e.target.value = '';
+                          }
+                       }}
+                       onChange={e => {
+                          if (e.target.value.includes(',')) {
+                             const vals = e.target.value.split(',').map(v => v.trim()).filter(Boolean);
+                             const newVals = vals.filter(v => !(newNode.tags || []).includes(v));
+                             if (newVals.length > 0) {
+                                setNewNode(prev => ({ ...prev, tags: [...(prev.tags || []), ...newVals] }));
+                                e.target.value = '';
+                             }
+                          }
+                       }}
                      />
                   </div>
 

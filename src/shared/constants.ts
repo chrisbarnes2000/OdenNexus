@@ -20,9 +20,14 @@ export const COLORS: Record<NodeType, string> = {
   family: '#c4606a', // Coral
   network: '#4ab8a8', // Turquoise
   period: '#c4a882', // Sand
-  alias: '#c4907a', // Peach
+  victim: '#7a8ab8', // Soft Indigo
   rumor: '#b87a9a', // Magenta
   pattern: '#6a8aaa', // Slate
+  defendant: '#a03030', // Deep crimson
+  prosecution: '#2e5a88', // Royal Blue
+  defense: '#885e2e', // Bronze
+  judge: '#4a4a4a', // Dark Gray / Robe
+  authority: '#5a5a8f', // Indigo Authority
 };
 
 export const NODE_TYPES = (Object.keys(COLORS) as NodeType[]).map(type => ({ 
@@ -53,7 +58,12 @@ export function getNodeColor(type: string): string {
   if (t.includes('science') || t.includes('forensic') || t.includes('data')) return COLORS.science;
   if (t.includes('family') || t.includes('relative')) return COLORS.family;
   if (t.includes('network') || t.includes('group') || t.includes('cell')) return COLORS.network;
-  if (t.includes('alias') || t.includes('name')) return COLORS.alias;
+  if (t.includes('victim') || t.includes('casualty') || t.includes('injured')) return COLORS.victim;
+  if (t.includes('defendant') || t.includes('accused')) return COLORS.defendant;
+  if (t.includes('prosecution') || t.includes('prosecutor') || t.includes('da') || t.includes('state')) return COLORS.prosecution;
+  if (t.includes('defense') || t.includes('defense counsel') || t.includes('attorney')) return COLORS.defense;
+  if (t.includes('judge') || t.includes('magistrate') || t.includes('justice')) return COLORS.judge;
+  if (t.includes('authority') || t.includes('officer') || t.includes('agent') || t.includes('detective')) return COLORS.authority;
   if (t.includes('rumor') || t.includes('hearsay')) return COLORS.rumor;
   if (t.includes('relation') || t.includes('connection')) return COLORS.relation;
 

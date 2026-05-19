@@ -67,7 +67,7 @@ export default function MapLegend({
               />
               <LegendSection 
                 title="Entities" 
-                types={['actor', 'institution', 'location', 'document', 'media', 'financial', 'witness', 'law', 'science', 'family', 'network', 'period', 'alias', 'rumor', 'pattern', 'concept', 'object', 'relation']} 
+                types={['actor', 'institution', 'location', 'document', 'media', 'financial', 'witness', 'law', 'science', 'family', 'network', 'period', 'victim', 'rumor', 'pattern', 'concept', 'object', 'relation']} 
                 allNodes={allNodes}
                 spotlightedTypes={spotlightedTypes}
                 setSpotlightedTypes={setSpotlightedTypes}

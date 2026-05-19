@@ -4,7 +4,9 @@ import { ProjectOperators } from '../lib/projectOperators';
 import { Guardian } from '../lib/Guardian';
 import { IdentityManager } from '../lib/IdentityManager';
 
-export const normalizeUrl = (url: string | undefined): string => {
+import { normalizeText } from '../lib/utils';
+ 
+ export const normalizeUrl = (url: string | undefined): string => {
   if (!url) return '';
   try {
     let normalized = url.toLowerCase().trim();
@@ -33,8 +35,8 @@ export const approveProposal = (project: ProjectData, proposal: Proposal): Proje
       confidence: proposal.confidence
     });
   } else if (proposal.type === 'create_edge') {
-    const fromId = proposal.data.fromId || project.nodes.find(n => n.label === proposal.data.fromLabel)?.id;
-    const toId = proposal.data.toId || project.nodes.find(n => n.label === proposal.data.toLabel)?.id;
+    const fromId = proposal.data.fromId || project.nodes.find(n => normalizeText(n.label) === normalizeText(proposal.data.fromLabel))?.id;
+    const toId = proposal.data.toId || project.nodes.find(n => normalizeText(n.label) === normalizeText(proposal.data.toLabel))?.id;
     
     if (fromId && toId) {
       result = ProjectOperators.addEdge(result, {
@@ -99,8 +101,8 @@ export const applySmartImport = (
   options?: { targetType: 'doc' | 'source' }
 ): ProjectData => {
   const targetType = options?.targetType || 'doc';
-  const includedNodes = importResult.nodes.filter(n => n.included !== false);
-  const includedEdges = importResult.edges.filter(e => e.included !== false);
+  const includedNodes = (importResult.nodes || []).filter(n => n.included !== false);
+  const includedEdges = (importResult.edges || []).filter(e => e.included !== false);
 
   const currentNodes = [...project.nodes];
   const newNodesToAdd: NodeData[] = [];
@@ -166,16 +168,16 @@ export const applySmartImport = (
   }).filter(e => {
     if (!e.from || !e.to) return false;
     const isDuplicate = project.edges.some(pe => 
-      pe.from === e.from && pe.to === e.to && (pe.label || "").toLowerCase() === (e.label || "").toLowerCase()
+      pe.from === e.from && pe.to === e.to && normalizeText(pe.label) === normalizeText(e.label)
     );
     return !isDuplicate;
   });
 
   const existingUrls = new Set(project.sources.map(s => normalizeUrl(s.url)).filter(Boolean));
-  const existingEmailSubjects = new Set(project.sources.filter(s => s.type === 'email').map(s => s.subject?.toLowerCase()).filter(Boolean));
+  const existingEmailSubjects = new Set(project.sources.filter(s => s.type === 'email').map(s => normalizeText(s.subject)).filter(Boolean));
 
   const newSources: SourceData[] = [
-    ...importResult.urls
+    ...(importResult.urls || [])
       .filter(url => !existingUrls.has(normalizeUrl(url)))
       .map((url, i) => ({
         id: crypto.randomUUID(),
@@ -187,8 +189,8 @@ export const applySmartImport = (
         notes: 'Automatically extracted during smart import.',
         type: 'url' as const
       })),
-    ...importResult.emails
-      .filter(email => !existingEmailSubjects.has(email.subject?.toLowerCase()))
+    ...(importResult.emails || [])
+      .filter(email => email.subject && !existingEmailSubjects.has(normalizeText(email.subject)))
       .map((email, i) => ({
         id: crypto.randomUUID(),
         title: `Email: ${email.subject}`,

@@ -45,6 +45,16 @@ async function startServer() {
     }
   });
 
+  app.get("/api/docs/roadmap", (req, res) => {
+    const roadmapPath = join(rootDir, "Docs", "INDEX_ROADMAP.md");
+    if (fs.existsSync(roadmapPath)) {
+      const content = fs.readFileSync(roadmapPath, "utf-8");
+      res.json({ content });
+    } else {
+      res.status(404).json({ error: "Roadmap not found" });
+    }
+  });
+
   app.get("/api/project/:id", (req, res) => {
     const row = db.prepare("SELECT data FROM projects WHERE id = ?").get(req.params.id) as { data: string } | undefined;
     if (row) {
