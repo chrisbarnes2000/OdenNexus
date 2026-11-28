@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.6] - 2026-11-28
+### Security
+- **Full Dependency Vulnerability Remediation (22 Advisories Resolved)**: Updated direct and transitive packages across `package.json` and `package-lock.json` to patched, non-breaking releases (`npm audit` verified at 0 vulnerabilities):
+  - **Document & XML Parsers**: Upgraded `fast-xml-parser` (`5.8.0` → `5.12.1`) and `mammoth` (`1.12.0` → `1.13.0`), resolving `@xmldom/xmldom` (`0.8.11` → `0.8.15`) injection and quadratic DoS advisories.
+  - **Backend & AI SDK Transitives**: Resolved `protobufjs` (`7.6.6`), `proxy-addr` (`2.0.8`), `body-parser` (`1.20.9`), `qs` (`6.16.2`), `ws` (`8.23.1`), and eliminated vulnerable `rimraf`/`glob`/`minimatch`/`brace-expansion` chains via `@google/genai` (`^1.52.0`) lockfile refresh.
+  - **Build & CSS Toolchain**: Aligned `vite` (`6.4.6`), `tsx` (`4.23.15` / `esbuild` `0.28.2`), `postcss` (`8.5.34`), `nanoid` (`3.3.20`), `browserslist` (`4.29.6`), `baseline-browser-mapping` (`2.11.40`), `source-map-js` (`1.2.4`), and `@babel/core` (`7.29.16`).
+
+### Changed
+- **Release Packaging**: Bumped project version from `0.6.5-proto` to `0.6.6` across `package.json`, `README.md`, `public/llms.txt`, and release changelogs for automated `v0.6.6` tagging.
+
 ## [0.6.5-proto] - 2026-09-21
 ### Added
 - **RapportVerse Alignment Zone (`#rapportverse`)**: Established a dedicated sovereign trust topology bridge connecting ODEN evidentiary graphs with RapportVerse (`https://rapprt.space`).

@@ -1,6 +1,6 @@
 # ODEN Nexus
  
-![ODEN Nexus Version](https://img.shields.io/badge/version-0.6.5--proto-blue.svg)
+![ODEN Nexus Version](https://img.shields.io/badge/version-0.6.6-blue.svg)
 ![Build Status](https://img.shields.io/badge/status-active-green.svg)
 
 **ODEN Nexus** is a local-first investigative graph and structural integrity enhancement built upon the original **ODEN** (Observational Diagnostic Entry Network) system and investigative methodology created and developed by **RedLotus** ([OdenSystem.com](https://odensystem.com)).

@@ -4,6 +4,20 @@ This log records granular engineering actions, modified functions, refactorings,
 
 ---
 
+## [0.6.6-dev.01] - 2026-11-28
+### Security
+- **Dependabot & `npm audit` Remediation (`package.json`, `package-lock.json`)**:
+  - Updated direct dependency ranges: `@google/genai` (`^1.52.0`), `fast-xml-parser` (`^5.12.1`), `mammoth` (`^1.13.0`), `vite` (`^6.4.6`), and `tsx` (`^4.23.15`), and removed the redundant `vite` entry from `devDependencies`.
+  - Refreshed `package-lock.json` via non-breaking `npm audit fix` without `--force`, bringing `npm audit` from 22 vulnerabilities (2 critical, 9 high, 8 moderate, 3 low) to **0 vulnerabilities** (`@xmldom/xmldom@0.8.15`, `nanoid@3.3.20`, `ws@8.23.1`, `browserslist@4.29.6`, `postcss@8.5.34`, `baseline-browser-mapping@2.11.40`, `esbuild@0.28.2`, `fast-xml-parser@5.12.1`, `@babel/core@7.29.16`, `protobufjs@7.6.6`, `proxy-addr@2.0.8`, `body-parser@1.20.9`, `qs@6.16.2`, `source-map-js@1.2.4`, `vite@6.4.6`).
+
+### Changed
+- **Version Alignment (`0.6.6`)**: Updated version references in `package.json`, `README.md`, `public/llms.txt`, and `Docs/CHANGELOG.md` for `v0.6.6` auto-tagging.
+
+### Verified
+- `npm audit` reported 0 vulnerabilities across 393 packages.
+- `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build` + `esbuild server.ts`) completed with 0 errors.
+- Runtime smoke tests verified `/api/health`, `/api/docs/changelog`, `parseMARCXML`, and `mammoth.extractRawText` against the upgraded packages.
+
 ## [0.6.5-dev.05] - 2026-11-28
 ### Changed
 - **Package & App Metadata (`package.json`, `metadata.json`, `index.html`)**:

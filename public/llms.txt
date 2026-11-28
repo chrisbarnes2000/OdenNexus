@@ -5,7 +5,7 @@
 - Original ODEN System & Methodology: RedLotus (https://odensystem.com)
 - Nexus Enhancements: Barnes Ventures / RapportVerse (https://rapprt.space)
 - Architecture: Guardian Write-Time Validation, Zero-Leak Evidence Matrix, Local-First SQLite/Cryptographic State, PII Redaction, WCAG AA Ergonomics
-- Version: 0.6.5-proto (Pre-Commercial Sandbox)
+- Version: 0.6.6 (Pre-Commercial Sandbox)
 
 ## System Overview
 ODEN Nexus builds on RedLotus's foundational ODEN spatial evidence-mapping paradigm and Traceability Matrix methodology—including prior FOIA/archival drafting, AI analyst, briefing, and methodology auditing concepts—adding write-time relational healing (`Guardian`), fuzzy identity resolution (`IdentityManager`), AES-GCM BYOK encryption, global PII/entity redaction, temporal playback, and neurodivergent accessibility ergonomics.
