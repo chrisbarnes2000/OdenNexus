@@ -1,0 +1,7 @@
+# ODEN Nexus (Built on ODEN — Observational Diagnostic Entry Network)
+> High-assurance diagnostic investigation terminal and evidentiary graph matrix.
+See /llms.txt for full specification.
+
+Original ODEN System & Methodology: RedLotus (https://odensystem.com)
+ODEN Nexus Enhancements: Barnes Ventures / RapportVerse (https://rapprt.space)
+Project: ODEN Nexus

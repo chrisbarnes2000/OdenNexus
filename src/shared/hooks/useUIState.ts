@@ -2,7 +2,29 @@ import React, { useState } from 'react';
 import { Proposal, ProjectData } from '../types';
 
 export function useUIState() {
-  const [activeTab, setActiveTab] = useState('guide');
+  const getInitialTab = () => {
+    if (typeof window !== 'undefined') {
+      const hash = window.location.hash.toLowerCase();
+      const params = new URLSearchParams(window.location.search);
+      if (hash === '#rapportverse' || params.get('zone') === 'rapportverse') {
+        return 'rapportverse';
+      }
+    }
+    return 'guide';
+  };
+
+  const [activeTab, setActiveTab] = useState<string>(getInitialTab);
+
+  React.useEffect(() => {
+    const handleHash = () => {
+      const hash = window.location.hash.toLowerCase();
+      if (hash === '#rapportverse') {
+        setActiveTab('rapportverse');
+      }
+    };
+    window.addEventListener('hashchange', handleHash);
+    return () => window.removeEventListener('hashchange', handleHash);
+  }, []);
   const [evidenceSubTab, setEvidenceSubTab] = useState<'context' | 'docs' | 'ledger' | 'capture' | null>(null);
   const [integritySubTab, setIntegritySubTab] = useState<'schema' | 'remedy' | 'verification' | null>(null);
   const [intelligenceSubTab, setIntelligenceSubTab] = useState<'leads' | 'foia' | 'briefing' | 'nexus' | null>(null);
@@ -10,14 +32,40 @@ export function useUIState() {
   const [toast, setToast] = useState<{ message: string, type: 'success' | 'error' | 'info' } | null>(null);
   const [selectedNodeIds, setSelectedNodeIds] = useState<Set<string>>(new Set());
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
-  const [editingNodeIdFromPanel, setEditingNodeIdFromPanel] = useState<string | null>(null);
-  const [editingDocIdFromPanel, setEditingDocIdFromPanel] = useState<string | null>(null);
+  const [editingNodeIdFromPanelRaw, setEditingNodeIdFromPanelRaw] = useState<string | null>(null);
+  const [editingDocIdFromPanelRaw, setEditingDocIdFromPanelRaw] = useState<string | null>(null);
   const [hiddenNodeTypes, setHiddenNodeTypes] = useState<Set<string>>(new Set());
   const [isProposalTrayOpen, setIsProposalTrayOpen] = useState(false);
   const [isOmniSearchOpen, setIsOmniSearchOpen] = useState(false);
   const [isNavSearchOpen, setIsNavSearchOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
-  const [isEdgeManagerOpen, setIsEdgeManagerOpen] = useState(false);
+  const [isEdgeManagerOpenRaw, setIsEdgeManagerOpenRaw] = useState(false);
+
+  const setEditingNodeIdFromPanel = React.useCallback((val: string | null) => {
+    if (val !== null) {
+      setSelectedNodeIds(new Set());
+    }
+    setEditingNodeIdFromPanelRaw(val);
+  }, []);
+
+  const setEditingDocIdFromPanel = React.useCallback((val: string | null) => {
+    if (val !== null) {
+      setSelectedNodeIds(new Set());
+    }
+    setEditingDocIdFromPanelRaw(val);
+  }, []);
+
+  const setIsEdgeManagerOpen = React.useCallback((val: boolean) => {
+    if (val) {
+      setSelectedNodeIds(new Set());
+    }
+    setIsEdgeManagerOpenRaw(val);
+  }, []);
+
+  const editingNodeIdFromPanel = editingNodeIdFromPanelRaw;
+  const editingDocIdFromPanel = editingDocIdFromPanelRaw;
+  const isEdgeManagerOpen = isEdgeManagerOpenRaw;
+  const [isRedactedMode, setIsRedactedMode] = useState(false);
   const [simulationTrigger, setSimulationTrigger] = useState(0);
   const [editingProposal, setEditingProposal] = useState<Proposal | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -86,6 +134,7 @@ export function useUIState() {
     searchQuery, setSearchQuery,
     foiaDraft, setFoiaDraft,
     viewingItemId, setViewingItemId,
+    isRedactedMode, setIsRedactedMode,
     handleReLayout,
     closeModals,
     applyTheme
@@ -114,6 +163,7 @@ export function useUIState() {
     pendingImportData, 
     searchQuery, 
     foiaDraft, 
-    viewingItemId
+    viewingItemId,
+    isRedactedMode
   ]);
 }

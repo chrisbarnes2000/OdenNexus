@@ -1,7 +1,7 @@
 import React from 'react';
 import { Layers, X, Eye, EyeOff } from 'lucide-react';
 import { NodeData } from '../../../shared/types';
-import { getNodeColor } from '../../../shared/constants';
+import { getNodeColor, TYPE_ICONS } from '../../../shared/constants';
 import { cn } from '../../../shared/lib/projectUtils';
 
 interface MapLegendProps {
@@ -12,6 +12,7 @@ interface MapLegendProps {
   setSpotlightedTypes: React.Dispatch<React.SetStateAction<Set<string>>>;
   hiddenNodeTypes: Set<string>;
   setHiddenNodeTypes: React.Dispatch<React.SetStateAction<Set<string>>>;
+  premiumTier?: string;
 }
 
 export default function MapLegend({
@@ -21,8 +22,11 @@ export default function MapLegend({
   spotlightedTypes,
   setSpotlightedTypes,
   hiddenNodeTypes,
-  setHiddenNodeTypes
+  setHiddenNodeTypes,
+  premiumTier
 }: MapLegendProps) {
+  const isPremium = premiumTier && premiumTier !== 'standard';
+
   return (
     <div className={cn(
       "absolute top-5 left-5 bg-panel/95 border border-border backdrop-blur-md z-30 pointer-events-auto transition-all duration-300 shadow-2xl overflow-hidden flex flex-col",
@@ -64,6 +68,7 @@ export default function MapLegend({
                 setSpotlightedTypes={setSpotlightedTypes}
                 hiddenNodeTypes={hiddenNodeTypes}
                 setHiddenNodeTypes={setHiddenNodeTypes}
+                isPremium={isPremium}
               />
               <LegendSection 
                 title="Entities" 
@@ -73,8 +78,21 @@ export default function MapLegend({
                 setSpotlightedTypes={setSpotlightedTypes}
                 hiddenNodeTypes={hiddenNodeTypes}
                 setHiddenNodeTypes={setHiddenNodeTypes}
+                isPremium={isPremium}
               />
             </div>
+
+            {!isPremium && (
+              <div className="mt-4 p-3 bg-accent/5 border border-accent/20 rounded-xl space-y-1.5">
+                <div className="text-[9px] font-bold text-accent uppercase tracking-wider flex items-center gap-1">
+                  👑 Emojis Locked (Standard Edition)
+                </div>
+                <p className="text-[8.5px] text-muted leading-tight">
+                  Investigative nodes utilize monochrome glyph markers. Unlock Pro or Enterprise tiers in Settings to verify and display full emoji layers.
+                </p>
+              </div>
+            )}
+
             <div className="mt-4 pt-4 border-t border-border/30">
               <button 
                 onClick={() => setSpotlightedTypes(new Set())}
@@ -110,7 +128,7 @@ export default function MapLegend({
   );
 }
 
-function LegendSection({ title, types, allNodes, spotlightedTypes, setSpotlightedTypes, hiddenNodeTypes, setHiddenNodeTypes }: any) {
+function LegendSection({ title, types, allNodes, spotlightedTypes, setSpotlightedTypes, hiddenNodeTypes, setHiddenNodeTypes, isPremium }: any) {
   const availableTypes = types.filter((t: string) => allNodes.some((n: any) => n.type === t));
   if (availableTypes.length === 0) return null;
 
@@ -141,6 +159,7 @@ function LegendSection({ title, types, allNodes, spotlightedTypes, setSpotlighte
                 className="w-2.5 h-2.5 rounded-full shrink-0 shadow-sm" 
                 style={{ backgroundColor: getNodeColor(type) }} 
               />
+              <span className="text-xs shrink-0 select-none">{isPremium ? (TYPE_ICONS[type.toLowerCase()] || '•') : '•'}</span>
               <span className="text-[9px] uppercase tracking-wide font-bold truncate text-muted group-hover:text-text">
                 {type}
               </span>

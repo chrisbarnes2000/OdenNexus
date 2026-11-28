@@ -1,53 +1,58 @@
-TESTING 1 2 3 
-
-
 # ODEN Nexus
  
-![ODEN Nexus Version](https://img.shields.io/badge/version-0.6.1--proto-blue.svg)
+![ODEN Nexus Version](https://img.shields.io/badge/version-0.6.5--proto-blue.svg)
 ![Build Status](https://img.shields.io/badge/status-active-green.svg)
 
-ODEN Nexus is a high-fidelity structural intelligence platform designed for tracing complex histories, genealogical voids, and institutional silences. It moves beyond simple data visualization to map the *context* around events—identifying not just what exists in the record, but where the record remains structurally mandated yet silent.
+**ODEN Nexus** is a local-first investigative graph and structural integrity enhancement built upon the original **ODEN** (Observational Diagnostic Entry Network) system and investigative methodology created and developed by **RedLotus** ([OdenSystem.com](https://odensystem.com)).
 
-## 🛡️ The Guardian Architecture
-The platform enforces **Integrity-First** data modeling. Every transaction is filtered through the **Guardian Layer**, a relational middle-ware that ensures:
-- **Write-Time Validation**: No inconsistent nodes or orphaned edges can enter the system.
-- **Relational Healing**: Automated pruning of dangling references and normalization of entity identities.
-- **Structural Normalization**: Consistent text sanitization via `normalizeText` to prevent runtime crashes during data imports.
-- **Methodology Compliance**: Real-time auditing against strategic investigative phases.
-
-## 🔗 Live Deployments
-
-*   **Development Build (Nexus)**: [Live Preview](https://ais-dev-i6isxlngvcml7cwxt7iust-154621295711.us-east5.run.app)
-*   **Original Reference (ODEN Platform)**: [AI Studio App](https://ai.studio/apps/4a6a2828-185d-48c9-8dd7-e8d74ae2ccf1)
-*   **Production Host**: [odensystem.com](https://odensystem.com)
+> **Origin & Attribution Notice:** The foundational ODEN spatial evidence-mapping paradigm ("treat research like a map, not a filing cabinet"), Traceability Matrix methodology, institutional-silence mapping, portable `.oden` format, and prior automated FOIA/archival drafting, AI researcher, case briefing, and methodology auditing concepts originate with **RedLotus** ([OdenSystem.com](https://odensystem.com) / [Original AI Studio Reference](https://ai.studio/apps/4a6a2828-185d-48c9-8dd7-e8d74ae2ccf1)). **ODEN Nexus** represents independent engineering enhancements by **Christopher Barnes (Barnes Ventures / RapportVerse)** focused on write-time relational validation, identity deduplication, local-first security, PII redaction, and neurodivergent accessibility.
 
 ---
 
-## 🧠 Core Intelligence Capabilities
+## 🛡️ ODEN Nexus Architectural Enhancements
 
-ODEN Nexus integrates advanced LLM synthesis to automate the labor-intensive stages of investigative research, with a robust fallback for manual discovery:
+Building atop RedLotus's foundational ODEN system and methodology, ODEN Nexus introduces:
+- **The Guardian Layer (`Guardian.ts`)**: Write-time relational middleware that blocks mutations on `isLocked` assets and recovers broken/orphaned edges as traceable `"Investigative Breadcrumbs"` (`gap` nodes) rather than silently pruning them.
+- **Identity & Cohesion Engine (`IdentityManager.ts`)**: Fuzzy matching, node-level `aliases`, Hard Merge / Soft Alias / `SAME_AS` Identity Linking, and the Actor Equality Protocol across person-centric roles.
+- **Modular AI Governance & Security (`ODENAI.ts`, `KeyManager.ts`)**: Engine decomposition (`ExtractionEngine`, `AuditEngine`, `StrategyEngine`) with `CostOracle` token-budget limits, `LogService` trace logging, global `isAIEnabled` kill-switch, and client-side AES-GCM Bring-Your-Own-Key encryption.
+- **Legal/Judicial & Temporal Tooling**: Dedicated legal classifications (`defendant`, `prosecution`, `defense`, `judge`, `authority`), `sanitizeTemporalDate` normalization, and the bounded `Temporal Playback Engine`.
+- **PII Redaction & Neurodivergent Ergonomics**: One-click `isRedactedMode` entity/date/email redaction (with redacted PNG exports), WCAG 2.1/2.2 AA compliance, a toggleable low-glare `"Sensory Calm"` overlay (`#0d1611`), and the `#rapportverse` trust-orbit interoperability bridge.
+- **Safety-Critical Governance**: Adapted NASA JPL "Power of 10" quality audits and ITIL v4 change/RCA controls. *(Note: External archival cards such as NARA Digital Vaults and PACER in `InformationCapture.tsx` are inactive `"COMING SOON"` UI placeholders with no active API integration; Pro/Enterprise settings are non-commercial sandbox test controls.)*
 
-*   **Intelligence Capture**: Seamlessly ingest records via AI-assisted extraction or high-fidelity manual acquisition forms.
-*   **Structural Synthesis**: Automatically audit nodes for compliance with established methodology and generate insights.
-*   **Lead Strategy**: Unified environment for prioritizing strategic leads and managing automated FOIA verification.
-*   **Knowledge Graph (Nexus)**: High-performance canvas for visualizing and querying the web of relationships between entities.
+## 🔗 Live Deployments & Attribution
+
+* **Original ODEN System & Methodology (RedLotus)**: [OdenSystem.com](https://odensystem.com) • [Original Reference App](https://ai.studio/apps/4a6a2828-185d-48c9-8dd7-e8d74ae2ccf1)
+* **ODEN Nexus Preview (Barnes Ventures / RapportVerse)**: [Live Preview](https://ais-dev-i6isxlngvcml7cwxt7iust-154621295711.us-east5.run.app)
+* **Provenance & Attribution Audit**: [PROVENANCE_AND_ATTRIBUTION.md](./Docs/Audits/PROVENANCE_AND_ATTRIBUTION.md)
+
+---
+
+## 🧠 Core Capabilities
+
+ODEN Nexus preserves RedLotus's core investigative workflow—linking AI-assisted discovery with full manual fallback—inside modular workbenches:
+
+* **Intelligence Capture**: Ingest records via AI-assisted extraction or manual acquisition forms with strict source-citation preservation.
+* **Structural Synthesis & Audits**: Run methodology rules checks, contradiction scans, and narrative intelligence briefings grounded in the evidence graph.
+* **Lead Strategy & FOIA Drafting**: Track investigative phases and compose formal FOIA/public-records drafts (building on RedLotus's prior FOIA drafting concept).
+* **Knowledge Graph (Nexus)**: High-performance `react-konva` + `d3-force` spatial canvas with temporal playback and redaction export.
 
 ## 📈 Project Status & Planning
-- **Strategic Roadmap**: Detailed architectural phases and technical debt audits are maintained in [INDEX_ROADMAP.md](./INDEX_ROADMAP.md).
-- **Methodology Audit Tracking**: Status of system-level audit investigations in [INDEX_AUDIT.md](./INDEX_AUDIT.md).
-- **Structural Methodology**: Definitions for structural intelligence metrics in [METHODOLOGY_METRICS.md](./METHODOLOGY_METRICS.md).
-- **Module Map**: Current file organization and dependency hierarchy in [STRUCTURE.md](./STRUCTURE.md).
-- **Version History**: Chronological change log in [CHANGELOG.md](./CHANGELOG.md).
+- **Provenance Audit**: [Docs/Audits/PROVENANCE_AND_ATTRIBUTION.md](./Docs/Audits/PROVENANCE_AND_ATTRIBUTION.md)
+- **Strategic Roadmap**: [Docs/INDEX_ROADMAP.md](./Docs/INDEX_ROADMAP.md)
+- **Methodology Audit Tracking**: [Docs/INDEX_AUDIT.md](./Docs/INDEX_AUDIT.md)
+- **Structural Methodology**: [Docs/METHODOLOGY_METRICS.md](./Docs/METHODOLOGY_METRICS.md)
+- **Module Map**: [Docs/STRUCTURE.md](./Docs/STRUCTURE.md)
+- **Version History**: [Docs/CHANGELOG.md](./Docs/CHANGELOG.md)
 
 ## 🛠 Project Architecture
 
-The system utilizes a modern full-stack TypeScript environment optimized for heavy graph processing and document analysis:
+The system utilizes a modern full-stack TypeScript environment optimized for heavy graph processing and local-first privacy:
 
-*   **Frontend**: React 19 + Vite + Tailwind CSS 4.0.
-*   **Backend**: Node.js / Express serving as a secure proxy for AI operations and local persistence.
-*   **Persistence**: `oden.db` (SQLite) for rapid, local-first data retrieval.
-*   **Graphics**: `react-konva` for high-performance canvas-based graph visualization.
-*   **AI Integration**: Native `@google/genai` implementation with custom prompt engineering for the methodology-enforcement-officer archetype.
+* **Frontend**: React 19 + Vite + Tailwind CSS 4.0.
+* **Backend**: Node.js / Express serving as a local persistence and static/dev proxy.
+* **Persistence**: `oden.db` (SQLite via `better-sqlite3`) + IndexedDB (`idb-keyval`) for local-first storage.
+* **Graphics**: `react-konva` + `d3-force` for canvas-based graph visualization.
+* **AI Integration**: `@google/genai` wrapped behind `ODENAI`, `CostOracle`, and AES-GCM BYOK encryption.
 
 ---
 

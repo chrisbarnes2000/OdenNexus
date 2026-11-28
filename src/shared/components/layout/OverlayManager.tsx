@@ -243,11 +243,13 @@ export default function OverlayManager({
             ui.setStrategyPhaseId(id);
           }}
           onEditNode={(id) => {
+            ui.setSelectedNodeIds(new Set()); // Auto-swap: Close the viewer (NodePanel)
             ui.setEditingNodeIdFromPanel(id);
             ui.setActiveTab('evidence');
             ui.setEvidenceSubTab('ledger');
           }}
           onEditDoc={(id) => {
+            ui.setSelectedNodeIds(new Set()); // Auto-swap: Close the viewer (NodePanel)
             ui.setEditingDocIdFromPanel(id);
             ui.setActiveTab('evidence');
             ui.setEvidenceSubTab('docs');

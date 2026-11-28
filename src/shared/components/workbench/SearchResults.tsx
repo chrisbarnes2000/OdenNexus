@@ -17,7 +17,9 @@ export const SearchResults = ({ query, project, onSelect }: SearchResultsProps) 
     sections: project.sections.filter(s => (s.heading || "").toLowerCase().includes(q) || (s.body || "").toLowerCase().includes(q))
   };
 
-  const total = results.nodes.length + results.docs.length + results.sources.length + results.sections.length;
+  const matchesRapport = "rapportverse".includes(q) || "rapport".includes(q) || "trust".includes(q) || "bridge".includes(q);
+
+  const total = results.nodes.length + results.docs.length + results.sources.length + results.sections.length + (matchesRapport ? 1 : 0);
 
   if (total === 0) {
     return (
@@ -29,6 +31,22 @@ export const SearchResults = ({ query, project, onSelect }: SearchResultsProps) 
 
   return (
     <div className="space-y-4">
+      {matchesRapport && (
+        <div id="search-results-rapportverse">
+          <div className="px-2 py-1 text-[10px] text-accent uppercase font-bold tracking-tighter border-b border-border/30 mb-1">Partner Alignment Bridge</div>
+          <button 
+            id="search-result-rapportverse-portal" 
+            onClick={() => onSelect('rapportverse', 'portal')} 
+            className="w-full text-left p-2 hover:bg-white/5 transition-colors group bg-accent/5 rounded border border-accent/20"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[13px] font-bold text-accent">RapportVerse Trust Bridge</span>
+              <span className="text-[10px] text-accent/80 uppercase font-mono">SOVEREIGN PORTAL</span>
+            </div>
+            <div className="text-[11px] text-muted line-clamp-1">Launch concentric trust radar, Maister equation & neurodivergent topology sync</div>
+          </button>
+        </div>
+      )}
       {results.nodes.length > 0 && (
         <div id="search-results-nodes">
           <div className="px-2 py-1 text-[10px] text-muted uppercase font-bold tracking-tighter border-b border-border/30 mb-1">Nodes ({results.nodes.length})</div>

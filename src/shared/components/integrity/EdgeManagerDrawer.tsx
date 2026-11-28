@@ -97,13 +97,13 @@ export default function EdgeManagerDrawer({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-bg/40 backdrop-blur-[2px] z-[145]"
+            className="fixed inset-0 bg-bg/40 backdrop-blur-[2px] z-[185]"
           />
            <motion.div 
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            className="fixed inset-y-0 right-0 bg-panel border-l border-border z-[150] shadow-2xl flex flex-col"
+            className="fixed inset-y-0 right-0 bg-panel border-l border-border z-[190] shadow-2xl flex flex-col"
             style={{ width: isFullScreen ? '100vw' : `${panelWidth}px`, maxWidth: '100vw' }}
           >
             {!isFullScreen && (

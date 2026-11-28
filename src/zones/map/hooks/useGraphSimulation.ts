@@ -13,7 +13,8 @@ export function useGraphSimulation(
   edges: EdgeData[],
   dimensions: { width: number, height: number },
   simulationTrigger: number,
-  isStaticMode: boolean
+  isStaticMode: boolean,
+  speedMultiplier?: number
 ): SimulationResult {
   const [graphNodes, setGraphNodes] = useState<any[]>([]);
   const simulationRef = useRef<any>(null);
@@ -63,16 +64,22 @@ export function useGraphSimulation(
 
     if (isStaticMode) {
       simulation.stop();
-      for (let i = 0; i < 300; ++i) simulation.tick();
+      const runCycles = 300 * (speedMultiplier || 1);
+      for (let i = 0; i < runCycles; ++i) simulation.tick();
       setGraphNodes([...d3Nodes]);
     } else {
       simulation.on('tick', () => {
+        if (speedMultiplier && speedMultiplier > 1) {
+          for (let i = 1; i < speedMultiplier; i++) {
+            simulation.tick();
+          }
+        }
         setGraphNodes([...d3Nodes]);
       });
     }
 
     return () => { simulation.stop(); };
-  }, [nodes, edges, dimensions.width, dimensions.height, simulationTrigger, isStaticMode]);
+  }, [nodes, edges, dimensions.width, dimensions.height, simulationTrigger, isStaticMode, speedMultiplier]);
 
   return {
     graphNodes,

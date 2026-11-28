@@ -1,0 +1,64 @@
+# Developer Changelog (High-Frequency Internal Engineering Log)
+
+This log records granular engineering actions, modified functions, refactorings, test outputs, and diagnostic findings for every single work turn, per ITIL v4 Release & Deployment Management (ITIL Practice 4.2.5).
+
+---
+
+## [0.6.5-dev.05] - 2026-11-28
+### Changed
+- **Package & App Metadata (`package.json`, `metadata.json`, `index.html`)**:
+  - Bumped `package.json` version from `0.6.4-proto` to `0.6.5-proto`, added `description`, `author` (`Christopher Barnes (Barnes Ventures / RapportVerse)`), and `contributors` (`RedLotus (Original ODEN System & Methodology)` — `https://odensystem.com`).
+  - Updated `metadata.json` description to credit RedLotus's original ODEN system and methodology while preserving `name` (`"ODEN Nexus"`), permissions, and capabilities.
+  - Synced `index.html` meta `description` and `og:description` with `metadata.json`.
+- **Web Manifests & Public Error Pages (`public/site.webmanifest`, `public/manifest.json`, `public/400.html`, `public/404.html`, `public/500.html`)**:
+  - Updated `short_name` to `ODEN Nexus` and synced `description` in both manifest files.
+  - Updated `<title>` tags to `ODEN Nexus Diagnostic Matrix` and aligned footer attribution across `400.html`, `404.html`, and `500.html` to credit both RedLotus (`odensystem.com`) and Barnes Ventures / RapportVerse (`rapprt.space`).
+
+## [0.6.5-dev.04] - 2026-11-28
+### Added
+- **Provenance & Attribution Audit (`/Docs/Audits/PROVENANCE_AND_ATTRIBUTION.md`)**: Formally separated RedLotus's original ODEN system, Traceability Matrix methodology, and prior/parallel concepts (March FOIA drafting, AI assistant, briefings, methodology auditing) from ODEN Nexus's independent enhancements (`Guardian`, `IdentityManager`, `ODENAI`, BYOK AES-GCM, PII redaction, temporal playback, WCAG/Sensory Calm, `#rapportverse` bridge), and verified `NARA Digital Vaults` is an inactive placeholder card.
+- **Collaborator Response & Licensing Draft (`/Docs/Social/Drafts/RedLotus_Reply_and_Licensing_Proposal.md`)**: Drafted transparent response to RedLotus covering Mirror Review pre-publication hold status, attribution fixes, private repo access handling, and 3 commercialization/revenue-share options.
+
+### Changed
+- **Public & Internal Attribution Docs**: Updated `README.md`, `public/llms.txt`, `public/LLMs.txt`, `Docs/PublicRelations/PARTNERSHIP.md`, `Docs/Social/Collaborator_Relations.md`, `Docs/INDEX_AUDIT.md`, and `Docs/STRUCTURE.md` to credit RedLotus (`odensystem.com`) as original creator/developer of ODEN and scope Barnes Ventures / RapportVerse to Nexus enhancements.
+- **Sandbox Tier Clarity (`PremiumSettings.tsx`)**: Updated Pro/Enterprise UI copy to state explicitly that controls are non-commercial, pre-revenue sandbox preview keys with no live billing.
+
+## [0.6.5-dev.03] - 2026-11-27
+### Changed
+- **Branding & Attribution Alignment**:
+  - Updated `Header.tsx`, `QuickStart.tsx`, and `AIAssistant.tsx` from `ODEN` to `ODEN NEXUS` / `ODEN Nexus` for consistent product naming.
+  - Updated `Footer.tsx` and `QuickStart.tsx` bottom copy to explicitly credit **RedLotus (`odensystem.com`)** as the original creator of ODEN and its methodology, while scoping the copyright notice strictly to **ODEN Nexus enhancements © Barnes Ventures / RapportVerse**.
+- **Pre-Flight Gate**: Verified with `tsc --noEmit` and `vite build`.
+
+## [0.6.5-dev.02] - 2026-09-21
+### Added
+- **Governance Framework Suite**: Integrated official governance documents:
+  - `/Docs/DELEGATION_AND_CHECKIN.md`: 5-point delegation checklist and 3-5 day badgering/check-in protocol.
+  - `/Docs/FSD_SPECIFICATION.md`: Functional Specification Document standard per IEEE 830-1998 and role authority matrix.
+  - `/Docs/ITIL_GOVERNANCE.md`: ITIL v4 / ITSM Service Management policy, change enablement gates, RCA protocol.
+  - `/Docs/SPRINT_CEREMONIES.md`: Agile sprint lifecycle, poker story point baselines, and Kaizen retrospective engine.
+  - `/Docs/PublicRelations/RAPPORTVERSE_INBOUND_INTEGRATION_GUIDE.md`: Inbound ingestion schema and UI mapping handbook for the RapportVerse engineering team.
+  - `/Docs/NASAAudits/AUDIT_SUMMARY_SCORECARD.md`: NASA JPL Power of 10 & WCAG AA System-wide compliance scorecard.
+
+### Verified
+- `tsc --noEmit` passed with 0 errors and 0 warnings.
+- `vite build` completed successfully.
+
+---
+
+## [0.6.5-dev.01] - 2026-09-21
+### Added
+- **RapportVerse Alignment Zone (`/src/zones/rapportverse/RapportVerseBridge.tsx`)**:
+  - Implemented Concentric Trust Orbit visualizer with interactive SVG radar.
+  - Implemented David Maister Trust Equation Calculator ($T = \frac{C + R + I}{S}$).
+  - Integrated Sensory Calm soft emerald theme overlay (`#0d1611`).
+  - Integrated `.json` topology export engine.
+- **Routing & Navigation**:
+  - Enhanced `useUIState.ts` with URL hash `#rapportverse` and query parameter detection.
+  - Updated `App.tsx` tab switch matrix to support `activeTab === 'rapportverse'`.
+  - Added secret trigger button in `Footer.tsx` and OmniSearch dispatcher in `SearchResults.tsx`.
+- **PR Documentation Suite**:
+  - Created `/Docs/PublicRelations/PARTNERSHIP.md`.
+  - Created `/Docs/PublicRelations/BRAND_BRIEF.md`.
+  - Created `/Docs/PublicRelations/DEVELOPER_GUIDE.md`.
+  - Created `/Docs/PublicRelations/HCI_GUIDELINES.md`.

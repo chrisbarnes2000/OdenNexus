@@ -123,6 +123,13 @@ const STEPS: Step[] = [
     color: "var(--color-accent)"
   },
   {
+    title: "Intelligence Fine-Tuning",
+    description: "Ensure full determinism by toggling 'Global AI Extraction' in the Settings control panel. Our architecture defaults to a deterministic, human-only mode—AI features are strictly optional, off-by-default, and require manual key provisioning.",
+    targetId: "nav-settings",
+    icon: <BrainCircuit size={48} />,
+    color: "var(--color-accent)"
+  },
+  {
     title: "Network Density",
     description: "Calculates the relational saturation of your network. Low density often means there's more to uncover; high density indicates a tightly-coupled system.",
     targetId: "metric-network-density",

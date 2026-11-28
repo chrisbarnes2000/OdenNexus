@@ -16,12 +16,14 @@ import {
   Database,
   Shield,
   X,
-  ExternalLink
+  ExternalLink,
+  Ban
 } from 'lucide-react';
 import { ProjectData, NodeData } from '../../../shared/types';
 import { generateFOIARequest } from '../../../shared/services/geminiService';
 import Markdown from 'react-markdown';
 import { motion, AnimatePresence } from 'motion/react';
+import { AIDisabledOverlay } from '../../../shared/components/ui/AIDisabledOverlay';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 // import ProposalTray from '../../../shared/components/workbench/ProposalTray';
@@ -110,6 +112,35 @@ export default function SynthesisLab({
 
   const narrative = project.briefing || '';
   const pendingProposalsCount = (project.proposals || []).filter(p => p.status === 'pending').length;
+
+  const redactText = (text: string) => {
+    if (!text) return '';
+    let redacted = text;
+    
+    // Redact all node labels in the project
+    (project.nodes || []).forEach(node => {
+      if (node.label && node.label.length > 2) {
+        const safeLabel = node.label.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+        const regex = new RegExp(`\\b${safeLabel}\\b`, 'gi');
+        redacted = redacted.replace(regex, '█'.repeat(node.label.length));
+      }
+    });
+
+    // Redact date formats
+    redacted = redacted.replace(/\b\d{4}[-\/]\d{2}[-\/]\d{2}\b/gi, '████-██-██');
+    redacted = redacted.replace(/\b\d{2}[-\/]\d{2}[-\/]\d{4}\b/gi, '██-██-████');
+    
+    // Redact email structures
+    redacted = redacted.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/gi, match => '█'.repeat(match.length));
+
+    // Redact capitalized words representing organizations or distinct persons
+    redacted = redacted.replace(/\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\b/g, (match) => {
+      if (match.startsWith('#') || match.includes('\n')) return match;
+      return '█'.repeat(match.length);
+    });
+
+    return redacted;
+  };
 
   const saveBriefingWithHistory = (newBriefing: string) => {
     setProject({
@@ -359,7 +390,7 @@ export default function SynthesisLab({
                                 />
                                 <button 
                                   onClick={fetchNarrative}
-                                  disabled={aiWorkflow.isGeneratingProposals || (project.nodes?.length === 0)}
+                                  disabled={aiWorkflow.isGeneratingProposals || (project.nodes?.length === 0) || !isAIEnabled}
                                   className="w-full py-6 bg-text text-bg font-bold text-[16px] uppercase tracking-[8px] rounded-[2rem] flex items-center justify-center gap-6 shadow-2xl hover:scale-[1.005] active:scale-[0.995] transition-all disabled:opacity-50"
                                 >
                                   {loading ? <RefreshCw size={24} className="animate-spin" /> : <BrainCircuit size={24} />}
@@ -368,28 +399,15 @@ export default function SynthesisLab({
                               </div>
                             </div>
 
-                            <div className="bg-surface border border-border rounded-[3rem] shadow-sm overflow-hidden min-h-[700px] flex flex-col">
-                              <div className="p-8 border-b border-border bg-panel/30 flex items-center justify-between">
-                                  <div className="flex items-center gap-4">
-                                     <BrainCircuit size={20} className="text-accent" />
-                                     <h2 className="text-[14px] font-bold uppercase tracking-[4px]">Strategic Intelligence Briefing</h2>
-                                  </div>
-                                  {project.briefingHistory && project.briefingHistory.length > 0 && (
-                                    <button 
-                                      onClick={() => setIsHistoryOpen(true)}
-                                      className="text-[10px] font-bold uppercase tracking-widest text-accent hover:underline flex items-center gap-2"
-                                    >
-                                      <Clock size={12} /> View History ({project.briefingHistory.length})
-                                    </button>
-                                  )}
-                              </div>
-                              <div className="flex-1 p-16 markdown-body max-w-none">
-                                  {loading ? (
+                            <div className="bg-surface border border-border rounded-[3rem] shadow-sm overflow-hidden min-h-[700px] flex flex-col relative">
+                           {!isAIEnabled && <AIDisabledOverlay />}
+                           <div className={cn("flex-1 p-16 markdown-body max-w-none transition-opacity duration-300", !isAIEnabled && "opacity-50 grayscale pointer-events-none")}>
+                               {loading ? (
                                     <div className="h-[500px] flex flex-col items-center justify-center gap-10">
                                        <RefreshCw size={72} className="animate-spin text-accent/10" />
                                     </div>
                                   ) : narrative ? (
-                                    <Markdown>{narrative}</Markdown>
+                                    <Markdown>{ui?.isRedactedMode ? redactText(narrative) : narrative}</Markdown>
                                   ) : (
                                     <div className="h-[500px] flex flex-col items-center justify-center text-center opacity-30">
                                        <Database size={56} className="text-muted mb-6" />
@@ -406,11 +424,11 @@ export default function SynthesisLab({
                                 <div className="space-y-6">
                                    <div className="flex items-center justify-between">
                                       <span className="text-xs text-muted uppercase tracking-wider">Word Count</span>
-                                      <span className="text-sm font-bold">{narrative.split(/\s+/).filter(Boolean).length}</span>
+                                      <span className="text-sm font-bold">{ui?.isRedactedMode ? "███" : narrative.split(/\s+/).filter(Boolean).length}</span>
                                    </div>
                                    <div className="flex items-center justify-between">
                                       <span className="text-xs text-muted uppercase tracking-wider">Versions</span>
-                                      <span className="text-sm font-bold">{(project.briefingHistory?.length || 0) + 1}</span>
+                                      <span className="text-sm font-bold">{ui?.isRedactedMode ? "█" : ((project.briefingHistory?.length || 0) + 1)}</span>
                                    </div>
                                    <div className="pt-6 border-t border-border">
                                        <button 
@@ -454,8 +472,9 @@ export default function SynthesisLab({
               )}
 
               {activeSubTab === 'foia' && (
-                <div className="p-8 max-w-4xl mx-auto space-y-10 pb-20 pt-16">
-                   <div className="bg-panel border border-border rounded-[3rem] p-10 shadow-2xl relative overflow-hidden group">
+                <div className="p-8 max-w-4xl mx-auto space-y-10 pb-20 pt-16 relative">
+                   {!isAIEnabled && <AIDisabledOverlay message="Enable AI in settings to unlock FOIA request generation." />}
+                   <div className={cn("bg-panel border border-border rounded-[3rem] p-10 shadow-2xl relative overflow-hidden group transition-opacity duration-300", !isAIEnabled && "opacity-50 grayscale pointer-events-none")}>
                       <div className="flex items-center gap-4 mb-8">
                         <div className="w-14 h-14 bg-accent/10 rounded-2xl flex items-center justify-center text-accent border border-accent/20">
                           <Scale size={32} />
@@ -475,7 +494,7 @@ export default function SynthesisLab({
                            <input type="text" className="w-full bg-bg/50 border border-border rounded-xl p-4 text-[14px] outline-none focus:border-accent shadow-inner" placeholder="Record Type..." value={foiaRecordType} onChange={e => setFoiaRecordType(e.target.value)} />
                          </div>
                       </div>
-                      <button onClick={handleGenerateFoia} disabled={isGeneratingFoia || !foiaTarget || !foiaRecordType} className="w-full py-5 bg-text text-bg font-bold text-[13px] uppercase tracking-[5px] rounded-2xl flex items-center justify-center gap-4 transition-all">
+                      <button onClick={handleGenerateFoia} disabled={isGeneratingFoia || !foiaTarget || !foiaRecordType || !isAIEnabled} className="w-full py-5 bg-text text-bg font-bold text-[13px] uppercase tracking-[5px] rounded-2xl flex items-center justify-center gap-4 transition-all">
                         {isGeneratingFoia ? <RefreshCw size={20} className="animate-spin" /> : <Bot size={20} />}
                         {isGeneratingFoia ? 'Neural Drafting...' : 'Synthesize Formal Request'}
                       </button>

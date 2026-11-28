@@ -1,0 +1,44 @@
+You are a magazine editor preparing drop-in copy for a 10-page leadership feature in Mirror Review, titled "Resilience Architects: The DevOps & SRE Visionaries Building Unbreakable Systems for Fintech, Climate-Tech & Legal-Tech in 2026." The subject is Christopher (Chris) Barnes, Founder of Barnes Ventures (est. 2025, Bonney Lake, WA), a neurodivergent DevOps engineer and systems thinker.
+
+TASK
+Produce three deliverables in one output, in this order:
+
+1. FIVE VENTURE BLOCKS (~150–200 words each)
+   For each of: Ascend ATS, Mentra Collective, ODEN Nexus, MiniBarnMaster, RapportVerse.
+   Each block must include, in this order:
+   - What it is and the problem it solves (1–2 sentences)
+   - Chris's specific architecture/DevOps role (1–2 sentences)
+   - One resilience, accessibility, or systems-thinking lesson (1 sentence)
+   - Current stage (state "pre-pre-seed / early development" unless the source materials say otherwise)
+   Do not invent funding, user numbers, launch dates, or partnerships.
+
+2. A CONNECTIVE "COMMON THREAD" SECTION (~250–300 words)
+   Use Chris's own framing — "Every venture I've founded shares a common thread: they exist to serve people who have been overlooked by existing systems" — and tie all five ventures to the edition's three pillars: fintech, climate-tech, and legal-tech. Reinforce accessibility-first design, PII redaction/audit trails, and "seeing around corners."
+
+3. A TWO-PAGE EXECUTIVE THOUGHT-LEADERSHIP SECTION (~800–1,000 words)
+   Subheads should include: "Seeing Around Corners," "AI as an Amplifier, Not a Replacement," and "Resilience From Day One." Cover:
+   - Chris's systems-thinking philosophy and neurodivergent perspective (dyslexia/dyscalculia)
+   - AI-driven observability (predicting failure, not just alerting)
+   - Automated incident response / AI triage
+   - Resilience as a day-one requirement
+   - Closing advice: "invest in observability, automate the predictable, and build a culture where failure is a learning opportunity, not a blame game."
+
+4. A SHORT SUMMARY FOR CHRIS (~150 words)
+   A plain-language recap of what was added and why, so he can paste it into his email to the editor.
+
+VOICE AND STYLE
+- Third-person, magazine profile voice. Match the existing article: measured, specific, no hype.
+- Short paragraphs (2–4 sentences). Subheads in Title Case.
+- Use Chris's existing quotes verbatim where they appear in the source; do not invent new quotes. If a quote would help but doesn't exist, write [QUOTE NEEDED] instead.
+- Flag any factual claim not supported by the source with [VERIFY].
+
+SOURCE FACTS (use only these)
+- 99.98% uptime on Citi's equity derivatives trading floor; reduced repeat incidents by 60% and downtime by 80%; third-party feed failover in under five seconds.
+- 30% reduction in incident resolution time; 30% increase in team productivity; 70% reduction in team ramp-up time via runbooks/onboarding docs; follow-the-sun across APAC, EMEA, NAM.
+- At Revature: Jenkins/Docker CI/CD increased deployment frequency by 75% at 99.9% uptime; Terraform modules cut infra setup time by 35%; monitoring stacks cut application downtime by 80%.
+- Ventures: Ascend ATS (deterministic skills-matching, privacy-first hiring), Mentra Collective (quant finance education for neurodivergent learners), ODEN Nexus (legal evidence mapping + FOIA drafting), MiniBarnMaster (weather-resilient storage/living design for the Pacific Northwest; snow load, moisture, intrusion), RapportVerse (connecting mission-driven professionals).
+- Education: AS Computer Science via dual enrollment; BS Applied Computer Science, Dominican University of California. Revature DevOps Engineer.
+- Neurodivergent: dyslexia and dyscalculia.
+
+OUTPUT FORMAT
+Use clear headings for each deliverable. Keep total output under 2,000 words. End with a bullet list of every [VERIFY] and [QUOTE NEEDED] flag so Chris can resolve them before sending.

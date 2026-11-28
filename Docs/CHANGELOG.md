@@ -1,7 +1,25 @@
 # Changelog
 
+## [0.6.5-proto] - 2026-09-21
+### Added
+- **RapportVerse Alignment Zone (`#rapportverse`)**: Established a dedicated sovereign trust topology bridge connecting ODEN evidentiary graphs with RapportVerse (`https://rapprt.space`).
+- **Concentric Trust Orbits**: Interactive radial radar visualizer projecting case entities across Intimates, Allies, Extended Network, and Periphery orbits.
+- **David Maister Trust Equation Engine**: Real-time qualitative calculator evaluating Credibility, Reliability, Intimacy, and Self-Orientation to determine Trust Quotients ($T$).
+- **Neurodivergent Ergonomics & Sensory Calm**: Integrated soft emerald reading filter (`#0d1611`), Double Empathy guides, and object permanence scaffolding.
+- **Topology Sync & Export**: One-click `.json` interchange payload formatter for seamless network sharing with RapportVerse.
+- **Public Relations & HCI Suite**: Published bilateral partnership charter (`PARTNERSHIP.md`), living brand brief (`BRAND_BRIEF.md`), developer guide (`DEVELOPER_GUIDE.md`), and neurodivergent accessibility standards (`HCI_GUIDELINES.md`).
+
+## [0.6.4-proto] - 2026-05-20
+### Added
+- **Premium Timeline Control**: Added user-controlled playback speed (0.7x to 5.0x) for the Temporal Playback Engine, restricted to Pro and Enterprise tiers.
+- **Budget & Limit Boosting**: Integrated automated monthly budget limit increases (from $5 to $500/$2500) based on active premium license activation.
+- **Premium Operations UI**: Expanded `PremiumSettings` console with dedicated panels for Timeline Speed and AI Credit/Limit management.
+
 ## [0.6.3-proto] - 2026-05-19
 ### Added
+- **Temporal Playback Engine**: Constructed a fully featured play/pause/restart automation loop for chronicling historical events. Includes a dynamic vs. static edge filtering toggle to control whether relationship networks filter chronologically or remain fully visible, corrected to strictly render relationship links only if both endpoints are currently active on the timeline.
+- **Scroll & Viewport Boundaries**: Integrated coordinates threshold protection utilizing dynamic bounding box constraints calculated from active nodule coordinates and screen scale. Restricts scroll wheel zooming between `0.15x - 3.0x` and locks the canvas coordinates within a tight 300px padded margin from the active node coordinates.
+- **Background Tap Re-centering**: Activated the double-click (`onDblClick`) and double-tap (`onDblTap`) gestures on empty canvas areas and grid-lines to restore map boundaries natively via `fitToScreen`.
 - **System Operations Hub**: Upgraded the standard changelog modal in `QuickStart.tsx` into an advanced multi-pane Operations & Maintenance Console. Contains a live Briefing Log, an interactive Kanban Milestone Board, and a QA Diagnostics Feedback editor.
 - **Trace Feedback Optimizer**: Built an interactive GitHub Issue pre-compiler inside the operations modal. Packs description, severity tags, and a transparent debug payload into a preconfigured URL that launches the repository's issue creation page with no API keys or local storage permissions needed.
 - **Transparent Telemetry Toggle**: Synchronized live project statistics (e.g. nodes, edges, docs counts, diagnostics states) directly within the feedback console, linked to the globlal 'Vemetric Analytics & Transparency' opt-in config.

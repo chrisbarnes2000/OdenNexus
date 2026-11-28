@@ -231,6 +231,15 @@ export interface ProjectData {
       pageViews: number;
       functionUsage: Record<string, number>;
     };
+    premium?: {
+      tier: 'standard' | 'pro' | 'enterprise';
+      licenseKey: string;
+      showBorderLimit: boolean;
+      glowEdges: boolean;
+      customBorderColor: string;
+      customPhysicsSpeed: number; // multiplier from 1x to 4x
+      defaultTimelineSpeed?: number;
+    };
   };
 }
 

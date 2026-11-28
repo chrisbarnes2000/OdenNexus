@@ -6,6 +6,7 @@ import { useImportWorkflow } from './shared/hooks/workflows/useImportWorkflow';
 import { useProjectActions } from './shared/hooks/workflows/useProjectActions';
 import { Navigation } from './shared/components/layout/Navigation';
 import { Header } from './shared/components/layout/Header';
+import { Footer } from './shared/components/layout/Footer';
 import OverlayManager from './shared/components/layout/OverlayManager';
 import { useAppInitialization } from './shared/hooks/useAppInitialization';
 import { 
@@ -22,6 +23,7 @@ import IntelligenceLab from './zones/intelligence/IntelligenceLab';
 import QuickStart from './zones/intro/QuickStart';
 import NetworkExplorer from './zones/map/NetworkExplorer';
 import EvidenceWorkbench from './zones/evidence/EvidenceWorkbench';
+import RapportVerseBridge from './zones/rapportverse/RapportVerseBridge';
 
 import { WorkflowProvider } from './shared/context/WorkflowContext';
 
@@ -139,6 +141,8 @@ export default function App() {
           } else if (type === 'section') {
             ui.setSelectedSectionId(id);
             ui.setActiveTab('evidence');
+          } else if (type === 'rapportverse') {
+            ui.setActiveTab('rapportverse');
           }
         }}
       />
@@ -230,6 +234,7 @@ export default function App() {
                 onClearInitialEditingNode={() => ui.setEditingNodeIdFromPanel(null)}
                 project={project}
                 setProject={setProject}
+                ui={ui}
               />
 
               <AnimatePresence>
@@ -313,8 +318,29 @@ export default function App() {
             </motion.div>
           )}
 
+          {ui.activeTab === 'rapportverse' && (
+            <motion.div 
+              key="rapportverse"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="h-full w-full"
+            >
+              <RapportVerseBridge 
+                project={project} 
+                setProject={setProject} 
+                onSelectNode={(id) => {
+                  ui.setSelectedNodeIds(new Set([id]));
+                }}
+                ui={ui}
+              />
+            </motion.div>
+          )}
+
         </AnimatePresence>
       </main>
+
+      <Footer onOpenRapportVerse={() => ui.setActiveTab('rapportverse')} activeTab={ui.activeTab} />
 
       {/* Global overlays are now managed by OverlayManager */}
     </div>

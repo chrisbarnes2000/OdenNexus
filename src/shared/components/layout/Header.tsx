@@ -1,6 +1,7 @@
 import React from 'react';
 import { ProjectData } from '../../types';
 import { calculateBlueprintProgress } from '../../lib/projectUtils';
+import { Crown } from 'lucide-react';
 
 interface HeaderProps {
   project: ProjectData;
@@ -9,14 +10,27 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ project, setProject }) => {
   const blueprintProgress = calculateBlueprintProgress(project);
+  const premiumTier = project.settings.premium?.tier;
 
   return (
     <header className="flex flex-col sm:flex-row items-center px-4 sm:px-5 py-2 sm:py-2.5 border-b border-border bg-panel flex-shrink-0 gap-2 sm:gap-0">
       {/* Left: Logo */}
       <div className="flex-1 w-full sm:w-auto flex justify-between sm:justify-start items-center min-w-0">
-        <div className="font-bold text-[16px] sm:text-[22px] tracking-[2px] sm:tracking-[8px] text-accent whitespace-nowrap overflow-hidden">
-          ODEN
-          <span className="hidden md:inline-block text-muted text-[9px] lg:text-[11px] tracking-[1px] lg:tracking-[2px] font-normal ml-2 opacity-60">
+        <div className="font-bold text-[16px] sm:text-[22px] tracking-[2px] sm:tracking-[8px] text-accent whitespace-nowrap overflow-hidden flex items-center gap-2">
+          <span>ODEN NEXUS</span>
+          {premiumTier && premiumTier !== 'standard' && (
+            <div 
+              className={`p-1 rounded-lg border flex items-center justify-center animate-pulse ${
+                premiumTier === 'enterprise' 
+                  ? 'bg-[#5a5a8f]/10 border-[#5a5a8f]/30 text-[#5a5a8f]' 
+                  : 'bg-accent/10 border-accent/30 text-accent'
+              }`}
+              title={`${premiumTier === 'enterprise' ? 'Enterprise' : 'Pro'} Verified Environment`}
+            >
+              <Crown size={12} className="relative -top-0.5" />
+            </div>
+          )}
+          <span className="hidden md:inline-block text-muted text-[9px] lg:text-[11px] tracking-[1px] lg:tracking-[2px] font-normal opacity-60">
             OBSERVATIONAL DIAGNOSTIC ENTRY NETWORK
           </span>
         </div>

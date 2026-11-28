@@ -14,6 +14,9 @@ interface MapControlsProps {
   fitToScreen: () => void;
   zoom: number;
   handleZoom: (scale: number) => void;
+  ui?: any;
+  premiumTier?: string;
+  onExportGrab?: () => void;
 }
 
 export default function MapControls({
@@ -27,7 +30,10 @@ export default function MapControls({
   onReLayout,
   fitToScreen,
   zoom,
-  handleZoom
+  handleZoom,
+  ui,
+  premiumTier,
+  onExportGrab
 }: MapControlsProps) {
   return (
     <div className="absolute top-5 right-5 flex flex-col gap-2 z-30 items-end">
@@ -87,10 +93,10 @@ export default function MapControls({
           RESET LAYOUT
         </button>
         
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1 w-[130px] sm:w-[150px]">
           <button 
             onClick={fitToScreen}
-            className="bg-panel/90 border border-border p-2 text-muted hover:text-accent transition-colors shadow-lg flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold"
+            className="w-full bg-panel/90 border border-border p-2 text-muted hover:text-accent transition-colors shadow-lg flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold"
             title="Fit to Screen"
           >
             <Maximize2 size={14} />
@@ -109,6 +115,48 @@ export default function MapControls({
             >
               -
             </button>
+          </div>
+
+          {/* Premium Redaction Live Compliance Unit */}
+          <div className="border-t border-border/40 mt-1 pt-1 space-y-1">
+            <button 
+              onClick={() => {
+                if (premiumTier === 'standard' || !premiumTier) {
+                  ui?.setToast({ 
+                    message: "🔒 Classified Redaction tools are locked. Activating requires an Enterprise or Pro key in settings (try 'ODEN-PRO-2026').", 
+                    type: "error" 
+                  });
+                  return;
+                }
+                const nextVal = !ui.isRedactedMode;
+                ui.setIsRedactedMode(nextVal);
+                ui.setToast({ 
+                  message: nextVal ? "Class-VI censorship applied. Critical intelligence elements redacted." : "Redaction filter deactivated.", 
+                  type: "info" 
+                });
+              }}
+              className={cn(
+                "w-full bg-panel/90 border p-2 transition-colors shadow-lg flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold",
+                ui?.isRedactedMode 
+                  ? "text-red-500 border-red-500 bg-red-500/10" 
+                  : "text-muted hover:text-red-400 hover:border-red-500/30"
+              )}
+              title="Toggle global Redaction / Censorship of sensitive entities and metrics"
+            >
+              <span className="text-xs shrink-0">🕵️</span>
+              {ui?.isRedactedMode ? "REDACTED ON" : "REDACT VIEW"}
+            </button>
+
+            {ui?.isRedactedMode && (
+              <button 
+                onClick={onExportGrab}
+                className="w-full bg-red-500/10 hover:bg-red-500/20 border border-red-500 text-red-400 hover:text-red-300 transition-colors shadow-lg flex items-center gap-1 xl:gap-2 p-2 text-[9px] xl:text-[10px] uppercase tracking-widest font-bold"
+                title="Download current map view with solid text redaction bars as PNG"
+              >
+                <span className="shrink-0 text-xs">📸</span>
+                CAPTURE GRAB
+              </button>
+            )}
           </div>
         </div>
       </div>

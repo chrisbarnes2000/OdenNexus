@@ -4,6 +4,7 @@ import { ProjectData } from '../../types';
 import { chatInvestigation } from '../../services/geminiService';
 import Markdown from 'react-markdown';
 import { motion, AnimatePresence } from 'motion/react';
+import { AIDisabledOverlay } from '../ui/AIDisabledOverlay';
 
 interface Message {
   role: 'user' | 'model';
@@ -13,7 +14,7 @@ interface Message {
 export default function AIAssistant({ project }: { project: ProjectData }) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'model', text: "Hello. I am your ODEN Investigation Assistant. How can I help you with your research today?" }
+    { role: 'model', text: "Hello. I am your ODEN Nexus Investigation Assistant. How can I help you with your research today?" }
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -69,7 +70,8 @@ export default function AIAssistant({ project }: { project: ProjectData }) {
             className="fixed bottom-24 right-6 w-[350px] h-[500px] bg-panel border border-border shadow-2xl rounded-xl flex flex-col z-50 overflow-hidden"
           >
             {/* Header */}
-            <div className="p-4 border-b border-border bg-surface flex items-center justify-between">
+            <div className="p-4 border-b border-border bg-surface flex items-center justify-between relative">
+              {!project.settings.isAIEnabled && <AIDisabledOverlay message="Enable AI in settings to query the Nexus." />}
               <div className="flex items-center gap-2">
                 <BrainCircuit size={18} className="text-accent" />
                 <span className="text-[11px] font-bold uppercase tracking-[2px] text-accent">Investigation Assistant</span>
@@ -94,7 +96,7 @@ export default function AIAssistant({ project }: { project: ProjectData }) {
                     <div className="flex items-center gap-2 mb-1 opacity-50">
                       {m.role === 'user' ? <User size={10} /> : <BrainCircuit size={10} />}
                       <span className="text-[9px] font-bold uppercase tracking-wider">
-                        {m.role === 'user' ? 'Investigator' : 'ODEN AI'}
+                        {m.role === 'user' ? 'Investigator' : 'ODEN Nexus AI'}
                       </span>
                     </div>
                     <div className="markdown-body">

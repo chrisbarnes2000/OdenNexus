@@ -1,7 +1,15 @@
 {
   "name": "oden-nexus",
   "private": true,
-  "version": "0.6.3-proto",
+  "version": "0.6.5-proto",
+  "description": "ODEN Nexus — Investigative graph integrity, PII redaction, and accessibility enhancement built atop the original ODEN system and methodology by RedLotus (OdenSystem.com).",
+  "author": "Christopher Barnes (Barnes Ventures / RapportVerse)",
+  "contributors": [
+    {
+      "name": "RedLotus (Original ODEN System & Methodology)",
+      "url": "https://odensystem.com"
+    }
+  ],
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",

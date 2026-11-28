@@ -25,3 +25,15 @@
 
 ## 🎯 Next Strategic Move
 Show, don't just tell. Send a screenshot or a Loom of the "Integrity Workbench" identifying a structural gap in a sample case (e.g., the ODEN-Briefing-Case).
+
+---
+
+### 2026-11-28 - Attribution, Mirror Review & Provenance Alignment
+- **RedLotus Feedback**:
+  - Flagged that *Mirror Review* PDFs (`Cover Story` and `CXO` article) omitted original ODEN attribution, while the long manuscript framed RedLotus as "sharing/maintaining" rather than **original creator and developer of ODEN and its underlying methodology**, and listed automated FOIA drafting under Chris's enhancements despite RedLotus implementing automated FOIA drafting in original ODEN in March 2026 (prior to May conversations).
+  - Noted overlap with AI researcher, intelligence briefings, and methodology auditing from RedLotus's separate `ODEN-AI` platform; asked about NARA integration status; flagged `"ODEN"` + `"© RapportVerse. All rights reserved."` in the app footer; asked about Pro/Enterprise commercialization plans; and requested read-only repo access or source copy.
+- **Verified Remediation & Engineering Alignment**:
+  - Confirmed *Mirror Review* feature is not approved or published (target date Dec 17, 2026; contract requires written final PDF approval prior to publication/invoicing).
+  - Updated in-app branding across `Header.tsx`, `Footer.tsx`, `QuickStart.tsx`, `AIAssistant.tsx`, `PremiumSettings.tsx`, `README.md`, and `llms.txt` to **ODEN Nexus**, removed `"All rights reserved"`, scoped Nexus copyright to enhancements only, and explicitly credited **RedLotus (`odensystem.com`)** as original creator/developer.
+  - Published [PROVENANCE_AND_ATTRIBUTION.md](../Audits/PROVENANCE_AND_ATTRIBUTION.md) confirming `NARA Digital Vaults` is an inactive `"COMING SOON"` placeholder card and distinguishing RedLotus's foundational/prior concepts from Nexus's `Guardian`, `IdentityManager`, BYOK, PII redaction, temporal playback, and WCAG/Sensory Calm additions.
+  - Drafted transparent reply and 3-option licensing/revenue-share framework in [RedLotus_Reply_and_Licensing_Proposal.md](./Drafts/RedLotus_Reply_and_Licensing_Proposal.md); repository access handled privately.

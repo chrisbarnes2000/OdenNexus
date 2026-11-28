@@ -13,13 +13,15 @@ import {
   Activity,
   Layers,
   Globe,
-  TrendingUp
+  TrendingUp,
+  Ban
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { NodeData, ProjectData } from '../../../shared/types';
 import { getNodeColor } from '../../../shared/constants';
 import { AuditResult, runQuickFix } from '../../../shared/lib/integrityUtils';
 import { cn } from '../../../shared/lib/utils';
+import { AIDisabledOverlay } from '../../../shared/components/ui/AIDisabledOverlay';
 import { executeTransaction } from '../../../shared/lib/transactionUtils';
 import { getProjectMetrics } from '../../../shared/services/metrics';
 
@@ -494,53 +496,55 @@ export default function SystemSchema({
           </div>
         </div>
 
-        {/* Right: AI Insights & Quick Stats */}
         <div className="space-y-10 h-full flex flex-col">
-          <div className="mbox p-12 bg-panel border-border flex flex-col justify-between flex-1 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-accent/[0.01] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-            
-            <div>
-              <div className="text-[11px] uppercase font-bold text-accent tracking-[4px] mb-8 flex items-center gap-3">
-                <Sparkles size={18} />
-                Neural Case Briefing
-              </div>
+          <div className="relative">
+            {!project.settings.isAIEnabled && <AIDisabledOverlay />}
+            <div className={cn("mbox p-12 bg-panel border-border flex flex-col justify-between flex-1 relative overflow-hidden group transition-opacity duration-300", !project.settings.isAIEnabled && "opacity-50 grayscale pointer-events-none")}>
+              <div className="absolute top-0 right-0 w-64 h-64 bg-accent/[0.01] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
               
-              <AnimatePresence mode="wait">
-                {localInsight ? (
-                  <motion.div 
-                    key="insight"
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    className="text-[15px] text-text font-serif italic leading-relaxed opacity-90 relative"
-                  >
-                    <div className="absolute -left-6 top-0 text-[40px] text-accent/20 font-serif leading-none">"</div>
-                    {localInsight}
-                  </motion.div>
-                ) : (
-                  <motion.div 
-                    key="placeholder"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="flex flex-col items-center justify-center py-10 text-center"
-                  >
-                    <Info size={32} className="text-muted/30 mb-4" />
-                    <p className="text-[13px] text-muted font-serif italic max-w-sm leading-relaxed">
-                      Run the AI synthesis to generate a structural narrative overview based on your current map and blueprint status.
-                    </p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+              <div>
+                <div className="text-[11px] uppercase font-bold text-accent tracking-[4px] mb-8 flex items-center gap-3">
+                  <Sparkles size={18} />
+                  Neural Case Briefing
+                </div>
+                
+                <AnimatePresence mode="wait">
+                  {localInsight ? (
+                    <motion.div 
+                      key="insight"
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                      className="text-[15px] text-text font-serif italic leading-relaxed opacity-90 relative"
+                    >
+                      <div className="absolute -left-6 top-0 text-[40px] text-accent/20 font-serif leading-none">"</div>
+                      {localInsight}
+                    </motion.div>
+                  ) : (
+                    <motion.div 
+                      key="placeholder"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="flex flex-col items-center justify-center py-10 text-center"
+                    >
+                      <Info size={32} className="text-muted/30 mb-4" />
+                      <p className="text-[13px] text-muted font-serif italic max-w-sm leading-relaxed">
+                        Run the AI synthesis to generate a structural narrative overview based on your current map and blueprint status.
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
-            <button 
-              onClick={onGenerateInsight}
-              disabled={isGeneratingInsight}
-              className="mt-12 flex items-center justify-center gap-4 px-8 py-4 border border-accent/20 text-accent text-[11px] font-bold uppercase tracking-[4px] hover:bg-accent hover:text-bg transition-all rounded-2xl disabled:opacity-50 relative z-10 group"
-            >
-              {isGeneratingInsight ? <Loader2 size={18} className="animate-spin" /> : <Sparkles size={18} className="group-hover:rotate-12 transition-transform" />}
-              {localInsight ? 'REFRESH SYNTHESIS' : 'GENERATE AI NARRATIVE'}
-            </button>
+              <button 
+                onClick={onGenerateInsight}
+                disabled={isGeneratingInsight || !project.settings.isAIEnabled}
+                className="mt-12 flex items-center justify-center gap-4 px-8 py-4 border border-accent/20 text-accent text-[11px] font-bold uppercase tracking-[4px] hover:bg-accent hover:text-bg transition-all rounded-2xl disabled:opacity-50 relative z-10 group"
+              >
+                {isGeneratingInsight ? <Loader2 size={18} className="animate-spin" /> : <Sparkles size={18} className="group-hover:rotate-12 transition-transform" />}
+                {localInsight ? 'REFRESH SYNTHESIS' : 'GENERATE AI NARRATIVE'}
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-3 gap-6">

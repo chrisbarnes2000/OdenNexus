@@ -20,7 +20,7 @@ import {
   X
 } from 'lucide-react';
 import { ProjectData, NodeData } from '../../types';
-import { getNodeColor } from '../../constants';
+import { getNodeColor, TYPE_ICONS } from '../../constants';
 import { IdentityManager } from '../../lib/IdentityManager';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -63,6 +63,8 @@ export default function RegistryTable({
   onCreateNewNode,
   onManageConnections
 }: RegistryTableProps) {
+  const isPremium = project?.settings?.premium?.tier && project?.settings?.premium?.tier !== 'standard';
+
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [healthFilter, setHealthFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -388,7 +390,7 @@ export default function RegistryTable({
                       color: getNodeColor(node.type as any)
                     }}
                   >
-                    <div className="w-1.5 h-1.5 rounded-full shadow-sm shrink-0" style={{ backgroundColor: getNodeColor(node.type as any) }} />
+                    <span className="text-[10px] shrink-0 select-none">{isPremium ? (TYPE_ICONS[node.type.toLowerCase()] || '•') : '•'}</span>
                     <span className="text-[9px] font-bold uppercase tracking-widest truncate">{node.type}</span>
                   </div>
                 </td>

@@ -1,0 +1,33 @@
+# ODEN Nexus (Built on ODEN — Observational Diagnostic Entry Network)
+> High-assurance diagnostic investigation terminal and evidentiary graph matrix built as an independent architectural enhancement atop the original ODEN system and methodology created by RedLotus (https://odensystem.com).
+
+- Platform: ODEN Nexus
+- Original ODEN System & Methodology: RedLotus (https://odensystem.com)
+- Nexus Enhancements: Barnes Ventures / RapportVerse (https://rapprt.space)
+- Architecture: Guardian Write-Time Validation, Zero-Leak Evidence Matrix, Local-First SQLite/Cryptographic State, PII Redaction, WCAG AA Ergonomics
+- Version: 0.6.5-proto (Pre-Commercial Sandbox)
+
+## System Overview
+ODEN Nexus builds on RedLotus's foundational ODEN spatial evidence-mapping paradigm and Traceability Matrix methodology—including prior FOIA/archival drafting, AI analyst, briefing, and methodology auditing concepts—adding write-time relational healing (`Guardian`), fuzzy identity resolution (`IdentityManager`), AES-GCM BYOK encryption, global PII/entity redaction, temporal playback, and neurodivergent accessibility ergonomics.
+
+## Core Zones & Workspaces
+- /map: High-frequency Canvas & D3 force-directed spatial node-edge relationship topology. Real-time spatial clustering, relationship classification, and entity filtering.
+- /evidence: Ledger of evidentiary records, timeline sequencing, source verification, and cryptographically structured provenance artifacts.
+- /integrity: System Schema, integrity audits, transaction rollback journals, and architectural methodology checks.
+- /intelligence: Synthesis Lab, Tactical Intelligence Briefings, FOIA formal request synthesizers, and investigative query assistants.
+- /rapportverse: Sovereign Partner Alignment Bridge, concentric trust orbit radar, David Maister Trust Equation calculator ($T = \frac{C+R+I}{S}$), Double Empathy framework, and `.json` topology synchronizer.
+- /settings: Security, telemetry, cryptographic snapshot backups, and strict global AI toggle overrides (isAIEnabled).
+
+## Technical Capabilities
+- Zero-Leak Local Storage: All case nodes, edges, timeline items, and notes reside locally within browser/sandbox storage with encrypted JSON import/export workflows.
+- Granular AI Gating: Hard physical barrier (AIDisabledOverlay) preventing background model invocations or proposal processing when AI features are disabled.
+- Deterministic Transaction Engine: Every node addition, edge link, and attribute mutation produces an atomic transaction entry for audit compliance.
+
+## API & Public Endpoints
+- GET /api/health : Returns operational server and database health status.
+- GET /api/docs/changelog : System version changelog and evolution history.
+- GET /api/docs/roadmap : Technical milestones and structural roadmap.
+- GET /robots.txt : Search crawler index directives.
+- GET /llms.txt : Structured summary for Large Language Models.
+
+For more information, visit RapportVerse: https://rapprt.space

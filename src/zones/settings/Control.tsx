@@ -6,7 +6,8 @@ import {
   ShieldAlert,
   BrainCircuit,
   Sidebar,
-  Maximize2
+  Maximize2,
+  Crown
 } from 'lucide-react';
 import { ProjectData } from '../../shared/types';
 import { useWorkflows } from '../../shared/context/WorkflowContext';
@@ -15,6 +16,7 @@ import IntelligenceSettings from './components/IntelligenceSettings';
 import PersistenceSettings from './components/PersistenceSettings';
 import EnvironmentSettings from './components/EnvironmentSettings';
 import DiagnosticsSettings from './components/DiagnosticsSettings';
+import PremiumSettings from './components/PremiumSettings';
 
 import { keyManager } from '../../shared/services/ai/KeyManager';
 
@@ -43,7 +45,7 @@ export default function Control({
   const [logs, setLogs] = useState<AILog[]>([]);
   const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [activeSubTab, setActiveSubTab] = useState<'save' | 'diagnostics' | 'intelligence' | 'environment'>('save');
+  const [activeSubTab, setActiveSubTab] = useState<'save' | 'diagnostics' | 'intelligence' | 'environment' | 'licensing'>('save');
   const [tempApiKey, setTempApiKey] = useState('');
 
   useEffect(() => {
@@ -126,6 +128,7 @@ export default function Control({
             { id: 'save', label: 'Persistence', icon: Save },
             { id: 'intelligence', label: 'Intelligence & Economics', icon: BrainCircuit },
             { id: 'environment', label: 'Interface & Context', icon: Maximize2 },
+            { id: 'licensing', label: 'Premium Suit Licensing', icon: Crown },
             { id: 'diagnostics', label: 'Diagnostics', icon: Terminal },
           ].map((sub) => (
             <button 
@@ -171,6 +174,14 @@ export default function Control({
             toggleTabVisibility={toggleTabVisibility}
             setToast={setToast}
             ui={ui}
+          />
+        )}
+
+        {activeSubTab === 'licensing' && (
+          <PremiumSettings 
+            project={project}
+            setProject={setProject}
+            setToast={setToast}
           />
         )}
 

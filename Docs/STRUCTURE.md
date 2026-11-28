@@ -5,17 +5,29 @@ The application is organized into specialized **Zones**, each containing multipl
 
 ## Documentation & Project Management
 - **README.md**: High-level project vision and quick-start instructions.
-- **CHANGELOG.md**: Chronological history of all functional and architectural iterations.
+- **CHANGELOG.md**: Chronological history of milestone customer-facing iterations.
+- **CHANGELOG_DEV.md**: High-frequency engineering turn log per ITIL Practice 4.2.5.
 - **STRUCTURE.md**: Unified module map and dependency hierarchy (this file).
+- **ITIL_GOVERNANCE.md**: ITIL v4 / ITSM Service Management and safety-critical governance policy.
+- **FSD_SPECIFICATION.md**: Functional Specification Document (FSD) standard per IEEE 830-1998.
+- **DELEGATION_AND_CHECKIN.md**: 5-Point delegation framework and 3-5 day badgering protocol.
+- **SPRINT_CEREMONIES.md**: Agile sprint lifecycle, poker story point baselines, and Kaizen retrospective engine.
 - **INDEX_ROADMAP.md**: The master directory for all architectural and file-specific roadmaps.
 - **INDEX_AUDIT.md**: The master directory for all methodology audit investigations.
+- **NASAAudits/**: NASA JPL Power of 10 safety-critical rules and WCAG 2.1/2.2 AA scorecards.
 - **RoadMaps/**: A specialized folder containing deep-dives for each system pillar (Architecture, Intelligence, Integrity).
-- **Audits/**: A specialized folder for tracking audit status, logic, and remediation findings.
+- **Audits/**: A specialized folder for tracking audit status, logic, and remediation findings (`PROVENANCE_AND_ATTRIBUTION.md`, `RELATIONAL_MIDDLEWARE.md`, `INTEGRITY_LOGIC.md`, `AI_ENGINE_CONSOLIDATION.md`, `WORKFLOW_ORCHESTRATION.md`).
 - **Agents_Instructions/**: Static guiding principles and logic patterns.
 - **Social/**: Community strategy, drafts, and collaboration logs (RedLotus).
   - **Archives/**: Historical Reddit/LinkedIn content.
-  - **Drafts/**: Platform-specific launch content.
+  - **Drafts/**: Platform-specific launch content and collaborator response/licensing drafts (`RedLotus_Reply_and_Licensing_Proposal.md`).
   - `Collaborator_Relations.md`: High-touch engagement tracking.
+- **PublicRelations/**: Official partnership strategy and HCI standards.
+  - `PARTNERSHIP.md`: RapportVerse bilateral charter and trust architecture.
+  - `BRAND_BRIEF.md`: Strategic positioning, 6 core themes, anti-automation stance.
+  - `DEVELOPER_GUIDE.md`: Topology interchange schema (`oden-rapportverse-sync.json`).
+  - `HCI_GUIDELINES.md`: Neurodivergent ergonomics, Double Empathy theory.
+  - `RAPPORTVERSE_INBOUND_INTEGRATION_GUIDE.md`: Inbound ingestion and UI mapping handbook for the RapportVerse engineering team.
 
 ---
 
@@ -54,6 +66,10 @@ The central analytical hub focused on the "Acquisition → Synthesis → Strateg
 ## 6. Settings Zone (`/src/zones/settings`)
 Technical controls, API management, and project persistence.
 - **Control**: Central management for project metadata, exports, and AI parameters.
+
+## 7. RapportVerse Alignment Zone (`/src/zones/rapportverse`)
+Sovereign trust topology bridge, Maister Trust Equation calculator, and neurodivergent-affirming relationship visualizer.
+- **RapportVerseBridge**: Dynamic concentric trust orbits, Maister Trust Quotient calculator, Double Empathy guidelines, and direct `.json` topology export to RapportVerse (`https://rapprt.space`).
 
 ---
 

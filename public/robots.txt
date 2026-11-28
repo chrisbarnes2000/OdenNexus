@@ -1,0 +1,14 @@
+# robots.txt for ODEN Nexus (https://rapprt.space)
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Allow: /LLMs.txt
+Allow: /site.webmanifest
+Allow: /favicon.svg
+
+# Disallow private/internal API operational endpoints from web scraping
+Disallow: /api/project/
+
+# Sitemaps and AI specifications
+# LLMs specification file:
+# https://rapprt.space/llms.txt

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Group, Circle, Text } from 'react-konva';
-import { getNodeColor } from '../../../shared/constants';
+import { getNodeColor, TYPE_ICONS } from '../../../shared/constants';
 
 interface InvestigationNodeProps {
   node: any;
@@ -12,6 +12,8 @@ interface InvestigationNodeProps {
   onDragStart: (e: any) => void;
   onDragMove: (e: any) => void;
   onDragEnd: (e: any) => void;
+  isPremium?: boolean;
+  isRedactedMode?: boolean;
 }
 
 export default function InvestigationNode({
@@ -23,11 +25,17 @@ export default function InvestigationNode({
   onSelect,
   onDragStart,
   onDragMove,
-  onDragEnd
+  onDragEnd,
+  isPremium = false,
+  isRedactedMode = false
 }: InvestigationNodeProps) {
   const nodeColor = getNodeColor(node.type);
   const isTypeSpotlighted = spotlightedTypes.size === 0 || spotlightedTypes.has(node.type);
   const isTargetInHeatmap = isHeatmapMode && (node.placeholder || node.type === 'gap');
+  const radius = (window.innerWidth < 768 ? 20 : 15) + (connectionCount * 2);
+
+  const displayLabel = isRedactedMode ? node.label.replace(/[a-zA-Z0-9]/g, '█') : node.label;
+  const displayIcon = isPremium ? (TYPE_ICONS[node.type.toLowerCase()] || '•') : '•';
 
   return (
     <Group 
@@ -42,7 +50,7 @@ export default function InvestigationNode({
       className="cursor-pointer"
     >
       <Circle
-        radius={(window.innerWidth < 768 ? 20 : 15) + (connectionCount * 2)}
+        radius={radius}
         fill={nodeColor}
         stroke={isSelected ? '#fff' : 'transparent'}
         strokeWidth={2}
@@ -57,6 +65,29 @@ export default function InvestigationNode({
                 : (node.placeholder || node.type === 'gap' ? 0.6 : 1))
         }
       />
+      
+      {/* Centered Node Type Icon */}
+      <Text
+        text={displayIcon}
+        x={0}
+        y={-radius * 0.1 - 1}
+        fontSize={radius * 0.85}
+        align="center"
+        verticalAlign="middle"
+        width={radius * 2}
+        height={radius * 2}
+        offsetX={radius}
+        offsetY={radius}
+        fill="#ffffff"
+        opacity={
+          isHeatmapMode 
+            ? (node.placeholder || node.type === 'gap' ? 1 : 0.15) 
+            : (spotlightedTypes.size > 0 
+                ? (spotlightedTypes.has(node.type) ? 1 : 0.1) 
+                : 1)
+        }
+      />
+
       {node.sectionId && (
         <Circle 
           radius={4}
@@ -66,8 +97,8 @@ export default function InvestigationNode({
         />
       )}
       <Text
-        text={node.label}
-        y={25}
+        text={displayLabel}
+        y={radius + 8}
         align="center"
         width={120}
         offsetX={60}

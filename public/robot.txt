@@ -1,0 +1,5 @@
+# robot.txt alias for robots.txt
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Disallow: /api/project/

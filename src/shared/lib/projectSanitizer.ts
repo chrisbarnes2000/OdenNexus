@@ -66,6 +66,16 @@ export function sanitizeProject(data: any): ProjectData {
       sanitized.settings.theme = 'system';
   }
 
+  // Ensure premium settings are safely initialized
+  if (!sanitized.settings.premium) {
+    sanitized.settings.premium = { ...INITIAL_PROJECT.settings.premium };
+  } else {
+    sanitized.settings.premium = {
+      ...INITIAL_PROJECT.settings.premium,
+      ...sanitized.settings.premium
+    };
+  }
+
   // Migrate legacy data
   sanitized.nodes = sanitized.nodes.map((node: any) => {
     let updatedNode = { ...node };

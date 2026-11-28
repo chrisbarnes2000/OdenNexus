@@ -1,5 +1,35 @@
 import { NodeType, ProjectData } from './types';
 
+export const TYPE_ICONS: Record<string, string> = {
+  case: '📁',
+  event: '⚡',
+  actor: '👤',
+  institution: '🏛️',
+  gap: '🔍',
+  location: '📍',
+  media: '📷',
+  document: '📄',
+  concept: '💡',
+  object: '📦',
+  relation: '🔗',
+  financial: '💵',
+  witness: '👁️',
+  suspect: '🕵️',
+  law: '⚖️',
+  science: '🧪',
+  family: '👥',
+  network: '🌐',
+  period: '📅',
+  victim: '💔',
+  rumor: '🗣️',
+  pattern: '📈',
+  defendant: '⚖️',
+  prosecution: '👔',
+  defense: '💼',
+  judge: '🔨',
+  authority: '🛡️',
+};
+
 export const COLORS: Record<NodeType, string> = {
   case: '#ff4444', // Bright Red
   event: '#ff8800', // Orange-Red
@@ -39,6 +69,11 @@ export function getNodeColor(type: string): string {
   if (!type) return '#888888';
   
   const t = type.toLowerCase();
+  
+  // Prefer exact matching on defined colors first
+  if ((COLORS as any)[t]) {
+    return (COLORS as any)[t];
+  }
   
   // Handle blueprint ID mapping and common synonyms
   if (t.includes('event') || t.includes('incident')) return COLORS.event;
@@ -93,7 +128,7 @@ export const INITIAL_PROJECT: ProjectData = {
   completedPhases: [],
   proposals: [],
   settings: {
-    isAIEnabled: true,
+    isAIEnabled: false,
     visibleTabs: ['guide', 'map', 'evidence', 'blueprint', 'analysis', 'project'],
     hasSeenOnboarding: false,
     tabOrder: ['guide', 'map', 'evidence', 'blueprint', 'analysis', 'project'],
@@ -145,6 +180,15 @@ export const INITIAL_PROJECT: ProjectData = {
     vemetricAnalytics: {
       pageViews: 0,
       functionUsage: {}
+    },
+    premium: {
+      tier: 'standard',
+      licenseKey: '',
+      showBorderLimit: true,
+      glowEdges: false,
+      customBorderColor: '#ff3333',
+      customPhysicsSpeed: 1,
+      defaultTimelineSpeed: 1500
     }
   }
 };

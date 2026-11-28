@@ -99,7 +99,7 @@ export default function RecordUpdateDrawer({
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="fixed inset-0 bg-bg/60 backdrop-blur-sm z-[180]"
+        className="fixed inset-0 bg-bg/60 backdrop-blur-sm z-[185]"
         id="record-drawer-backdrop"
       />
       <motion.div 

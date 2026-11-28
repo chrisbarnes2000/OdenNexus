@@ -497,13 +497,16 @@ ${JSON.stringify(tracePayload, null, 2)}
                 </div>
                 <div>
                    <h1 className="text-[32px] font-serif tracking-tight leading-none mb-1 text-text">Investigative Methodology</h1>
-                   <div className="text-[11px] font-bold uppercase tracking-[4px] text-muted opacity-60">ODEN | Operational Data Extraction Nexus</div>
+                   <div className="text-[11px] font-bold uppercase tracking-[4px] text-muted opacity-60">ODEN NEXUS | Observational Diagnostic Entry Network</div>
                 </div>
              </div>
              <p className="text-[15px] text-muted font-serif leading-relaxed max-w-2xl">
-                ODEN is a structural intelligence platform designed for tracing <strong>complex histories</strong>, 
-                <strong>genealogical voids</strong>, and <strong>institutional silences</strong>. It is built to map the context 
-                around events — identifying not just what is in the record, but where the record remains silent.
+                ODEN Nexus is an architectural enhancement built upon the original <strong>ODEN</strong> structural intelligence 
+                system and methodology created by{' '}
+                <a href="https://odensystem.com" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                  RedLotus
+                </a>
+                —designed for tracing <strong>complex histories</strong>, <strong>genealogical voids</strong>, and <strong>institutional silences</strong>.
              </p>
           </motion.header>
 
@@ -655,7 +658,7 @@ ${JSON.stringify(tracePayload, null, 2)}
           </div>
 
           <footer className="pt-8 border-t border-border flex flex-col md:flex-row justify-between gap-4 text-[10px] font-bold uppercase tracking-widest text-muted">
-             <div className="flex items-center gap-6">
+             <div className="flex items-center gap-6 flex-wrap">
                 <div className="flex items-center gap-2"><Globe size={12} /> Local-First Privacy</div>
                 <button 
                   id="system-version-tag" 
@@ -665,6 +668,26 @@ ${JSON.stringify(tracePayload, null, 2)}
                    <Plus size={12} className="group-hover/ver:rotate-90 transition-transform duration-300" /> 
                    <span className="border-b border-muted/30 group-hover:border-accent/30 transition-colors">Version v{version}</span>
                 </button>
+                <a 
+                  id="quickstart-redlotus-link"
+                  href="https://odensystem.com" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="flex items-center gap-1.5 text-text hover:text-accent hover:underline lowercase tracking-normal font-sans"
+                >
+                  <span>Original ODEN &amp; methodology by RedLotus</span>
+                  <ExternalLink size={10} className="opacity-70" />
+                </a>
+                <a 
+                  id="quickstart-rapportverse-link"
+                  href="https://rapprt.space" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="flex items-center gap-1.5 text-accent hover:underline lowercase tracking-normal font-sans"
+                >
+                  <span>Nexus enhancements © {new Date().getFullYear()} Barnes Ventures / RapportVerse</span>
+                  <ExternalLink size={10} className="opacity-70" />
+                </a>
              </div>
              <div className="flex items-center gap-2 group cursor-default">
                 <div className="w-1.5 h-1.5 rounded-full bg-accent/40 group-hover:bg-accent transition-colors" />

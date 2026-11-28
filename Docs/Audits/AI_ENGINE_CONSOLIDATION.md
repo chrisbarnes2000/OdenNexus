@@ -28,4 +28,9 @@ The structural bifurcation between legacy functional exports and the class-based
 - **Success Criteria:** All AI calls visible in `AILogs` must include token usage and cost metadata.
 - **Performance Impact:** Elimination of redundant client initializations; consistent 100% coverage for budget capping.
 
+## 6. Opt-In AI Design Update (2026-05-20)
+- **Status:** ✅ Resolved
+- **Default State:** Changed default `isAIEnabled` to `false` in `constants.ts` to ensure professional-user determinism.
+- **Labeling:** All AI features were previously labeled with UI alerts; this audit confirms consistency across Information Capture, Proposal Tray, and Navigation tabs.
+
 **Documentation Impact:** [RoadMaps/SYSTEM_ARCHITECTURE.md, INDEX_AUDIT.md, STRUCTURE.md]

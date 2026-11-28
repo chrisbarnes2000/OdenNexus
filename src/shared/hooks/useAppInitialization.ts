@@ -33,7 +33,7 @@ export const useAppInitialization = ({
       const timer = setTimeout(() => ui.setToast(null), 3000);
       return () => clearTimeout(timer);
     }
-  }, [ui.toast, ui]);
+  }, [ui.toast, ui.setToast]);
 
   // Theme application - Use useLayoutEffect to prevent light-theme glitches
   useLayoutEffect(() => {
