@@ -3,15 +3,15 @@
 ## 1. Overview & Strategic Mandate
 This charter defines the bilateral architectural integration between **ODEN Nexus** (Observational Diagnostic Entry Network — Nexus enhancements) and **RapportVerse** (`https://rapprt.space`).
 
-- **Original ODEN System & Methodology**: Created and developed by **RedLotus** (`https://odensystem.com`), who originated the spatial evidence-mapping model, Traceability Matrix methodology, institutional-silence mapping, and prior/parallel FOIA, AI assistant, briefing, and methodology auditing concepts.
-- **ODEN Nexus**: Independent architectural enhancements built atop RedLotus's ODEN foundation by **Christopher Barnes (Barnes Ventures / RapportVerse)**—adding `Guardian` write-time validation, `IdentityManager` deduplication, AES-GCM BYOK encryption, global PII redaction, temporal playback, and neurodivergent accessibility ergonomics.
+- **Original ODEN System & Methodology**: Created and developed by **Kayla Glass (RedLotus)** (`https://unverifiableonline.com` · `https://odensystem.com` · `https://oden-ai.com`), who originated the spatial evidence-mapping model, ODEN investigative methodology and computational framework, `"Present, don't conclude"` human-first AI rule, institutional-silence mapping, and prior/parallel FOIA, AI assistant, briefing, and methodology auditing concepts.
+- **ODEN Nexus (`2026–Present`)**: Independent derivative architectural enhancements built atop Kayla Glass's ODEN foundation by **Christopher Barnes (Barnes Ventures `2025–Present` / RapportVerse)**—adding `Guardian` write-time orphaned-edge recovery, `IdentityManager` deduplication, judicial node roles, AES-GCM BYOK encryption, global PII redaction, temporal playback, and neurodivergent accessibility ergonomics.
 - **RapportVerse**: Human-centric trust architecture and relationship orbit modeling platform focused on neurodivergent-affirming communication cadences, David Maister's Trust Equation, and qualitative relationship nurturing.
 
 ---
 
 ## 2. Core Affiliation & Shared Philosophy
-- **ODEN Originator**: RedLotus (`https://odensystem.com`)
-- **ODEN Nexus & RapportVerse Architect**: Christopher Barnes (Barnes Ventures)
+- **ODEN Originator**: Kayla Glass (RedLotus) (`https://unverifiableonline.com` · `https://odensystem.com` · `https://oden-ai.com`)
+- **ODEN Nexus & RapportVerse Architect**: Christopher Barnes (Barnes Ventures `2025–Present`; ODEN Nexus `2026–Present`)
 - **Partner Ecosystem**: RapportVerse (`https://rapprt.space`)
 - **Shared Mission**: Decoupling complex relational networks into accessible, high-contrast, neurodivergent-friendly interfaces that preserve user sovereignty and eliminate extractive data surveillance.
 - **Data Sovereignty**: Zero-leak guarantee. No user evidentiary records or contact orbits are ever transmitted to third-party telemetry, unencrypted cloud caches, or commercial data brokers.

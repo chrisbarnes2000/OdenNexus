@@ -1,7 +1,7 @@
 # ODEN Nexus (Built on ODEN — Observational Diagnostic Entry Network)
 > High-assurance diagnostic investigation terminal and evidentiary graph matrix.
-See /llms.txt for full specification.
+See /llms.txt and /origins.html for full specification and provenance lineage.
 
-Original ODEN System & Methodology: RedLotus (https://odensystem.com)
-ODEN Nexus Enhancements: Barnes Ventures / RapportVerse (https://rapprt.space)
+Original Research, ODEN System & ODEN-AI: Kayla Glass / RedLotus (https://unverifiableonline.com · https://odensystem.com · https://oden-ai.com)
+ODEN Nexus Enhancements (2026–Present): Christopher Barnes / Barnes Ventures (https://rapprt.space)
 Project: ODEN Nexus

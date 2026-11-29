@@ -14,7 +14,8 @@ import {
   AlertTriangle,
   Bell,
   Save,
-  HeartHandshake
+  HeartHandshake,
+  BookOpen
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ProjectData, Proposal } from '../../types';
@@ -80,11 +81,12 @@ export const Navigation = ({
     { id: 'blueprint', label: 'INTEGRITY', icon: Layers, ai: false },
     { id: 'analysis', label: 'INTELLIGENCE', icon: BrainCircuit, ai: false },
     { id: 'project', label: 'CONTROL', icon: ShieldAlert, ai: false },
-    ...(activeTab === 'rapportverse' ? [{ id: 'rapportverse', label: 'RAPPORTVERSE', icon: HeartHandshake, ai: false }] : [])
+    ...(activeTab === 'rapportverse' ? [{ id: 'rapportverse', label: 'RAPPORTVERSE', icon: HeartHandshake, ai: false }] : []),
+    ...(activeTab === 'origins' ? [{ id: 'origins', label: 'ORIGINS', icon: BookOpen, ai: false }] : [])
   ];
 
   const filteredTabs = allTabs.filter(tab => {
-    if (tab.id === 'rapportverse') return true;
+    if (tab.id === 'rapportverse' || tab.id === 'origins') return true;
     if (!visibleTabs.includes(tab.id)) return false;
     if (tab.ai && !isAIEnabled) return false;
     return true;

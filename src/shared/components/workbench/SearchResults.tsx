@@ -18,8 +18,9 @@ export const SearchResults = ({ query, project, onSelect }: SearchResultsProps) 
   };
 
   const matchesRapport = "rapportverse".includes(q) || "rapport".includes(q) || "trust".includes(q) || "bridge".includes(q);
+  const matchesOrigins = "origins".includes(q) || "history".includes(q) || "kayla".includes(q) || "redlotus".includes(q) || "attribution".includes(q) || "lineage".includes(q);
 
-  const total = results.nodes.length + results.docs.length + results.sources.length + results.sections.length + (matchesRapport ? 1 : 0);
+  const total = results.nodes.length + results.docs.length + results.sources.length + results.sections.length + (matchesRapport ? 1 : 0) + (matchesOrigins ? 1 : 0);
 
   if (total === 0) {
     return (
@@ -31,6 +32,22 @@ export const SearchResults = ({ query, project, onSelect }: SearchResultsProps) 
 
   return (
     <div className="space-y-4">
+      {matchesOrigins && (
+        <div id="search-results-origins">
+          <div className="px-2 py-1 text-[10px] text-accent uppercase font-bold tracking-tighter border-b border-border/30 mb-1">Origins &amp; Attribution</div>
+          <button 
+            id="search-result-origins-portal" 
+            onClick={() => onSelect('origins', 'monograph')} 
+            className="w-full text-left p-2 hover:bg-white/5 transition-colors group bg-accent/5 rounded border border-accent/20"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[13px] font-bold text-accent">Origins, History &amp; Lineage Monograph</span>
+              <span className="text-[10px] text-accent/80 uppercase font-mono">PROVENANCE RECORD</span>
+            </div>
+            <div className="text-[11px] text-muted line-clamp-1">Kayla Glass (RedLotus) ODEN foundations, March 2026 OSINT/trafficking history &amp; Nexus extensions</div>
+          </button>
+        </div>
+      )}
       {matchesRapport && (
         <div id="search-results-rapportverse">
           <div className="px-2 py-1 text-[10px] text-accent uppercase font-bold tracking-tighter border-b border-border/30 mb-1">Partner Alignment Bridge</div>

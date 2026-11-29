@@ -24,6 +24,7 @@ import QuickStart from './zones/intro/QuickStart';
 import NetworkExplorer from './zones/map/NetworkExplorer';
 import EvidenceWorkbench from './zones/evidence/EvidenceWorkbench';
 import RapportVerseBridge from './zones/rapportverse/RapportVerseBridge';
+import OriginsHistory from './zones/origins/OriginsHistory';
 
 import { WorkflowProvider } from './shared/context/WorkflowContext';
 
@@ -143,6 +144,8 @@ export default function App() {
             ui.setActiveTab('evidence');
           } else if (type === 'rapportverse') {
             ui.setActiveTab('rapportverse');
+          } else if (type === 'origins') {
+            ui.setActiveTab('origins');
           }
         }}
       />
@@ -172,7 +175,11 @@ export default function App() {
               exit={{ opacity: 0 }}
               className="flex-1"
             >
-              <QuickStart project={project} setProject={setProject} />
+              <QuickStart
+                project={project}
+                setProject={setProject}
+                onOpenOrigins={() => ui.setActiveTab('origins')}
+              />
             </motion.div>
           )}
 
@@ -337,10 +344,26 @@ export default function App() {
             </motion.div>
           )}
 
+          {ui.activeTab === 'origins' && (
+            <motion.div 
+              key="origins"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="h-full w-full"
+            >
+              <OriginsHistory onBackToGuide={() => ui.setActiveTab('guide')} />
+            </motion.div>
+          )}
+
         </AnimatePresence>
       </main>
 
-      <Footer onOpenRapportVerse={() => ui.setActiveTab('rapportverse')} activeTab={ui.activeTab} />
+      <Footer
+        onOpenRapportVerse={() => ui.setActiveTab('rapportverse')}
+        onOpenOrigins={() => ui.setActiveTab('origins')}
+        activeTab={ui.activeTab}
+      />
 
       {/* Global overlays are now managed by OverlayManager */}
     </div>

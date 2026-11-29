@@ -4,6 +4,14 @@ This log records granular engineering actions, modified functions, refactorings,
 
 ---
 
+## [0.6.6-dev.02] - 2026-11-28
+### Added
+- **In-App & Static Origins Broadsheets (`src/zones/origins/OriginsHistory.tsx`, `public/origins.html`)**: Implemented `#origins` / `#history` / `#about` hash routing (`useUIState.ts`, `App.tsx`, `Navigation.tsx`, `Footer.tsx`, `QuickStart.tsx`, `SearchResults.tsx`) and standalone `/origins.html` page detailing Kayla Glass (RedLotus)'s authorship, ODEN's March 2026 OSINT/human trafficking traction, and Christopher Barnes's 2025–2026 court-system context.
+- **Editorial Redlines, Portfolio Copy & Starter Agreements**: Created `MIRROR_REVIEW_REDLINES_AND_CALLOUTS.md`, `BARNESVENTURES_PORTFOLIO_COPY.md`, `RedLotus_Reply_2_and_Agreements.md`, and the 3-document starter suite in `Docs/Agreements/` (`01_ATTRIBUTION_IP_BOUNDARY_AND_CONFIDENTIALITY_MOU.md`, `02_NON_COMMERCIAL_SHOWCASE_AND_REFERRAL_STARTER.md`, `03_COMMERCIAL_LICENSE_AND_RECIPROCAL_TERM_SHEET.md`).
+
+### Changed
+- **Attribution & Terminology Sync**: Updated `PROVENANCE_AND_ATTRIBUTION.md`, `README.md`, `PARTNERSHIP.md`, `public/llms.txt`, and `public/LLMs.txt` to use `"Kayla Glass (RedLotus)"`, `"ODEN investigative methodology and computational framework"`, all three official URLs (`unverifiableonline.com`, `odensystem.com`, `oden-ai.com`), and `2025` (Barnes Ventures) vs. `2026` (ODEN Nexus) timeline separation.
+
 ## [0.6.6-dev.01] - 2026-11-28
 ### Security
 - **Dependabot & `npm audit` Remediation (`package.json`, `package-lock.json`)**:

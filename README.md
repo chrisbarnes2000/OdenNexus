@@ -3,16 +3,16 @@
 ![ODEN Nexus Version](https://img.shields.io/badge/version-0.6.6-blue.svg)
 ![Build Status](https://img.shields.io/badge/status-active-green.svg)
 
-**ODEN Nexus** is a local-first investigative graph and structural integrity enhancement built upon the original **ODEN** (Observational Diagnostic Entry Network) system and investigative methodology created and developed by **RedLotus** ([OdenSystem.com](https://odensystem.com)).
+**ODEN Nexus (`2026–Present`)** is a local-first investigative graph and structural integrity enhancement built upon the original **ODEN** (Observational Diagnostic Entry Network) system and **ODEN investigative methodology and computational framework** created and developed by **Kayla Glass (RedLotus)** ([UnverifiableOnline.com](https://unverifiableonline.com) · [OdenSystem.com](https://odensystem.com) · [ODEN-AI.com](https://oden-ai.com)).
 
-> **Origin & Attribution Notice:** The foundational ODEN spatial evidence-mapping paradigm ("treat research like a map, not a filing cabinet"), Traceability Matrix methodology, institutional-silence mapping, portable `.oden` format, and prior automated FOIA/archival drafting, AI researcher, case briefing, and methodology auditing concepts originate with **RedLotus** ([OdenSystem.com](https://odensystem.com) / [Original AI Studio Reference](https://ai.studio/apps/4a6a2828-185d-48c9-8dd7-e8d74ae2ccf1)). **ODEN Nexus** represents independent engineering enhancements by **Christopher Barnes (Barnes Ventures / RapportVerse)** focused on write-time relational validation, identity deduplication, local-first security, PII redaction, and neurodivergent accessibility.
+> **Origin & Attribution Notice:** The foundational ODEN spatial evidence-mapping paradigm, `"Present, don't conclude"` human-first AI rule, structural silence analysis, temporal filtering, deterministic validation, portable `.oden` format, March 6 AI Helper normalization/merge specification, and prior automated FOIA/archival drafting, AI researcher, case briefing, and methodology auditing concepts originate with **Kayla Glass (RedLotus)** ([UnverifiableOnline.com](https://unverifiableonline.com) · [OdenSystem.com](https://odensystem.com) · [ODEN-AI.com](https://oden-ai.com)). **ODEN Nexus (`2026–Present`)** represents independent derivative engineering enhancements by **Christopher Barnes (Barnes Ventures `2025–Present` / RapportVerse)**—motivated by navigating court proceedings in 2025–2026 alongside original ODEN's March 2026 expansion into OSINT and human trafficking workflows—focused on write-time relational validation, judicial entity mapping, PII redaction, and neurodivergent accessibility. See the full [Origins, Attribution & Lineage Monograph](./public/origins.html).
 
 ---
 
 ## 🛡️ ODEN Nexus Architectural Enhancements
 
-Building atop RedLotus's foundational ODEN system and methodology, ODEN Nexus introduces:
-- **The Guardian Layer (`Guardian.ts`)**: Write-time relational middleware that blocks mutations on `isLocked` assets and recovers broken/orphaned edges as traceable `"Investigative Breadcrumbs"` (`gap` nodes) rather than silently pruning them.
+Building atop Kayla Glass (RedLotus)'s foundational ODEN system and methodology, ODEN Nexus adds:
+- **The Guardian Layer (`Guardian.ts`)**: Write-time relational middleware that blocks mutations on `isLocked` assets and recovers broken/orphaned graph edges and missing parent records as traceable `"Investigative Breadcrumbs"` (`gap` nodes) rather than silently pruning them (complementary to, and distinct from, ODEN's foundational documentary silence analysis).
 - **Identity & Cohesion Engine (`IdentityManager.ts`)**: Fuzzy matching, node-level `aliases`, Hard Merge / Soft Alias / `SAME_AS` Identity Linking, and the Actor Equality Protocol across person-centric roles.
 - **Modular AI Governance & Security (`ODENAI.ts`, `KeyManager.ts`)**: Engine decomposition (`ExtractionEngine`, `AuditEngine`, `StrategyEngine`) with `CostOracle` token-budget limits, `LogService` trace logging, global `isAIEnabled` kill-switch, and client-side AES-GCM Bring-Your-Own-Key encryption.
 - **Legal/Judicial & Temporal Tooling**: Dedicated legal classifications (`defendant`, `prosecution`, `defense`, `judge`, `authority`), `sanitizeTemporalDate` normalization, and the bounded `Temporal Playback Engine`.
@@ -21,9 +21,11 @@ Building atop RedLotus's foundational ODEN system and methodology, ODEN Nexus in
 
 ## 🔗 Live Deployments & Attribution
 
-* **Original ODEN System & Methodology (RedLotus)**: [OdenSystem.com](https://odensystem.com) • [Original Reference App](https://ai.studio/apps/4a6a2828-185d-48c9-8dd7-e8d74ae2ccf1)
-* **ODEN Nexus Preview (Barnes Ventures / RapportVerse)**: [Live Preview](https://ais-dev-i6isxlngvcml7cwxt7iust-154621295711.us-east5.run.app)
+* **Origins & Lineage Monograph**: `/origins.html` (or `#origins` inside ODEN Nexus)
+* **Original Research & Platforms (Kayla Glass / RedLotus)**: [UnverifiableOnline.com](https://unverifiableonline.com) • [OdenSystem.com](https://odensystem.com) • [ODEN-AI.com](https://oden-ai.com)
+* **ODEN Nexus Preview (Christopher Barnes / Barnes Ventures)**: [Live Preview](https://ais-dev-i6isxlngvcml7cwxt7iust-154621295711.us-east5.run.app)
 * **Provenance & Attribution Audit**: [PROVENANCE_AND_ATTRIBUTION.md](./Docs/Audits/PROVENANCE_AND_ATTRIBUTION.md)
+* **Starter Agreements & Governance**: [01_ATTRIBUTION_IP_BOUNDARY_AND_CONFIDENTIALITY_MOU.md](./Docs/Agreements/01_ATTRIBUTION_IP_BOUNDARY_AND_CONFIDENTIALITY_MOU.md)
 
 ---
 

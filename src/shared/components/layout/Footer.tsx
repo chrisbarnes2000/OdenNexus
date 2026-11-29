@@ -6,12 +6,14 @@ import pkg from '../../../../package.json';
 interface FooterProps {
   version?: string;
   onOpenRapportVerse?: () => void;
+  onOpenOrigins?: () => void;
   activeTab?: string;
 }
 
 export const Footer: React.FC<FooterProps> = ({ 
   version = pkg.version,
   onOpenRapportVerse,
+  onOpenOrigins,
   activeTab 
 }) => {
   const currentYear = new Date().getFullYear();
@@ -34,7 +36,7 @@ export const Footer: React.FC<FooterProps> = ({
             rel="noopener noreferrer"
             className="text-text hover:text-accent hover:underline inline-flex items-center gap-1 font-medium transition-colors"
           >
-            RedLotus
+            Kayla Glass (RedLotus)
             <ExternalLink size={10} className="inline opacity-70" />
           </a>
         </span>
@@ -52,13 +54,30 @@ export const Footer: React.FC<FooterProps> = ({
             <ExternalLink size={10} className="inline opacity-70" />
           </a>
         </span>
+        {onOpenOrigins && (
+          <button
+            id="footer-origins-trigger"
+            type="button"
+            onClick={onOpenOrigins}
+            title="Open Origins, History & Attribution Monograph (#origins)"
+            className={cn(
+              "ml-1.5 px-2 py-0.5 rounded text-[9px] uppercase tracking-wider font-mono transition-all cursor-pointer",
+              activeTab === 'origins'
+                ? "bg-accent/20 text-accent border border-accent/40 font-bold"
+                : "bg-surface/50 text-muted/80 hover:text-accent hover:bg-surface border border-border/40"
+            )}
+          >
+            Origins &amp; Credit
+          </button>
+        )}
         {onOpenRapportVerse && (
           <button
             id="footer-rapportverse-secret-trigger"
+            type="button"
             onClick={onOpenRapportVerse}
             title="Open RapportVerse Alignment Bridge (#rapportverse)"
             className={cn(
-              "ml-1.5 px-2 py-0.5 rounded text-[9px] uppercase tracking-wider font-mono transition-all",
+              "ml-1 px-2 py-0.5 rounded text-[9px] uppercase tracking-wider font-mono transition-all cursor-pointer",
               activeTab === 'rapportverse'
                 ? "bg-accent/20 text-accent border border-accent/40 font-bold"
                 : "bg-surface/50 text-muted/60 hover:text-accent hover:bg-surface border border-border/40"

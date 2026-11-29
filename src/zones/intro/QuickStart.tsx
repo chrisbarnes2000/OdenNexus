@@ -39,9 +39,10 @@ function cn(...inputs: ClassValue[]) {
 interface QuickStartProps {
   project?: ProjectData;
   setProject?: (project: ProjectData) => void;
+  onOpenOrigins?: () => void;
 }
 
-export default function QuickStart({ project, setProject }: QuickStartProps) {
+export default function QuickStart({ project, setProject, onOpenOrigins }: QuickStartProps) {
   const version = pkg.version;
 
   const [showChangelog, setShowChangelog] = React.useState(false);
@@ -675,7 +676,27 @@ ${JSON.stringify(tracePayload, null, 2)}
                   rel="noopener noreferrer" 
                   className="flex items-center gap-1.5 text-text hover:text-accent hover:underline lowercase tracking-normal font-sans"
                 >
-                  <span>Original ODEN &amp; methodology by RedLotus</span>
+                  <span>Original ODEN &amp; methodology by Kayla Glass (RedLotus)</span>
+                  <ExternalLink size={10} className="opacity-70" />
+                </a>
+                {onOpenOrigins && (
+                  <button
+                    id="quickstart-origins-link"
+                    type="button"
+                    onClick={onOpenOrigins}
+                    className="flex items-center gap-1.5 text-accent hover:underline lowercase tracking-normal font-sans cursor-pointer"
+                  >
+                    <span>Origins &amp; Lineage</span>
+                  </button>
+                )}
+                <a 
+                  id="quickstart-origins-static-link"
+                  href="/origins.html" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="flex items-center gap-1.5 text-muted hover:text-accent hover:underline lowercase tracking-normal font-sans"
+                >
+                  <span>Full History Monograph</span>
                   <ExternalLink size={10} className="opacity-70" />
                 </a>
                 <a 

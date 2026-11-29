@@ -6,8 +6,19 @@ export function useUIState() {
     if (typeof window !== 'undefined') {
       const hash = window.location.hash.toLowerCase();
       const params = new URLSearchParams(window.location.search);
-      if (hash === '#rapportverse' || params.get('zone') === 'rapportverse') {
+      const zone = params.get('zone')?.toLowerCase();
+      if (hash === '#rapportverse' || zone === 'rapportverse') {
         return 'rapportverse';
+      }
+      if (
+        hash === '#origins' ||
+        hash === '#history' ||
+        hash === '#about' ||
+        zone === 'origins' ||
+        zone === 'history' ||
+        zone === 'about'
+      ) {
+        return 'origins';
       }
     }
     return 'guide';
@@ -20,6 +31,8 @@ export function useUIState() {
       const hash = window.location.hash.toLowerCase();
       if (hash === '#rapportverse') {
         setActiveTab('rapportverse');
+      } else if (hash === '#origins' || hash === '#history' || hash === '#about') {
+        setActiveTab('origins');
       }
     };
     window.addEventListener('hashchange', handleHash);

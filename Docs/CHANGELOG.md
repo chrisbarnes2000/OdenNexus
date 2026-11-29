@@ -1,6 +1,10 @@
 # Changelog
 
 ## [0.6.6] - 2026-11-28
+### Added
+- **Origins, Attribution & Lineage Monograph (`#origins`, `/origins.html`)**: Added an in-app editorial broadsheet view and standalone static `/origins.html` page documenting **Kayla Glass (RedLotus)'s** original ODEN investigative methodology and computational framework (`unverifiableonline.com`, `odensystem.com`, `oden-ai.com`), `"Present, don't conclude"` human-first AI rule, March 2026 expansion into OSINT and human trafficking workflows, and Christopher Barnes's 2025–2026 justice-system motivation driving ODEN Nexus (`2026–Present`) extensions.
+- **Mirror Review Editorial Redlines & Starter Agreements**: Published surgical drop-in edits and expanded callout boxes for the Cover Story and CXO drafts (`Docs/PublicRelations/MIRROR_REVIEW_REDLINES_AND_CALLOUTS.md`), portable `BarnesVentures.site` portfolio copy (`Docs/PublicRelations/BARNESVENTURES_PORTFOLIO_COPY.md`), Reply #2 (`Docs/Social/Drafts/RedLotus_Reply_2_and_Agreements.md`), and three starter governance/licensing drafts in `Docs/Agreements/`.
+
 ### Security
 - **Full Dependency Vulnerability Remediation (22 Advisories Resolved)**: Updated direct and transitive packages across `package.json` and `package-lock.json` to patched, non-breaking releases (`npm audit` verified at 0 vulnerabilities):
   - **Document & XML Parsers**: Upgraded `fast-xml-parser` (`5.8.0` → `5.12.1`) and `mammoth` (`1.12.0` → `1.13.0`), resolving `@xmldom/xmldom` (`0.8.11` → `0.8.15`) injection and quadratic DoS advisories.
