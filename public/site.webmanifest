@@ -1,7 +1,7 @@
 {
   "name": "ODEN Nexus",
   "short_name": "ODEN Nexus",
-  "description": "Investigative graph mapping, Guardian validation, and evidence synthesis enhancement built on RedLotus's original ODEN system and methodology.",
+  "description": "Investigative graph mapping, Guardian integrity checks, PII redaction, and legal/OSINT evidence synthesis built atop Kayla Glass (RedLotus)'s original ODEN investigative methodology and computational framework.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a0a",
