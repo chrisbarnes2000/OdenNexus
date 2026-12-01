@@ -4,6 +4,17 @@ This log records granular engineering actions, modified functions, refactorings,
 
 ---
 
+## [0.6.6-dev.03] - 2026-11-30
+### Changed
+- **Direct Persistent Footer Routing (`Footer.tsx`, `QuickStart.tsx`)**: Converted the `Kayla Glass (RedLotus)` attribution link in the persistent footer and Quick Start footer bar to open the in-app **Origins & Lineage** view (`#origins`) directly via `onOpenOrigins()`, removing the redundant `Origins & Credit` button.
+- **Dedicated Foundational Quotes & Tenets Section (`OriginsHistory.tsx`, `public/origins.html`)**: Added a dedicated Chapter 02 showcase (`#origins-ch-2` / `#tenets`) with three museum-editorial accent-ruled quote plates highlighting Kayla Glass's canonical phrases verbatim: **`"Present, Don't Conclude!"`**, **`"ODEN: Observational Diagnostic Entry Network"`**, and **`"ODEN Investigative Methodology & Computational Framework."`**.
+- **Editorial Precision Sweep (`OriginsHistory.tsx`, `public/origins.html`, `MIRROR_REVIEW_REDLINES_AND_CALLOUTS.md`, `BARNESVENTURES_PORTFOLIO_COPY.md`, `PROVENANCE_AND_ATTRIBUTION.md`, `PARTNERSHIP.md`, `01_ATTRIBUTION_IP_BOUNDARY_AND_CONFIDENTIALITY_MOU.md`, `README.md`, `public/llms.txt`, `public/LLMs.txt`)**:
+  - Distinguished confirmed independent use in AI industry research from inquiries/expressed interest in human trafficking and OSINT workflows.
+  - Explicitly clarified **`"ODEN: Observational Diagnostic Entry Network"`** as Kayla Glass's original name and acronym and **"Nexus"** as the derivative designation, alongside **`"ODEN Investigative Methodology & Computational Framework."`** and **`"Present, Don't Conclude!"`**.
+  - Clarified **ODEN-AI (`oden-ai.com`)** already maintains a public-facing platform currently in final stages of development ahead of broader commercial launch, while its underlying nonpublic codebase, specialized implementations, and ongoing development remain independent of ODEN Nexus.
+  - Added Cover Story p. 6 Redline (`CS-4`): `"Every venture I've founded..."` → `"Across the ventures I've founded and the platforms I've helped extend, there is a common thread: they exist to serve people who have been overlooked by existing systems."`
+- **Confirmation Reply (`Docs/Social/Drafts/RedLotus_Reply_3_Confirmation.md`)**: Drafted follow-up confirmation to Kayla Glass summarizing all refinements folded into `0.6.6`.
+
 ## [0.6.6-dev.02] - 2026-11-28
 ### Added
 - **In-App & Static Origins Broadsheets (`src/zones/origins/OriginsHistory.tsx`, `public/origins.html`)**: Implemented `#origins` / `#history` / `#about` hash routing (`useUIState.ts`, `App.tsx`, `Navigation.tsx`, `Footer.tsx`, `QuickStart.tsx`, `SearchResults.tsx`) and standalone `/origins.html` page detailing Kayla Glass (RedLotus)'s authorship, ODEN's March 2026 OSINT/human trafficking traction, and Christopher Barnes's 2025–2026 court-system context.

@@ -1,9 +1,9 @@
 # Changelog
 
-## [0.6.6] - 2026-11-28
+## [0.6.6] - 2026-11-30
 ### Added
-- **Origins, Attribution & Lineage Monograph (`#origins`, `/origins.html`)**: Added an in-app editorial broadsheet view and standalone static `/origins.html` page documenting **Kayla Glass (RedLotus)'s** original ODEN investigative methodology and computational framework (`unverifiableonline.com`, `odensystem.com`, `oden-ai.com`), `"Present, don't conclude"` human-first AI rule, March 2026 expansion into OSINT and human trafficking workflows, and Christopher Barnes's 2025–2026 justice-system motivation driving ODEN Nexus (`2026–Present`) extensions.
-- **Mirror Review Editorial Redlines & Starter Agreements**: Published surgical drop-in edits and expanded callout boxes for the Cover Story and CXO drafts (`Docs/PublicRelations/MIRROR_REVIEW_REDLINES_AND_CALLOUTS.md`), portable `BarnesVentures.site` portfolio copy (`Docs/PublicRelations/BARNESVENTURES_PORTFOLIO_COPY.md`), Reply #2 (`Docs/Social/Drafts/RedLotus_Reply_2_and_Agreements.md`), and three starter governance/licensing drafts in `Docs/Agreements/`.
+- **Origins, Attribution & Lineage Monograph (`#origins`, `/origins.html`)**: Added an in-app editorial broadsheet view and standalone static `/origins.html` page documenting **Kayla Glass (RedLotus)'s** original **ODEN (`Observational Diagnostic Entry Network`)** name, acronym, investigative methodology and computational framework (`unverifiableonline.com`, `odensystem.com`), **ODEN-AI** (`oden-ai.com`, public-facing platform in final pre-launch development with nonpublic codebase independent of Nexus), `"Present, don't conclude"` human-first AI rule, March 2026 confirmed independent use in AI industry research alongside inquiries regarding human trafficking and OSINT applications, and Christopher Barnes's 2025–2026 justice-system motivation driving ODEN Nexus (`2026–Present`, `"Nexus"` derivative) extensions.
+- **Mirror Review Editorial Redlines & Starter Agreements**: Published surgical drop-in edits (including the Cover Story p. 6 `"Across the ventures I've founded and the platforms I've helped extend, there is a common thread"` quote update) and expanded callout boxes for the Cover Story and CXO drafts (`Docs/PublicRelations/MIRROR_REVIEW_REDLINES_AND_CALLOUTS.md`), portable `BarnesVentures.site` portfolio copy (`Docs/PublicRelations/BARNESVENTURES_PORTFOLIO_COPY.md`), collaborator replies (`Docs/Social/Drafts/RedLotus_Reply_2_and_Agreements.md`, `RedLotus_Reply_3_Confirmation.md`), and three starter governance/licensing drafts in `Docs/Agreements/`.
 
 ### Security
 - **Full Dependency Vulnerability Remediation (22 Advisories Resolved)**: Updated direct and transitive packages across `package.json` and `package-lock.json` to patched, non-breaking releases (`npm audit` verified at 0 vulnerabilities):
@@ -12,6 +12,7 @@
   - **Build & CSS Toolchain**: Aligned `vite` (`6.4.6`), `tsx` (`4.23.15` / `esbuild` `0.28.2`), `postcss` (`8.5.34`), `nanoid` (`3.3.20`), `browserslist` (`4.29.6`), `baseline-browser-mapping` (`2.11.40`), `source-map-js` (`1.2.4`), and `@babel/core` (`7.29.16`).
 
 ### Changed
+- **Direct Footer Attribution Routing (`Footer.tsx`, `QuickStart.tsx`)**: Updated the persistent application footer and Quick Start attribution trigger (`Kayla Glass (RedLotus)`) to navigate directly to the in-app **Origins & Lineage** view (`#origins`), surfacing development history, feature-level attribution, and links to all three official platforms in one click.
 - **Release Packaging**: Bumped project version from `0.6.5-proto` to `0.6.6` across `package.json`, `README.md`, `public/llms.txt`, and release changelogs for automated `v0.6.6` tagging.
 
 ## [0.6.5-proto] - 2026-09-21

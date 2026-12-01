@@ -1,16 +1,16 @@
-# ODEN Nexus (Built on ODEN — Observational Diagnostic Entry Network)
-> High-assurance diagnostic investigation terminal and evidentiary graph matrix built as a 2026–Present derivative engineering enhancement atop the original ODEN investigative methodology and computational framework created by Kayla Glass (RedLotus).
+# ODEN Nexus (Built on "ODEN: Observational Diagnostic Entry Network")
+> High-assurance diagnostic investigation terminal and evidentiary graph matrix built under the derivative "Nexus" designation (2026–Present) atop the original "ODEN: Observational Diagnostic Entry Network" name and acronym and the "ODEN Investigative Methodology & Computational Framework." created by Kayla Glass (RedLotus).
 
-- Platform: ODEN Nexus (Derivative, 2026–Present)
+- Platform: ODEN Nexus ("Nexus" Derivative, 2026–Present)
 - Original Research Foundation: Unverifiable Online by Kayla Glass / RedLotus (https://unverifiableonline.com)
 - Original ODEN System & Methodology: Kayla Glass / RedLotus (https://odensystem.com)
-- Independent ODEN-AI Research System: Kayla Glass / RedLotus (https://oden-ai.com)
+- Independent ODEN-AI Research System: Kayla Glass / RedLotus (https://oden-ai.com — public-facing platform in final pre-launch development; nonpublic codebase and ongoing development independent of ODEN Nexus)
 - Nexus Enhancements: Christopher Barnes / Barnes Ventures (2025–Present) / RapportVerse (https://rapprt.space)
 - Architecture: Guardian Write-Time Validation, IdentityManager Cohesion, Local-First SQLite/Cryptographic State, PII Redaction, WCAG AA Ergonomics
 - Version: 0.6.6 (Pre-Commercial Sandbox)
 
 ## System Overview
-ODEN Nexus builds on Kayla Glass (RedLotus)'s foundational ODEN investigative methodology and computational framework—including "Present, don't conclude" human-first AI, structural silence analysis, temporal filtering, deterministic validation, and prior FOIA/archival drafting, AI analyst, briefing, and auditing concepts—adding Guardian write-time orphaned-edge healing, fuzzy identity resolution (`IdentityManager`), judicial actor classifications, AES-GCM BYOK encryption, global PII/entity redaction, temporal playback, and neurodivergent accessibility ergonomics for legal, OSINT, human trafficking, abuse/harm/neglect, and overlooked-case investigations.
+ODEN Nexus builds on Kayla Glass (RedLotus)'s "ODEN Investigative Methodology & Computational Framework."—including "Present, Don't Conclude!" human-first AI, structural silence analysis, temporal filtering, deterministic validation, and prior FOIA/archival drafting, AI analyst, briefing, and auditing concepts—adding Guardian write-time orphaned-edge healing, fuzzy identity resolution (`IdentityManager`), judicial actor classifications, AES-GCM BYOK encryption, global PII/entity redaction, temporal playback, and neurodivergent accessibility ergonomics inspired by 2025–2026 court proceedings and original ODEN's March 2026 confirmed use in AI industry research alongside inquiries for OSINT, human trafficking, abuse/harm/neglect, and overlooked-case workflows.
 
 ## Core Zones & Workspaces
 - /map: High-frequency Canvas & D3 force-directed spatial node-edge relationship topology. Real-time spatial clustering, relationship classification, and entity filtering.

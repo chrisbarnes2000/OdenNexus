@@ -29,16 +29,33 @@ export const Footer: React.FC<FooterProps> = ({
         <span className="opacity-40">•</span>
         <span>
           Original ODEN &amp; methodology by{' '}
-          <a
-            id="footer-redlotus-link"
-            href="https://odensystem.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-text hover:text-accent hover:underline inline-flex items-center gap-1 font-medium transition-colors"
-          >
-            Kayla Glass (RedLotus)
-            <ExternalLink size={10} className="inline opacity-70" />
-          </a>
+          {onOpenOrigins ? (
+            <button
+              id="footer-redlotus-link"
+              type="button"
+              onClick={onOpenOrigins}
+              title="Open Origins, Lineage & Official Platform Directory (#origins)"
+              className={cn(
+                "inline-flex items-center gap-1 font-medium transition-colors cursor-pointer underline-offset-2 hover:underline",
+                activeTab === 'origins'
+                  ? "text-accent underline font-semibold"
+                  : "text-text hover:text-accent"
+              )}
+            >
+              Kayla Glass (RedLotus)
+            </button>
+          ) : (
+            <a
+              id="footer-redlotus-link"
+              href="https://odensystem.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-text hover:text-accent hover:underline inline-flex items-center gap-1 font-medium transition-colors"
+            >
+              Kayla Glass (RedLotus)
+              <ExternalLink size={10} className="inline opacity-70" />
+            </a>
+          )}
         </span>
         <span className="opacity-40">•</span>
         <span>
@@ -54,22 +71,6 @@ export const Footer: React.FC<FooterProps> = ({
             <ExternalLink size={10} className="inline opacity-70" />
           </a>
         </span>
-        {onOpenOrigins && (
-          <button
-            id="footer-origins-trigger"
-            type="button"
-            onClick={onOpenOrigins}
-            title="Open Origins, History & Attribution Monograph (#origins)"
-            className={cn(
-              "ml-1.5 px-2 py-0.5 rounded text-[9px] uppercase tracking-wider font-mono transition-all cursor-pointer",
-              activeTab === 'origins'
-                ? "bg-accent/20 text-accent border border-accent/40 font-bold"
-                : "bg-surface/50 text-muted/80 hover:text-accent hover:bg-surface border border-border/40"
-            )}
-          >
-            Origins &amp; Credit
-          </button>
-        )}
         {onOpenRapportVerse && (
           <button
             id="footer-rapportverse-secret-trigger"

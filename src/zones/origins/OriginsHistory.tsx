@@ -56,7 +56,7 @@ export const OriginsHistory: React.FC<OriginsHistoryProps> = ({ onBackToGuide })
           </h1>
 
           <p className="font-serif text-[16px] sm:text-[18px] text-muted leading-relaxed max-w-2xl">
-            A transparent public record separating the foundational ODEN system, investigative methodology, and ODEN-AI research platform created by <strong className="text-text font-semibold">Kayla Glass (RedLotus)</strong> from the independent structural, judicial, and accessibility enhancements engineered in <strong className="text-text font-semibold">ODEN Nexus</strong> by <strong className="text-text font-semibold">Christopher Barnes (Barnes Ventures)</strong>.
+            A transparent public record separating the foundational <strong className="text-text font-semibold">&ldquo;ODEN: Observational Diagnostic Entry Network&rdquo;</strong> system, <strong className="text-text font-semibold">&ldquo;ODEN Investigative Methodology &amp; Computational Framework.&rdquo;</strong>, and <strong className="text-text font-semibold">ODEN-AI</strong> platform created by <strong className="text-text font-semibold">Kayla Glass (RedLotus)</strong> from the independent structural, judicial, and accessibility enhancements engineered under the derivative <strong className="text-text font-semibold">Nexus</strong> designation in <strong className="text-text font-semibold">ODEN Nexus</strong> by <strong className="text-text font-semibold">Christopher Barnes (Barnes Ventures)</strong>.
           </p>
 
           {/* Horizontal Chapter Index */}
@@ -76,21 +76,28 @@ export const OriginsHistory: React.FC<OriginsHistoryProps> = ({ onBackToGuide })
               onClick={() => scrollToChapter('origins-ch-2')}
               className="text-muted hover:text-accent transition-colors underline-offset-4 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
-              02. Serving Overlooked Cases
+              02. Foundational Quotes &amp; Tenets
             </button>
             <button
               type="button"
               onClick={() => scrollToChapter('origins-ch-3')}
               className="text-muted hover:text-accent transition-colors underline-offset-4 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
-              03. Methodological &amp; Engineering Lineage
+              03. Serving Overlooked Cases
             </button>
             <button
               type="button"
               onClick={() => scrollToChapter('origins-ch-4')}
               className="text-muted hover:text-accent transition-colors underline-offset-4 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
-              04. Official Platform Directory
+              04. Methodological &amp; Engineering Lineage
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToChapter('origins-ch-5')}
+              className="text-muted hover:text-accent transition-colors underline-offset-4 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              05. Official Platform Directory
             </button>
           </nav>
         </header>
@@ -105,13 +112,13 @@ export const OriginsHistory: React.FC<OriginsHistoryProps> = ({ onBackToGuide })
               From Historical Research at Unverifiable Online to ODEN, ODEN-AI, and the Nexus Derivative
             </h2>
             <p className="first-letter:text-5xl first-letter:font-serif first-letter:font-bold first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:text-accent">
-              ODEN (Observational Diagnostic Entry Network) did not begin as a generic software template. Its investigative philosophy, methodology, computational framework, name, and acronym were conceived, designed, and developed by independent researcher and developer <strong className="text-text font-semibold">Kayla Glass (RedLotus)</strong>.
+              <strong className="text-text font-semibold">&ldquo;ODEN: Observational Diagnostic Entry Network&rdquo;</strong> did not begin as a generic software template. Both the original <strong className="text-text font-semibold">ODEN</strong> name and acronym—along with the <strong className="text-text font-semibold">&ldquo;ODEN Investigative Methodology &amp; Computational Framework.&rdquo;</strong> and original software—were conceived, designed, and developed by independent researcher and developer <strong className="text-text font-semibold">Kayla Glass (RedLotus)</strong>. <strong className="text-text font-semibold">&ldquo;Nexus&rdquo;</strong> is the derivative designation later applied by Christopher Barnes to his enhancement wrapper.
             </p>
             <p>
               Development of the underlying investigative methodology began around <strong className="text-text font-semibold">October 2025</strong> during Kayla Glass&apos;s independent historical research into the 1909 <em>Arizona Gazette</em> Grand Canyon account at <strong className="text-text font-semibold">Unverifiable Online</strong>. Rather than treating scattered archival clues like rows in a passive filing cabinet, she established a structured way to map evidentiary relationships, preserve uncertainty, and surface institutional or documentary silences.
             </p>
             <p>
-              By <strong className="text-text font-semibold">early 2026</strong>, she translated that working methodology into the original <strong className="text-text font-semibold">ODEN System</strong> software platform—a standalone, local-first web workspace featuring spatial evidence mapping, temporal filtering, chronological analysis, deterministic methodological validation, and human-approved AI proposals. In parallel and continuing actively, she independently built <strong className="text-text font-semibold">ODEN-AI</strong>, a distinct research platform advancing archival discovery, NARA workflows, automated FOIA/archival drafting, confidence assessment, and research documentation.
+              By <strong className="text-text font-semibold">early 2026</strong>, she translated that working methodology into the original <strong className="text-text font-semibold">ODEN System</strong> software platform—a standalone, local-first web workspace featuring spatial evidence mapping, temporal filtering, chronological analysis, deterministic methodological validation, and human-approved AI proposals. In parallel, she independently built <strong className="text-text font-semibold">ODEN-AI</strong>, which already has a public-facing platform and is currently in the final stages of development ahead of its broader commercial launch—advancing archival discovery, NARA workflows, automated FOIA/archival drafting, confidence assessment, and research documentation while keeping its underlying nonpublic codebase, specialized implementations, and ongoing development independent of ODEN Nexus.
             </p>
             <p>
               Following conversations in <strong className="text-text font-semibold">May 2026</strong> around Kayla&apos;s published ODEN system, <strong className="text-text font-semibold">Christopher Barnes</strong>—whose broader <strong className="text-text font-semibold">Barnes Ventures</strong> portfolio was founded in <strong className="text-text font-semibold">2025</strong>—created <strong className="text-text font-semibold">ODEN Nexus (2026–Present)</strong> as an independent open-source derivative engineering wrapper built atop the original ODEN foundation.
@@ -142,13 +149,13 @@ export const OriginsHistory: React.FC<OriginsHistoryProps> = ({ onBackToGuide })
               <div className="pb-3 border-b border-border/60">
                 <dt className="font-mono text-[12px] text-accent tabular-nums">Early – Mar 2026 (ODEN &amp; ODEN-AI)</dt>
                 <dd className="text-muted mt-1 leading-relaxed">
-                  Kayla releases the original ODEN System, issues the March 6 AI Helper specification (normalization, duplicate prevention, merge suggestions), and draws adoption in AI research, OSINT, and human trafficking workflows while independently advancing ODEN-AI.
+                  Kayla releases the original ODEN System, issues the March 6 AI Helper specification (normalization, duplicate prevention, merge suggestions), gains confirmed independent use in AI industry research alongside inquiries regarding potential human trafficking and OSINT applications, and develops ODEN-AI independently.
                 </dd>
               </div>
               <div>
                 <dt className="font-mono text-[12px] text-accent tabular-nums">May 2026 – Present (ODEN Nexus)</dt>
                 <dd className="text-muted mt-1 leading-relaxed">
-                  Christopher Barnes develops ODEN Nexus as a derivative engineering layer adding Guardian graph-healing, IdentityManager, judicial node roles, BYOK encryption, PII redaction, and WCAG AA ergonomics.
+                  Christopher develops ODEN Nexus as a derivative engineering layer adding Guardian graph-healing, IdentityManager, judicial node roles, BYOK encryption, PII redaction, and WCAG AA ergonomics.
                 </dd>
               </div>
             </dl>
@@ -157,35 +164,96 @@ export const OriginsHistory: React.FC<OriginsHistoryProps> = ({ onBackToGuide })
 
         <hr className="border-border" />
 
-        {/* Chapter 02: Shared Mission for High-Stakes & Overlooked Cases */}
-        <section id="origins-ch-2" className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        {/* Chapter 02: Dedicated Curatorial Section for Kayla Glass's Foundational Quotes & Designations */}
+        <section id="origins-ch-2" aria-labelledby="origins-tenets-heading" className="space-y-8 py-2">
+          <div className="max-w-2xl space-y-3">
+            <div className="text-[12px] font-sans font-semibold text-accent tracking-wide">
+              02. Foundational Quotes &amp; Tenets — Kayla Glass (RedLotus)
+            </div>
+            <h2 id="origins-tenets-heading" className="text-2xl sm:text-3xl font-serif text-text font-normal [text-wrap:balance]">
+              The Canonical Language &amp; Guiding Principle Originating ODEN
+            </h2>
+            <p className="font-serif text-[15px] text-muted leading-relaxed">
+              Every structural safeguard in ODEN Nexus rests upon three foundational designations and principles authored by <strong className="text-text font-semibold">Kayla Glass (RedLotus)</strong>. They are presented below verbatim in their canonical form.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+            <figure className="bg-panel border border-border border-t-2 border-t-accent p-7 sm:p-8 flex flex-col justify-between gap-6">
+              <div className="space-y-4">
+                <div className="text-[11px] font-mono text-accent tracking-wide">
+                  01 · Human-First AI Rule
+                </div>
+                <blockquote className="font-serif italic text-2xl sm:text-[26px] text-text leading-snug font-normal [text-wrap:balance]">
+                  &ldquo;Present, Don&apos;t Conclude!&rdquo;
+                </blockquote>
+              </div>
+              <figcaption className="pt-4 border-t border-border/70 text-[13px] font-sans text-muted leading-relaxed">
+                Established in Kayla Glass&apos;s ODEN Reference and Research Agent Specification: AI proposes patterns and connections, deterministic rules validate structure, and the human investigator holds sole analytical authority.
+              </figcaption>
+            </figure>
+
+            <figure className="bg-panel border border-border border-t-2 border-t-accent p-7 sm:p-8 flex flex-col justify-between gap-6">
+              <div className="space-y-4">
+                <div className="text-[11px] font-mono text-accent tracking-wide">
+                  02 · Original Name &amp; Acronym
+                </div>
+                <blockquote className="font-serif text-xl sm:text-2xl text-text leading-snug font-normal [text-wrap:balance]">
+                  &ldquo;ODEN: Observational Diagnostic Entry Network&rdquo;
+                </blockquote>
+              </div>
+              <figcaption className="pt-4 border-t border-border/70 text-[13px] font-sans text-muted leading-relaxed">
+                Conceived and named by Kayla Glass (RedLotus) as the original platform identity; <strong className="text-text font-medium">&ldquo;Nexus&rdquo;</strong> is Christopher Barnes&apos;s derivative designation for his independent engineering wrapper.
+              </figcaption>
+            </figure>
+
+            <figure className="bg-panel border border-border border-t-2 border-t-accent p-7 sm:p-8 flex flex-col justify-between gap-6">
+              <div className="space-y-4">
+                <div className="text-[11px] font-mono text-accent tracking-wide">
+                  03 · Methodological Architecture
+                </div>
+                <blockquote className="font-serif text-xl sm:text-2xl text-text leading-snug font-normal [text-wrap:balance]">
+                  &ldquo;ODEN Investigative Methodology &amp; Computational Framework.&rdquo;
+                </blockquote>
+              </div>
+              <figcaption className="pt-4 border-t border-border/70 text-[13px] font-sans text-muted leading-relaxed">
+                Encompasses Kayla&apos;s October 2025 Unverifiable Online foundation, structural silence and documentary gap analysis, temporal filtering, deterministic validation, and local-first evidence mapping.
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <hr className="border-border" />
+
+        {/* Chapter 03: Shared Mission for High-Stakes & Overlooked Cases */}
+        <section id="origins-ch-3" className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <article className="lg:col-span-8 space-y-6 max-w-2xl font-serif text-[15px] sm:text-[16px] leading-[1.8] text-text/90">
             <div className="text-[12px] font-sans font-semibold text-accent tracking-wide">
-              02. Shared Mission: Serving the Overlooked &amp; High-Stakes Cases
+              03. Shared Mission: Serving the Overlooked &amp; High-Stakes Cases
             </div>
             <h2 className="text-2xl sm:text-3xl font-serif text-text font-normal [text-wrap:balance]">
               Why Methodological Integrity Matters When Cases Involve Harm, Trafficking, or Court Accountability
             </h2>
             <p>
-              As early as <strong className="text-text font-semibold">March 2026</strong>, Kayla Glass&apos;s original ODEN platform was already attracting interest far beyond historical research. Independent investigators were applying it to AI industry mapping, complex multi-actor networks, <strong className="text-text font-semibold">OSINT workflows</strong>, and <strong className="text-text font-semibold">human trafficking investigations</strong>.
+              As early as <strong className="text-text font-semibold">March 2026</strong>, Kayla Glass&apos;s original ODEN platform was already attracting attention beyond historical research. Independent users were applying the platform to <strong className="text-text font-semibold">AI industry research</strong>, building extensive investigative networks, adapting its functionality, and providing technical feedback; she was also approached with inquiries regarding its potential application in <strong className="text-text font-semibold">human trafficking investigations</strong> and <strong className="text-text font-semibold">OSINT workflows</strong>.
             </p>
             <p>
               That same urgency is what drew Christopher Barnes to ODEN. While navigating the justice system and court proceedings during <strong className="text-text font-semibold">2025 and 2026</strong>, he experienced firsthand how easily vital documents, chronological context, and institutional accountability get buried inside fragmented folders and linear filing systems—especially for people who have gone unnoticed or unsupported by traditional institutions.
             </p>
             <p>
-              In sensitive domains—spanning <strong className="text-text font-semibold">human trafficking, OSINT, child safety and CSAM-adjacent accountability, abuse, harm, neglect, and contested court records</strong>—a careless software shortcut is never neutral. Merging two distinct people under aggressive automation can distort an evidentiary record, and hiding a missing document can erase a pattern of institutional silence.
+              Whether applied in confirmed AI industry mapping or evaluated for sensitive domains—such as <strong className="text-text font-semibold">OSINT, human trafficking inquiries, child safety and CSAM-adjacent accountability, abuse, harm, neglect, and contested court records</strong>—a careless software shortcut is never neutral. Merging two distinct people under aggressive automation can distort an evidentiary record, and hiding a missing document can erase a pattern of institutional silence.
             </p>
             <p>
-              That is why both builders converge on strict guardrails: AI remains strictly advisory, every graph change demands explicit human sign-off, PII can be redacted with one click when sharing findings, and structural gaps remain visible rather than quietly discarded.
+              That is why both builders converge on strict guardrails: AI remains strictly advisory (<strong className="text-text font-semibold">&ldquo;Present, Don&apos;t Conclude!&rdquo;</strong>), every graph change demands explicit human sign-off, PII can be redacted with one click when sharing findings, and structural gaps remain visible rather than quietly discarded.
             </p>
           </article>
 
-          {/* Pull Quote & Philosophical Foundation */}
+          {/* Architectural Distinction Sidebar */}
           <aside className="lg:col-span-4 space-y-6">
             <div className="bg-panel border border-border p-6 space-y-4">
               <div className="text-[12px] font-sans font-semibold text-accent">Original Design Principle</div>
               <blockquote className="font-serif italic text-xl sm:text-2xl text-text leading-snug py-3 border-y border-border/70">
-                &ldquo;Present, don&apos;t conclude.&rdquo;
+                &ldquo;Present, Don&apos;t Conclude!&rdquo;
               </blockquote>
               <p className="text-[13px] font-sans text-muted leading-relaxed">
                 Established in Kayla Glass&apos;s original ODEN architecture and Research Agent Specification: AI surfaces patterns and drafts proposals, deterministic rules validate structure, and the human investigator remains the sole authority.
@@ -195,7 +263,7 @@ export const OriginsHistory: React.FC<OriginsHistoryProps> = ({ onBackToGuide })
             <div className="bg-surface/60 border border-border p-6 space-y-3">
               <div className="text-[12px] font-sans font-semibold text-text">Critical Distinction on Gaps</div>
               <p className="text-[13px] font-sans text-muted leading-relaxed">
-                <strong className="text-text">Structural silence &amp; documentary gap analysis</strong>—identifying absent institutional or mandated records as an investigative finding—originates in Kayla Glass&apos;s ODEN methodology. It remains distinct from <strong className="text-text">Guardian&apos;s</strong> write-time technical handling of orphaned graph edges and missing parent records.
+                <strong className="text-text">Structural silence &amp; documentary gap analysis</strong>—identifying absent institutional or mandated records as an investigative finding—originates in Kayla Glass&apos;s <strong className="text-text">&ldquo;ODEN Investigative Methodology &amp; Computational Framework.&rdquo;</strong> It remains distinct from <strong className="text-text">Guardian&apos;s</strong> write-time technical handling of orphaned graph edges and missing parent records.
               </p>
             </div>
           </aside>
@@ -203,11 +271,11 @@ export const OriginsHistory: React.FC<OriginsHistoryProps> = ({ onBackToGuide })
 
         <hr className="border-border" />
 
-        {/* Chapter 03: Methodological & Engineering Lineage Matrix */}
-        <section id="origins-ch-3" className="space-y-8">
+        {/* Chapter 04: Methodological & Engineering Lineage Matrix */}
+        <section id="origins-ch-4" className="space-y-8">
           <div className="max-w-2xl space-y-3">
             <div className="text-[12px] font-sans font-semibold text-accent tracking-wide">
-              03. Methodological &amp; Engineering Lineage
+              04. Methodological &amp; Engineering Lineage
             </div>
             <h2 className="text-2xl sm:text-3xl font-serif text-text font-normal [text-wrap:balance]">
               Transparent Attribution Boundary Across Foundations, Independent Products &amp; Nexus Extensions
@@ -229,13 +297,13 @@ export const OriginsHistory: React.FC<OriginsHistoryProps> = ({ onBackToGuide })
               <tbody className="divide-y divide-border/60">
                 <tr>
                   <td className="py-4 px-5 font-medium text-text align-top">
-                    ODEN Investigative Methodology &amp; Computational Framework
+                    &ldquo;ODEN Investigative Methodology &amp; Computational Framework.&rdquo;
                   </td>
                   <td className="py-4 px-5 text-accent align-top whitespace-nowrap">
                     Kayla Glass (RedLotus) · <span className="tabular-nums">Oct 2025 – Early 2026</span>
                   </td>
                   <td className="py-4 px-5 text-muted leading-relaxed align-top">
-                    Conceived the ODEN name, acronym, spatial evidence-mapping paradigm, &ldquo;Present, don&apos;t conclude&rdquo; human-first AI rule, structural silence / documentary gap analysis, temporal filtering, deterministic validation, local-first standalone HTML persistence/exports, and the March 6 AI Helper specification (node normalization, duplicate prevention, merge suggestions).
+                    Conceived <strong className="text-text">&ldquo;ODEN: Observational Diagnostic Entry Network&rdquo;</strong> (original name and acronym), spatial evidence-mapping paradigm, <strong className="text-text">&ldquo;Present, Don&apos;t Conclude!&rdquo;</strong> human-first AI rule, structural silence / documentary gap analysis, temporal filtering, deterministic validation, local-first standalone HTML persistence/exports, and the March 6 AI Helper specification (node normalization, duplicate prevention, merge suggestions). &ldquo;Nexus&rdquo; is the derivative designation.
                   </td>
                 </tr>
                 <tr>
@@ -246,7 +314,7 @@ export const OriginsHistory: React.FC<OriginsHistoryProps> = ({ onBackToGuide })
                     Kayla Glass (RedLotus) · Independent Product
                   </td>
                   <td className="py-4 px-5 text-muted leading-relaxed align-top">
-                    Separately developed and owned by Kayla Glass (<a href="https://oden-ai.com" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">oden-ai.com</a>), encompassing advanced archival discovery, NARA integration, automated FOIA/archival workflows, confidence assessment, and research documentation. Excluded from ODEN Nexus except where prior foundational ODEN concepts overlap.
+                    Separately developed and owned by Kayla Glass (<a href="https://oden-ai.com" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">oden-ai.com</a>), already operating a public-facing platform currently in the final stages of development ahead of its broader commercial launch. Its underlying nonpublic codebase, specialized implementations (archival discovery, NARA integration, automated FOIA/archival workflows, confidence assessment), and ongoing development remain independent of ODEN Nexus.
                   </td>
                 </tr>
                 <tr>
@@ -300,11 +368,11 @@ export const OriginsHistory: React.FC<OriginsHistoryProps> = ({ onBackToGuide })
 
         <hr className="border-border" />
 
-        {/* Chapter 04: Official Platform Directory */}
-        <section id="origins-ch-4" className="space-y-8 pb-8">
+        {/* Chapter 05: Official Platform Directory */}
+        <section id="origins-ch-5" className="space-y-8 pb-8">
           <div className="max-w-2xl space-y-2">
             <div className="text-[12px] font-sans font-semibold text-accent tracking-wide">
-              04. Official Platform Directory
+              05. Official Platform Directory
             </div>
             <h2 className="text-2xl sm:text-3xl font-serif text-text font-normal [text-wrap:balance]">
               Where to Follow &amp; Support the Originating Research and Derivative Ecosystem
@@ -363,7 +431,7 @@ export const OriginsHistory: React.FC<OriginsHistoryProps> = ({ onBackToGuide })
                   <ExternalLink size={16} className="shrink-0 opacity-70" />
                 </h3>
                 <p className="text-[13px] font-sans text-muted leading-relaxed">
-                  Kayla Glass&apos;s separately developed AI-assisted research platform for archival discovery, NARA integration, FOIA drafting, and structured evidence assessment.
+                  Kayla Glass&apos;s separately developed AI-assisted research platform, already live with a public-facing platform and in final development ahead of broader commercial launch; its nonpublic codebase, NARA/archival pipelines, and ongoing development remain independent of ODEN Nexus.
                 </p>
               </div>
               <div className="text-[12px] font-mono text-accent">oden-ai.com</div>

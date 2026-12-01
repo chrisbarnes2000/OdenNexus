@@ -669,25 +669,26 @@ ${JSON.stringify(tracePayload, null, 2)}
                    <Plus size={12} className="group-hover/ver:rotate-90 transition-transform duration-300" /> 
                    <span className="border-b border-muted/30 group-hover:border-accent/30 transition-colors">Version v{version}</span>
                 </button>
-                <a 
-                  id="quickstart-redlotus-link"
-                  href="https://odensystem.com" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="flex items-center gap-1.5 text-text hover:text-accent hover:underline lowercase tracking-normal font-sans"
-                >
-                  <span>Original ODEN &amp; methodology by Kayla Glass (RedLotus)</span>
-                  <ExternalLink size={10} className="opacity-70" />
-                </a>
-                {onOpenOrigins && (
+                {onOpenOrigins ? (
                   <button
-                    id="quickstart-origins-link"
+                    id="quickstart-redlotus-link"
                     type="button"
                     onClick={onOpenOrigins}
-                    className="flex items-center gap-1.5 text-accent hover:underline lowercase tracking-normal font-sans cursor-pointer"
+                    className="flex items-center gap-1.5 text-text hover:text-accent hover:underline lowercase tracking-normal font-sans cursor-pointer"
                   >
-                    <span>Origins &amp; Lineage</span>
+                    <span>Original ODEN &amp; methodology by Kayla Glass (RedLotus)</span>
                   </button>
+                ) : (
+                  <a 
+                    id="quickstart-redlotus-link"
+                    href="https://odensystem.com" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="flex items-center gap-1.5 text-text hover:text-accent hover:underline lowercase tracking-normal font-sans"
+                  >
+                    <span>Original ODEN &amp; methodology by Kayla Glass (RedLotus)</span>
+                    <ExternalLink size={10} className="opacity-70" />
+                  </a>
                 )}
                 <a 
                   id="quickstart-origins-static-link"

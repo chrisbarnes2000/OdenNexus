@@ -20,19 +20,19 @@ Use these exact designations so `2025` is tied unmistakably to Barnes Ventures w
 ## 2. Portfolio Overview Card (Legal / Educational Branch on `BarnesVentures.site`)
 
 > **ODEN Nexus (`2026–Present` · Open-Source Community Edition)**  
-> *Lead Architect of Nexus Enhancements · Built atop Original ODEN by Kayla Glass (RedLotus)*
+> *Lead Architect of Nexus Enhancements (`"Nexus"` derivative designation) · Built atop Original ODEN by Kayla Glass (RedLotus)*
 >
-> ODEN Nexus is a local-first legal evidence-mapping and structural integrity enhancement layer built upon the **original ODEN investigative methodology and computational framework** created and developed by **Kayla Glass (RedLotus)** ([unverifiableonline.com](https://unverifiableonline.com) · [odensystem.com](https://odensystem.com) · [oden-ai.com](https://oden-ai.com)).
+> ODEN Nexus is a local-first legal evidence-mapping and structural integrity enhancement layer built upon the original **`"ODEN: Observational Diagnostic Entry Network"`** name and acronym and the **`"ODEN Investigative Methodology & Computational Framework."`** created and developed by **Kayla Glass (RedLotus)** ([unverifiableonline.com](https://unverifiableonline.com) · [odensystem.com](https://odensystem.com) · [oden-ai.com](https://oden-ai.com)).
 >
-> Drawn to ODEN while navigating complex court proceedings in 2025–2026—and inspired by original ODEN's March 2026 adoption across AI research, OSINT workflows, and human trafficking investigations—Christopher Barnes independently engineered the Nexus derivative wrapper to strengthen support for abuse, harm, neglect, and justice-accountability researchers overlooked by conventional tools.
+> Drawn to ODEN while navigating complex court proceedings in 2025–2026—and inspired by original ODEN's March 2026 confirmed use in AI industry research alongside inquiries regarding potential human trafficking and OSINT applications—Christopher Barnes independently engineered the Nexus derivative wrapper to strengthen support for abuse, harm, neglect, and justice-accountability researchers overlooked by conventional tools.
 
 ---
 
 ## 3. Dedicated "Original ODEN Foundation vs. ODEN Nexus Enhancements" Section (Drop-In for `BarnesVentures.site` Project Page)
 
 ### The Foundation — Original ODEN System & Methodology (*Kayla Glass / RedLotus*)
-- **Origins (`Oct 2025 – Early 2026`)**: Conceived, named, and developed by Kayla Glass (RedLotus), beginning with her October 2025 historical research at **Unverifiable Online** (`unverifiableonline.com`) and translated into the standalone **ODEN System** (`odensystem.com`) and her separate **ODEN-AI Research System** (`oden-ai.com`).
-- **Foundational Architecture**: Spatial evidence-mapping paradigm, `"Present, don't conclude"` human-first AI authority (human approval required before graph updates), deterministic methodological validation, **structural silence and documentary gap analysis** (surfacing missing institutional records), temporal filtering, local-first standalone HTML persistence/exports, March 6 AI Helper specification (node normalization, duplicate prevention, merge suggestions), and prior/parallel automated FOIA, AI researcher, briefing, and methodology-auditing concepts.
+- **Origins (`Oct 2025 – Early 2026`)**: Conceived and developed by Kayla Glass (RedLotus)—including the original **`"ODEN: Observational Diagnostic Entry Network"`** name and acronym—beginning with her October 2025 historical research at **Unverifiable Online** (`unverifiableonline.com`) and translated into the standalone **ODEN System** (`odensystem.com`). Her separate **ODEN-AI Research System** (`oden-ai.com`) already operates a public-facing platform and is currently in the final stages of development ahead of its broader commercial launch, with its underlying nonpublic codebase, specialized implementations, and ongoing development independent of ODEN Nexus.
+- **Foundational Architecture**: Spatial evidence-mapping paradigm, **`"Present, Don't Conclude!"`** human-first AI authority (human approval required before graph updates), deterministic methodological validation, **structural silence and documentary gap analysis** (surfacing missing institutional records), temporal filtering, local-first standalone HTML persistence/exports, March 6 AI Helper specification (node normalization, duplicate prevention, merge suggestions), and prior/parallel automated FOIA, AI researcher, briefing, and methodology-auditing concepts.
 
 ### Independent Engineering Enhancements — ODEN Nexus (*Christopher Barnes, 2026–Present*)
 - **Guardian Write-Time Middleware**: Enforces schema invariants, blocks mutations on locked evidence, and recovers broken/orphaned graph edges and missing parent records as traceable `'Investigative Breadcrumbs'` (complementary to, and distinct from, ODEN's documentary silence analysis).
@@ -43,5 +43,5 @@ Use these exact designations so `2025` is tied unmistakably to Barnes Ventures w
 ### Explore Both Ecosystems
 - **Original Research Foundation**: [unverifiableonline.com](https://unverifiableonline.com)
 - **Original ODEN System**: [odensystem.com](https://odensystem.com)
-- **ODEN-AI Research System (Separate Platform by Kayla Glass)**: [oden-ai.com](https://oden-ai.com)
-- **Full Public Origins & Lineage Monograph**: `/origins.html`
+- **ODEN-AI Research System (Public-Facing Pre-Launch Platform by Kayla Glass)**: [oden-ai.com](https://oden-ai.com)
+- **Full Public Origins & Lineage Monograph**: `/origins.html` (also accessible via the persistent footer link inside ODEN Nexus)

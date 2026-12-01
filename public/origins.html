@@ -258,6 +258,55 @@
       color: var(--text);
     }
 
+    .tenets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 28px;
+    }
+
+    .tenet-card {
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--accent);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .tenet-label {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+      margin-bottom: 12px;
+    }
+
+    .tenet-quote {
+      font-family: "Libre Baskerville", Georgia, serif;
+      font-size: 23px;
+      line-height: 1.35;
+      color: var(--text);
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    .tenet-quote--italic {
+      font-style: italic;
+      font-size: 25px;
+    }
+
+    .tenet-caption {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 0;
+    }
+
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
@@ -346,6 +395,10 @@
       color: var(--muted);
     }
 
+    @media (max-width: 960px) {
+      .tenets-grid { grid-template-columns: 1fr; }
+    }
+
     @media (max-width: 860px) {
       .nav-links { display: none; }
       .grid-70-30 { grid-template-columns: 1fr; gap: 32px; }
@@ -359,6 +412,7 @@
       <a href="#top" class="wordmark">ODEN &amp; ODEN Nexus</a>
       <nav class="nav-links" aria-label="Page sections">
         <a href="#origins">Origins</a>
+        <a href="#tenets">Core Tenets</a>
         <a href="#mission">Shared Mission</a>
         <a href="#lineage">Lineage Matrix</a>
         <a href="#platforms">Platforms</a>
@@ -381,7 +435,7 @@
 
     <h1>Origins, Attribution &amp; the Shared Architecture for Overlooked Investigations</h1>
     <p class="deck">
-      An expanded public record documenting how <strong>Kayla Glass (RedLotus)</strong> conceived and built the ODEN investigative methodology, computational framework, and ODEN-AI research platform—and how <strong>Christopher Barnes (Barnes Ventures)</strong> independently extended that foundation into ODEN Nexus for legal, judicial, and sensitive evidentiary workflows.
+      An expanded public record documenting how <strong>Kayla Glass (RedLotus)</strong> conceived and built <strong>&ldquo;ODEN: Observational Diagnostic Entry Network&rdquo;</strong>, the <strong>&ldquo;ODEN Investigative Methodology &amp; Computational Framework.&rdquo;</strong>, and <strong>ODEN-AI</strong>—and how <strong>Christopher Barnes (Barnes Ventures)</strong> independently extended that foundation under the derivative <strong>Nexus</strong> designation for legal, judicial, and sensitive evidentiary workflows.
     </p>
 
     <hr class="divider" />
@@ -391,13 +445,13 @@
         <div class="chapter-kicker">01. Origins &amp; Chronology</div>
         <h2>From Unverifiable Online to Original ODEN, ODEN-AI, and the Nexus Derivative</h2>
         <p class="dropcap">
-          ODEN (Observational Diagnostic Entry Network) originated with independent researcher and developer <strong>Kayla Glass (RedLotus)</strong>. She conceived, named, designed, and developed ODEN—including its investigative philosophy, methodology, methodological parameters, computational framework, and original software implementation.
+          <strong>&ldquo;ODEN: Observational Diagnostic Entry Network&rdquo;</strong> originated with independent researcher and developer <strong>Kayla Glass (RedLotus)</strong>. She conceived, designed, and developed both the original <strong>ODEN</strong> name and acronym—alongside the <strong>&ldquo;ODEN Investigative Methodology &amp; Computational Framework.&rdquo;</strong> and original software implementation. <strong>&ldquo;Nexus&rdquo;</strong> is the derivative designation applied to Christopher Barnes&apos;s enhancement layer.
         </p>
         <p>
           Work on the methodology began around <strong>October 2025</strong> through Kayla Glass&apos;s independent historical research into the 1909 <em>Arizona Gazette</em> Grand Canyon account at <strong>Unverifiable Online</strong> (<a href="https://unverifiableonline.com" target="_blank" rel="noopener noreferrer">unverifiableonline.com</a>). Rather than storing research inside static folders, she designed a structured framework for mapping relationships, preserving uncertainty, and recognizing missing institutional records.
         </p>
         <p>
-          By <strong>early 2026</strong>, she translated that established intellectual work into the standalone local-first <strong>ODEN System</strong> (<a href="https://odensystem.com" target="_blank" rel="noopener noreferrer">odensystem.com</a>), incorporating spatial mapping, temporal filtering, chronological investigative analysis, deterministic methodological validation, and her March 6 AI Helper specification (node normalization, duplicate prevention, graph-aware matching, merge suggestions, and user-approved edits). She subsequently developed <strong>ODEN-AI</strong> (<a href="https://oden-ai.com" target="_blank" rel="noopener noreferrer">oden-ai.com</a>), a separate AI-assisted research platform for archival discovery, NARA integration, and FOIA/archival workflows.
+          By <strong>early 2026</strong>, she translated that established intellectual work into the standalone local-first <strong>ODEN System</strong> (<a href="https://odensystem.com" target="_blank" rel="noopener noreferrer">odensystem.com</a>), incorporating spatial mapping, temporal filtering, chronological investigative analysis, deterministic methodological validation, and her March 6 AI Helper specification (node normalization, duplicate prevention, graph-aware matching, merge suggestions, and user-approved edits). In parallel, she developed <strong>ODEN-AI</strong> (<a href="https://oden-ai.com" target="_blank" rel="noopener noreferrer">oden-ai.com</a>), which already operates a public-facing platform and is currently in the final stages of development ahead of its broader commercial launch; its underlying nonpublic codebase, specialized NARA/archival implementations, and ongoing development remain independent of ODEN Nexus.
         </p>
         <p>
           Christopher Barnes founded the broader <strong>Barnes Ventures</strong> portfolio in <strong>2025</strong> across NeuroDiverse Support, Family Ventures, and Legal/Educational. Following conversations with Kayla in <strong>May 2026</strong> around her published ODEN System, he built <strong>ODEN Nexus (2026–Present)</strong> as an open-source derivative engineering wrapper extending the original ODEN foundation.
@@ -417,7 +471,7 @@
           </div>
           <div class="timeline-item">
             <span class="timeline-date">Early – Mar 2026 · Original ODEN &amp; ODEN-AI</span>
-            Kayla releases the original ODEN System, publishes the March 6 AI Helper specification, sees adoption in AI research, OSINT, and human trafficking workflows, and builds ODEN-AI independently.
+            Kayla releases the original ODEN System, publishes the March 6 AI Helper specification, sees confirmed independent use in AI industry research alongside inquiries regarding potential human trafficking and OSINT workflows, and develops ODEN-AI independently.
           </div>
           <div class="timeline-item">
             <span class="timeline-date">May 2026 – Present · ODEN Nexus</span>
@@ -429,28 +483,69 @@
 
     <hr class="divider" />
 
+    <section id="tenets">
+      <div class="chapter-kicker">02. Foundational Quotes &amp; Tenets — Kayla Glass (RedLotus)</div>
+      <h2>The Canonical Language &amp; Guiding Principle Originating ODEN</h2>
+      <p class="deck" style="font-size: 16px;">
+        Every safeguard in ODEN Nexus rests upon three foundational designations and principles authored by <strong>Kayla Glass (RedLotus)</strong>, presented below in their exact canonical form.
+      </p>
+      <div class="tenets-grid">
+        <figure class="tenet-card" style="margin: 0;">
+          <div>
+            <div class="tenet-label">01 · Human-First AI Rule</div>
+            <blockquote class="tenet-quote tenet-quote--italic">&ldquo;Present, Don&apos;t Conclude!&rdquo;</blockquote>
+          </div>
+          <figcaption class="tenet-caption">
+            Established in Kayla Glass&apos;s ODEN Reference and Research Agent Specification: AI surfaces patterns and drafts proposals, deterministic rules validate structure, and the human investigator retains sole analytical authority.
+          </figcaption>
+        </figure>
+
+        <figure class="tenet-card" style="margin: 0;">
+          <div>
+            <div class="tenet-label">02 · Original Name &amp; Acronym</div>
+            <blockquote class="tenet-quote">&ldquo;ODEN: Observational Diagnostic Entry Network&rdquo;</blockquote>
+          </div>
+          <figcaption class="tenet-caption">
+            Conceived and named by Kayla Glass (RedLotus) as the original platform identity; <strong>&ldquo;Nexus&rdquo;</strong> is Christopher Barnes&apos;s derivative designation for his independent engineering wrapper.
+          </figcaption>
+        </figure>
+
+        <figure class="tenet-card" style="margin: 0;">
+          <div>
+            <div class="tenet-label">03 · Methodological Architecture</div>
+            <blockquote class="tenet-quote">&ldquo;ODEN Investigative Methodology &amp; Computational Framework.&rdquo;</blockquote>
+          </div>
+          <figcaption class="tenet-caption">
+            Encompasses Kayla&apos;s October 2025 Unverifiable Online foundation, structural silence and documentary gap analysis, temporal filtering, deterministic validation, and local-first evidence mapping.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
     <section id="mission" class="grid-70-30">
       <div class="prose">
-        <div class="chapter-kicker">02. Shared Mission: Serving the Overlooked &amp; High-Stakes Cases</div>
+        <div class="chapter-kicker">03. Shared Mission: Serving the Overlooked &amp; High-Stakes Cases</div>
         <h2>OSINT, Human Trafficking, Abuse, Neglect &amp; Court Accountability</h2>
         <p>
-          As early as <strong>March 2026</strong>, Kayla Glass&apos;s original ODEN platform was already drawing interest well beyond historical research. Independent users were applying ODEN to AI industry networks, building extensive investigative graphs, and approaching her regarding its potential application in <strong>OSINT workflows</strong> and <strong>human trafficking investigations</strong>.
+          As early as <strong>March 2026</strong>, Kayla Glass&apos;s original ODEN platform was already drawing interest beyond historical research. Independent users were applying the platform to <strong>AI industry research</strong>, building extensive investigative networks, adapting its functionality, and providing technical feedback; she was also approached regarding its potential application in <strong>human trafficking investigations</strong> and <strong>OSINT workflows</strong>.
         </p>
         <p>
           That real-world gravity resonated deeply with Christopher Barnes. Having navigated the justice system and court proceedings himself during <strong>2025 and 2026</strong>, he experienced directly how fragmented documents, obscured timelines, and missing institutional records leave people unsupported and unheard inside traditional tools.
         </p>
         <p>
-          Across high-stakes work—spanning <strong>human trafficking, OSINT, CSAM-adjacent accountability, abuse, harm, neglect, and contested legal records</strong>—software design choices carry ethical consequences. Merging two distinct individuals by mistake can corrupt an investigation; discarding a broken reference can conceal institutional silence; and sharing unredacted case files can expose vulnerable people.
+          Across confirmed AI industry mapping and potential high-stakes evaluations—spanning <strong>OSINT inquiries, human trafficking inquiries, CSAM-adjacent accountability, abuse, harm, neglect, and contested legal records</strong>—software design choices carry ethical consequences. Merging two distinct individuals by mistake can corrupt an investigation; discarding a broken reference can conceal institutional silence; and sharing unredacted case files can expose vulnerable people.
         </p>
         <p>
-          Both ecosystems therefore uphold strict human accountability: investigators approve every proposed graph change, conflicting records remain preserved without forced consensus, PII can be masked cleanly prior to sharing, and missing institutional documentation stays visible as an auditable signal.
+          Both ecosystems therefore uphold strict human accountability (<strong>&ldquo;Present, Don&apos;t Conclude!&rdquo;</strong>): investigators approve every proposed graph change, conflicting records remain preserved without forced consensus, PII can be masked cleanly prior to sharing, and missing institutional documentation stays visible as an auditable signal.
         </p>
       </div>
 
       <aside>
         <div class="rail-card">
           <div class="rail-title">Foundational ODEN Philosophy</div>
-          <div class="pull-quote">&ldquo;Present, don&apos;t conclude.&rdquo;</div>
+          <div class="pull-quote">&ldquo;Present, Don&apos;t Conclude!&rdquo;</div>
           <p style="font-size: 13.5px; color: var(--muted); margin: 0;">
             Originated by Kayla Glass (RedLotus) in the ODEN Reference and Research Agent Specification: AI proposes and deterministic rules validate, while the human investigator retains sole analytical authority.
           </p>
@@ -458,7 +553,7 @@
         <div class="rail-card">
           <div class="rail-title">Structural Silence vs. Guardian</div>
           <p style="font-size: 13.5px; color: var(--muted); margin: 0;">
-            <strong>Documentary gap analysis &amp; structural silence</strong>—recognizing absent institutional records as an investigative finding—originated in Kayla&apos;s ODEN methodology. <strong>Guardian</strong> in ODEN Nexus is a complementary technical layer that preserves orphaned graph edges and missing parent records as traceable &ldquo;Investigative Breadcrumbs.&rdquo;
+            <strong>Documentary gap analysis &amp; structural silence</strong>—recognizing absent institutional records as an investigative finding—originated in Kayla&apos;s <strong>&ldquo;ODEN Investigative Methodology &amp; Computational Framework.&rdquo;</strong> <strong>Guardian</strong> in ODEN Nexus is a complementary technical layer that preserves orphaned graph edges and missing parent records as traceable &ldquo;Investigative Breadcrumbs.&rdquo;
           </p>
         </div>
       </aside>
@@ -467,7 +562,7 @@
     <hr class="divider" />
 
     <section id="lineage">
-      <div class="chapter-kicker">03. Methodological &amp; Engineering Lineage</div>
+      <div class="chapter-kicker">04. Methodological &amp; Engineering Lineage</div>
       <h2>Clear Separation of Originating IP, Independent Platforms &amp; Nexus Extensions</h2>
       <div class="table-wrap">
         <table>
@@ -480,14 +575,14 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong>ODEN Investigative Methodology &amp; Computational Framework</strong></td>
+              <td><strong>&ldquo;ODEN Investigative Methodology &amp; Computational Framework.&rdquo;</strong></td>
               <td>Kayla Glass (RedLotus)<br />Oct 2025 – Early 2026</td>
-              <td>Conceived ODEN name, acronym, spatial evidence mapping, &ldquo;Present, don&apos;t conclude&rdquo; human-in-the-loop rule, structural silence / gap analysis, temporal filtering, deterministic validation, local-first standalone HTML persistence/exports, automated FOIA/AI assistant/briefing/audit foundations, and the March 6 AI Helper specification.</td>
+              <td>Conceived <strong>&ldquo;ODEN: Observational Diagnostic Entry Network&rdquo;</strong> (original name and acronym), spatial evidence mapping, <strong>&ldquo;Present, Don&apos;t Conclude!&rdquo;</strong> human-in-the-loop rule, structural silence / gap analysis, temporal filtering, deterministic validation, local-first standalone HTML persistence/exports, automated FOIA/AI assistant/briefing/audit foundations, and the March 6 AI Helper specification. &ldquo;Nexus&rdquo; is the derivative designation.</td>
             </tr>
             <tr>
               <td><strong>ODEN-AI Research System</strong></td>
               <td>Kayla Glass (RedLotus)<br />Early 2026 – Present</td>
-              <td>Separately developed, nonpublic AI research platform (<a href="https://oden-ai.com" target="_blank" rel="noopener noreferrer">oden-ai.com</a>) advancing archival discovery, NARA integration, automated FOIA/archival workflows, confidence scoring, and research documentation. Strictly separate from ODEN Nexus.</td>
+              <td>Separately developed platform (<a href="https://oden-ai.com" target="_blank" rel="noopener noreferrer">oden-ai.com</a>) that already maintains a public-facing platform and is currently in the final stages of development ahead of its broader commercial launch. Its nonpublic codebase, specialized implementations (archival discovery, NARA integration, automated FOIA/archival workflows, confidence scoring), and ongoing development remain strictly independent of ODEN Nexus.</td>
             </tr>
             <tr>
               <td><strong>Guardian, IdentityManager &amp; Judicial Mapping</strong></td>
@@ -512,7 +607,7 @@
     <hr class="divider" />
 
     <section id="platforms">
-      <div class="chapter-kicker">04. Official Platform Directory</div>
+      <div class="chapter-kicker">05. Official Platform Directory</div>
       <h2>Explore Both Ecosystems Directly</h2>
       <div class="cards-2">
         <a class="dir-card" href="https://unverifiableonline.com" target="_blank" rel="noopener noreferrer">
@@ -537,7 +632,7 @@
           <div>
             <div class="dir-meta">Kayla Glass (RedLotus) · Independent AI Platform</div>
             <h3>ODEN-AI Research System</h3>
-            <p>Kayla Glass&apos;s separately built AI-assisted archival discovery, NARA, and research platform.</p>
+            <p>Already public-facing and in final pre-launch development for broader commercial release; its nonpublic codebase, NARA/archival pipelines, and ongoing development remain independent of ODEN Nexus.</p>
           </div>
           <div class="dir-url">https://oden-ai.com</div>
         </a>

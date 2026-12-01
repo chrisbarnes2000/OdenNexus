@@ -1,7 +1,7 @@
 # ODEN Nexus (Built on ODEN — Observational Diagnostic Entry Network)
-> High-assurance diagnostic investigation terminal and evidentiary graph matrix.
+> High-assurance diagnostic investigation terminal and evidentiary graph matrix ("Nexus" derivative designation).
 See /llms.txt and /origins.html for full specification and provenance lineage.
 
-Original Research, ODEN System & ODEN-AI: Kayla Glass / RedLotus (https://unverifiableonline.com · https://odensystem.com · https://oden-ai.com)
-ODEN Nexus Enhancements (2026–Present): Christopher Barnes / Barnes Ventures (https://rapprt.space)
+Original Research, ODEN Name/Acronym, ODEN System & ODEN-AI (public-facing pre-launch): Kayla Glass / RedLotus (https://unverifiableonline.com · https://odensystem.com · https://oden-ai.com)
+ODEN Nexus Enhancements (2026–Present, Derivative): Christopher Barnes / Barnes Ventures (https://rapprt.space)
 Project: ODEN Nexus
