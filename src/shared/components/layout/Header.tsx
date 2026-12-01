@@ -30,9 +30,6 @@ export const Header: React.FC<HeaderProps> = ({ project, setProject }) => {
               <Crown size={12} className="relative -top-0.5" />
             </div>
           )}
-          <span className="hidden md:inline-block text-muted text-[9px] lg:text-[11px] tracking-[1px] lg:tracking-[2px] font-normal opacity-60">
-            OBSERVATIONAL DIAGNOSTIC ENTRY NETWORK
-          </span>
         </div>
         
         {/* Mobile Stats & Progress */}

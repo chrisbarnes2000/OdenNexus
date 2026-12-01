@@ -497,17 +497,33 @@ ${JSON.stringify(tracePayload, null, 2)}
                    <ShieldCheck size={28} className="text-bg" />
                 </div>
                 <div>
-                   <h1 className="text-[32px] font-serif tracking-tight leading-none mb-1 text-text">Investigative Methodology</h1>
-                   <div className="text-[11px] font-bold uppercase tracking-[4px] text-muted opacity-60">ODEN NEXUS | Observational Diagnostic Entry Network</div>
+                   <h1 className="text-[32px] font-serif tracking-tight leading-none mb-1.5 text-text">Investigative Methodology</h1>
+                   <div className="text-[11px] font-bold tracking-[2.5px]">
+                     <span className="text-accent">ODEN Nexus</span>
+                     <span className="mx-2 text-muted/50">|</span>
+                     <span aria-label="ODEN: Observational Diagnostic Entry Network">
+                       <span className="text-[#5a8fc4]">O</span>
+                       <span className="text-[#7a9e7e]">D</span>
+                       <span className="text-[#d47a55]">E</span>
+                       <span className="text-[#a87cc4]">N</span>
+                       <span className="text-muted mr-1.5">:</span>
+                       <span className="text-[#5a8fc4]">Observational</span>{' '}
+                       <span className="text-[#7a9e7e]">Diagnostic</span>{' '}
+                       <span className="text-[#d47a55]">Entry</span>{' '}
+                       <span className="text-[#a87cc4]">Network</span>
+                     </span>
+                   </div>
                 </div>
              </div>
-             <p className="text-[15px] text-muted font-serif leading-relaxed max-w-2xl">
-                ODEN Nexus is an architectural enhancement built upon the original <strong>ODEN</strong> structural intelligence 
-                system and methodology created by{' '}
-                <a href="https://odensystem.com" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
-                  RedLotus
+             <p className="text-[15px] text-muted font-serif leading-relaxed w-full">
+                ODEN Nexus (derivative &ldquo;Nexus&rdquo; designation) is an engineering enhancement built upon{' '}
+                <strong className="text-text font-semibold">&ldquo;ODEN: Observational Diagnostic Entry Network&rdquo;</strong> and the{' '}
+                <strong className="text-text font-semibold">&ldquo;ODEN Investigative Methodology &amp; Computational Framework.&rdquo;</strong> created by{' '}
+                <a href="https://odensystem.com" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline font-medium">
+                  Kayla Glass (RedLotus)
                 </a>
-                —designed for tracing <strong>complex histories</strong>, <strong>genealogical voids</strong>, and <strong>institutional silences</strong>.
+                —guided by <strong className="text-text font-semibold">&ldquo;Present, Don&apos;t Conclude!&rdquo;</strong> for tracing{' '}
+                <strong className="text-text font-semibold">complex histories, structural silences, and overlooked investigations</strong>.
              </p>
           </motion.header>
 
