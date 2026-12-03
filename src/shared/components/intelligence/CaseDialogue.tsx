@@ -8,6 +8,8 @@ import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { updateSidebarWidth } from '../../utils/layoutUtils';
 import ResizeHandle from '../layout/ResizeHandle';
+import { useMemberGate } from '../../context/MemberGateContext';
+import { MemberGateBanner } from '../governance/MemberGateBanner';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -27,6 +29,7 @@ export default function CaseDialogue({ isOpen, onClose, project, setProject }: C
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const memberGate = useMemberGate();
 
   const panelWidth = project.settings.layout?.widths?.chat || project.settings?.sidebarWidth || 400;
 
@@ -42,6 +45,10 @@ export default function CaseDialogue({ isOpen, onClose, project, setProject }: C
 
   const handleSendMessage = async () => {
     if (!chatMessage.trim() || chatLoading) return;
+    if (!memberGate.verified) {
+      memberGate.openGateModal('Investigative AI Dialogue requires 16+ Member Verification.');
+      return;
+    }
 
     const userMsg = chatMessage;
     setChatMessage('');
@@ -152,6 +159,9 @@ export default function CaseDialogue({ isOpen, onClose, project, setProject }: C
               ref={scrollRef}
               className="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6"
             >
+              {!memberGate.verified && (
+                <MemberGateBanner featureName="Investigative AI Dialogue" />
+              )}
               {chatHistory.length === 0 && (
                 <div className="py-12 space-y-6">
                   <div className="p-6 bg-accent/[0.03] border border-accent/10 rounded-2xl">

@@ -3,6 +3,7 @@ import { ProjectData, Proposal, NodeData } from '../../types';
 import { addSystemLog } from '../../services/geminiService';
 import { useAIServices } from '../useAIServices';
 import { executeTransaction } from '../../lib/transactionUtils';
+import { useMemberGate } from '../../context/MemberGateContext';
 
 interface AIWorkflowProps {
   project: ProjectData;
@@ -24,8 +25,18 @@ export function useAIWorkflow({
   const generationRef = useRef<string | null>(null);
 
   const aiServices = useAIServices(project, setProject);
+  const memberGate = useMemberGate();
+
+  const ensureMemberVerified = (featureLabel: string): boolean => {
+    if (memberGate.verified) return true;
+    memberGate.openGateModal(
+      `${featureLabel} requires a verified 16+ BarnesVentures Member Portable Token.`
+    );
+    return false;
+  };
 
   const handleGenerateProposals = async (contextText?: string, customProject?: ProjectData, methodologyFocus?: string) => {
+    if (!ensureMemberVerified('AI Structural Analysis')) return;
     setIsGeneratingProposals(true);
     let title = 'Structural Analysis';
     if ((methodologyFocus || '').toUpperCase().includes('DUPLICATION')) title = 'Duplication Profiler';
@@ -101,6 +112,7 @@ export function useAIWorkflow({
   };
 
   const handleDetectContradictions = async () => {
+    if (!ensureMemberVerified('Contradiction Scan')) return;
     setIsGeneratingProposals(true);
     setGenerationTitle('Conflict Monitor Scan');
     addSystemLog('System: Action', 'User initiated Contradiction Detection scan.');
@@ -121,6 +133,7 @@ export function useAIWorkflow({
   };
 
   const handleSynthesizeStructure = async () => {
+    if (!ensureMemberVerified('Structural Synthesis')) return;
     setIsGeneratingProposals(true);
     setGenerationTitle('Structural Synthesis');
     try {
@@ -139,6 +152,7 @@ export function useAIWorkflow({
   };
 
   const handleRunRecoveryAudit = async (): Promise<any[]> => {
+    if (!ensureMemberVerified('Recovery Nexus Scan')) return [];
     setIsGeneratingProposals(true);
     setGenerationTitle('Recovered Entity Recovery (Nexus Scan)');
     setToast({ message: 'Tracing Structural Nexus for recovered entities...', type: 'success' });
@@ -156,6 +170,7 @@ export function useAIWorkflow({
   };
 
   const handleDraftFOIA = async (nodeLabel: string, nodeType: string) => {
+    if (!ensureMemberVerified('FOIA Request Drafting')) return null;
     setIsDraftingFOIA(true);
     addSystemLog('System: Action', `User requested FOIA draft for target: ${nodeLabel}`);
     try {
@@ -170,6 +185,9 @@ export function useAIWorkflow({
   };
 
   const handleResynthesizeNode = async (nodeId: string): Promise<string> => {
+    if (!ensureMemberVerified('Node Resynthesis')) {
+      throw new Error('16+ Member Verification required.');
+    }
     const targetNode = project.nodes.find(n => n.id === nodeId);
     addSystemLog('System: Action', `User requested Resynthesis for Node: ${nodeId}`);
     try {

@@ -33,6 +33,8 @@ import NetworkNexus from './NetworkNexus';
 import LeadStrat from './LeadStrat';
 import { useAIWorkflow } from '../../../shared/hooks/workflows/useAIWorkflow';
 import { useProjectActions } from '../../../shared/hooks/workflows/useProjectActions';
+import { useMemberGate } from '../../../shared/context/MemberGateContext';
+import { MemberGateBanner } from '../../../shared/components/governance/MemberGateBanner';
 
 import { getProjectMetrics } from '../../../shared/services/metrics';
 
@@ -63,6 +65,7 @@ export default function SynthesisLab({
 }: LabWorkbenchProps) {
   
   const metrics = useMemo(() => getProjectMetrics(project), [project]);
+  const memberGate = useMemberGate();
   
   const aiWorkflow = useAIWorkflow({ 
     project, 
@@ -154,6 +157,10 @@ export default function SynthesisLab({
   };
 
   const fetchNarrative = async () => {
+    if (!memberGate.verified) {
+      memberGate.openGateModal('Intelligence Briefing synthesis requires 16+ Member Verification.');
+      return;
+    }
     setLoading(true);
     // Simulate AI synthesis delay
     await new Promise(resolve => setTimeout(resolve, 2000));
@@ -214,6 +221,11 @@ export default function SynthesisLab({
 
       {/* Lab Header */}
       <div className="flex-shrink-0 bg-panel border-b border-border px-6 pt-6 flex flex-col">
+        {!memberGate.verified && (
+          <div className="mb-4">
+            <MemberGateBanner featureName="AI Intelligence Workbench" />
+          </div>
+        )}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-accent/10 rounded-2xl flex items-center justify-center text-accent shadow-inner border border-accent/20">

@@ -1,8 +1,40 @@
 import React, { useState } from 'react';
 import { Proposal, ProjectData } from '../types';
+import type { GovernanceSection } from '../../zones/governance/GovernanceHub';
+
+function resolveGovernanceFromLocation(): { tab: string; section: GovernanceSection } | null {
+  if (typeof window === 'undefined') return null;
+  const hash = window.location.hash.toLowerCase();
+  const params = new URLSearchParams(window.location.search);
+  const zone = params.get('zone')?.toLowerCase();
+
+  if (hash === '#privacy' || zone === 'privacy') return { tab: 'governance', section: 'privacy' };
+  if (hash === '#terms' || hash === '#tos' || zone === 'terms' || zone === 'tos') {
+    return { tab: 'governance', section: 'terms' };
+  }
+  if (hash === '#careers' || zone === 'careers') return { tab: 'governance', section: 'careers' };
+  if (hash === '#support' || hash === '#feedback' || zone === 'support') {
+    return { tab: 'governance', section: 'support' };
+  }
+  if (
+    hash === '#governance' ||
+    hash === '#legal' ||
+    hash === '#barnesventures' ||
+    hash === '#partner' ||
+    zone === 'governance' ||
+    zone === 'legal' ||
+    zone === 'barnesventures'
+  ) {
+    return { tab: 'governance', section: 'partner' };
+  }
+  return null;
+}
 
 export function useUIState() {
+  const initialGov = resolveGovernanceFromLocation();
+
   const getInitialTab = () => {
+    if (initialGov) return initialGov.tab;
     if (typeof window !== 'undefined') {
       const hash = window.location.hash.toLowerCase();
       const params = new URLSearchParams(window.location.search);
@@ -25,9 +57,18 @@ export function useUIState() {
   };
 
   const [activeTab, setActiveTab] = useState<string>(getInitialTab);
+  const [governanceSection, setGovernanceSection] = useState<GovernanceSection>(
+    initialGov?.section || 'partner'
+  );
 
   React.useEffect(() => {
     const handleHash = () => {
+      const gov = resolveGovernanceFromLocation();
+      if (gov) {
+        setActiveTab(gov.tab);
+        setGovernanceSection(gov.section);
+        return;
+      }
       const hash = window.location.hash.toLowerCase();
       if (hash === '#rapportverse') {
         setActiveTab('rapportverse');
@@ -123,6 +164,7 @@ export function useUIState() {
 
   return React.useMemo(() => ({
     activeTab, setActiveTab,
+    governanceSection, setGovernanceSection,
     evidenceSubTab, setEvidenceSubTab,
     integritySubTab, setIntegritySubTab,
     intelligenceSubTab, setIntelligenceSubTab,
@@ -152,7 +194,8 @@ export function useUIState() {
     closeModals,
     applyTheme
   }), [
-    activeTab, 
+    activeTab,
+    governanceSection,
     evidenceSubTab, 
     integritySubTab,
     intelligenceSubTab,

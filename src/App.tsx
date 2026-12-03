@@ -25,8 +25,10 @@ import NetworkExplorer from './zones/map/NetworkExplorer';
 import EvidenceWorkbench from './zones/evidence/EvidenceWorkbench';
 import RapportVerseBridge from './zones/rapportverse/RapportVerseBridge';
 import OriginsHistory from './zones/origins/OriginsHistory';
+import GovernanceHub from './zones/governance/GovernanceHub';
 
 import { WorkflowProvider } from './shared/context/WorkflowContext';
+import MemberGateModal from './shared/components/governance/MemberGateModal';
 
 import { ExtractionService } from './shared/services/ai/ExtractionService';
 
@@ -356,14 +358,36 @@ export default function App() {
             </motion.div>
           )}
 
+          {ui.activeTab === 'governance' && (
+            <motion.div 
+              key="governance"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="h-full w-full"
+            >
+              <GovernanceHub
+                initialSection={ui.governanceSection}
+                onOpenOrigins={() => ui.setActiveTab('origins')}
+                onBackToGuide={() => ui.setActiveTab('guide')}
+              />
+            </motion.div>
+          )}
+
         </AnimatePresence>
       </main>
 
       <Footer
         onOpenRapportVerse={() => ui.setActiveTab('rapportverse')}
         onOpenOrigins={() => ui.setActiveTab('origins')}
+        onOpenGovernance={(section) => {
+          ui.setGovernanceSection(section);
+          ui.setActiveTab('governance');
+        }}
         activeTab={ui.activeTab}
       />
+
+      <MemberGateModal />
 
       {/* Global overlays are now managed by OverlayManager */}
     </div>

@@ -91,6 +91,16 @@ export function sanitizeProject(data: any): ProjectData {
     if (!updatedNode.tags) {
       updatedNode.tags = [];
     }
+    // Ensure trustMetrics exists or defaults safely
+    if (!updatedNode.trustMetrics || typeof updatedNode.trustMetrics !== 'object') {
+      updatedNode.trustMetrics = {
+        credibility: 7,
+        reliability: 8,
+        intimacy: 6,
+        selfOrientation: 3,
+        updatedAt: new Date().toISOString()
+      };
+    }
     return updatedNode;
   });
 

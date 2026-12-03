@@ -82,11 +82,12 @@ export const Navigation = ({
     { id: 'analysis', label: 'INTELLIGENCE', icon: BrainCircuit, ai: false },
     { id: 'project', label: 'CONTROL', icon: ShieldAlert, ai: false },
     ...(activeTab === 'rapportverse' ? [{ id: 'rapportverse', label: 'RAPPORTVERSE', icon: HeartHandshake, ai: false }] : []),
-    ...(activeTab === 'origins' ? [{ id: 'origins', label: 'ORIGINS', icon: BookOpen, ai: false }] : [])
+    ...(activeTab === 'origins' ? [{ id: 'origins', label: 'ORIGINS', icon: BookOpen, ai: false }] : []),
+    ...(activeTab === 'governance' ? [{ id: 'governance', label: 'GOVERNANCE', icon: ShieldAlert, ai: false }] : [])
   ];
 
   const filteredTabs = allTabs.filter(tab => {
-    if (tab.id === 'rapportverse' || tab.id === 'origins') return true;
+    if (tab.id === 'rapportverse' || tab.id === 'origins' || tab.id === 'governance') return true;
     if (!visibleTabs.includes(tab.id)) return false;
     if (tab.ai && !isAIEnabled) return false;
     return true;

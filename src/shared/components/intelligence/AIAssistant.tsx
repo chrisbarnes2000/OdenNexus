@@ -5,6 +5,8 @@ import { chatInvestigation } from '../../services/geminiService';
 import Markdown from 'react-markdown';
 import { motion, AnimatePresence } from 'motion/react';
 import { AIDisabledOverlay } from '../ui/AIDisabledOverlay';
+import { useMemberGate } from '../../context/MemberGateContext';
+import { MemberGateBanner } from '../governance/MemberGateBanner';
 
 interface Message {
   role: 'user' | 'model';
@@ -19,6 +21,7 @@ export default function AIAssistant({ project }: { project: ProjectData }) {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const memberGate = useMemberGate();
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -28,6 +31,10 @@ export default function AIAssistant({ project }: { project: ProjectData }) {
 
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
+    if (!memberGate.verified) {
+      memberGate.openGateModal('AI Investigation Assistant requires 16+ Member Verification.');
+      return;
+    }
 
     const userMessage = input.trim();
     setInput('');
@@ -86,6 +93,9 @@ export default function AIAssistant({ project }: { project: ProjectData }) {
               ref={scrollRef}
               className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar"
             >
+              {!memberGate.verified && (
+                <MemberGateBanner featureName="AI Investigation Assistant" />
+              )}
               {messages.map((m, i) => (
                 <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[85%] p-3 rounded-lg text-[13px] leading-relaxed ${

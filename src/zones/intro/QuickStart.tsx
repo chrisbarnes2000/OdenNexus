@@ -29,6 +29,7 @@ import ReactMarkdown from 'react-markdown';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { ProjectData } from '../../shared/types';
+import { AidBaseTicketWidget } from '../../shared/components/governance/AidBaseTicketWidget';
 
 import pkg from '../../../package.json';
 
@@ -315,7 +316,9 @@ ${JSON.stringify(tracePayload, null, 2)}
                    )}
 
                    {activeSubTab === 'feedback' && (
-                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 animate-in fade-in duration-300">
+                     <div className="space-y-8 animate-in fade-in duration-300">
+                       <AidBaseTicketWidget compact />
+                       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                        {/* Left side Form */}
                        <div className="lg:col-span-7 space-y-6">
                          <div>
@@ -475,6 +478,7 @@ ${JSON.stringify(tracePayload, null, 2)}
                              <p className="text-[9.5px] text-muted leading-relaxed font-serif">Oden Nexus processes telemetry entirely inside system memory. For active tickets, attaching diagnostic codes acts as a temporary alignment trace, significantly decreasing recovery delays.</p>
                            </div>
                          </div>
+                       </div>
                        </div>
                      </div>
                    )}

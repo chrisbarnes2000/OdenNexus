@@ -27,6 +27,13 @@ export interface NodeData {
   isLocked?: boolean;
   isMaster?: boolean;
   aliases?: string[]; // Internal name variants for the same entity
+  trustMetrics?: {
+    credibility: number;
+    reliability: number;
+    intimacy: number;
+    selfOrientation: number;
+    updatedAt: string;
+  };
   x: number;
   y: number;
   fx?: number | null;
